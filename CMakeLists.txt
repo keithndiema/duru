@@ -136,9 +136,12 @@ if(ALBA_BUILD_GAME)
             --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html)
     elseif(NOT ALBA_ANDROID)
         # Copy assets next to the executable so ./build/alba finds them.
-        add_custom_command(TARGET alba POST_BUILD
+        # A separate ALL target (not POST_BUILD) so an edited level file is
+        # copied on every build, even when no C++ changed. The assets are tiny.
+        add_custom_target(alba_assets ALL
             COMMAND ${CMAKE_COMMAND} -E copy_directory
-                    ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:alba>/assets)
+                    ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:alba>/assets
+            COMMENT "Copying assets next to the game")
     endif()
 endif()
 

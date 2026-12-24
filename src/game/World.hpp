@@ -39,11 +39,12 @@ enum class PaintRejection {
     NoInkInLevel,
     TooSmall,
     NotEnoughInk,
-    OverlapsKato,
+    OverlapsNakato,
     Blocked,
     TooMany,
     OutOfBounds,
     OutOfReach,
+    InsideWall,
 };
 const char* describe(PaintRejection r);
 
@@ -62,6 +63,8 @@ struct Player {
     Countdown jumpBuffer;
     bool jumpCutAvailable = false;
     int fruit = 0;
+    int food = 0;         ///< tubers carried right now
+    int foodGathered = 0; ///< tubers picked up in this level (for the food score)
     float airTime = 0.0f;
     float stepTimer = 0.0f;
 };
@@ -88,6 +91,21 @@ struct Helper {
     float hugTime = 0.0f; ///< > 0 while the visit animation plays
 };
 
+/// A tuber lying in the tunnels: food for the colony.
+struct Food {
+    Vec2 pos;
+    bool collected = false;
+};
+
+/// A colony member, as the simulation sees them.
+struct ColonyMember {
+    Vec2 foot;
+    std::string name;
+    bool fed = false;           ///< has Nakato shared a tuber with them?
+    float greetCooldown = 0.0f; ///< so "hello" is not repeated every frame
+    float cheer = 0.0f;         ///< > 0 while the thank-you animation plays
+};
+
 enum class WorldStatus { Playing, Won, Dead };
 
 class World {
@@ -110,6 +128,11 @@ public:
     [[nodiscard]] const std::vector<MovingPlatform>& platforms() const { return platforms_; }
     [[nodiscard]] const std::vector<Fruit>& fruits() const { return fruits_; }
     [[nodiscard]] const std::vector<Helper>& helpers() const { return helpers_; }
+    [[nodiscard]] const std::vector<Food>& food() const { return food_; }
+    [[nodiscard]] const std::vector<ColonyMember>& colony() const { return colony_; }
+    [[nodiscard]] int foodTotal() const { return static_cast<int>(food_.size()); }
+    /// Total ink this level has handed out so far (start + shared): the ink meter's full length.
+    [[nodiscard]] float inkCapacity() const { return inkCapacity_; }
     [[nodiscard]] const std::vector<GameEvent>& events() const { return events_; }
     [[nodiscard]] Rect friendRect() const;
     [[nodiscard]] WorldStatus status() const { return status_; }
@@ -131,6 +154,8 @@ private:
     void updateGates(float dt);
     void updateInteractions(float dt);
     void tryFeed();
+    void updateColony(float dt);
+    [[nodiscard]] bool blockFits(const Rect& r, int blockId) const;
     void die();
     Vec2 carryFor(const Body& body) const;
 
@@ -141,12 +166,18 @@ private:
     std::vector<MovingPlatform> platforms_;
     std::vector<Fruit> fruits_;
     std::vector<Helper> helpers_;
+    std::vector<Food> food_;
+    std::vector<ColonyMember> colony_;
     std::vector<GameEvent> events_;
     std::vector<Solid> scratchSolids_; ///< reused every step: no per-frame allocation
+    /// Scratch space for blockFits(). `mutable` lets a const member function
+    /// reuse it: it is a cache, not part of the World's observable state.
+    mutable std::vector<Solid> fitScratch_;
     WorldStatus status_ = WorldStatus::Playing;
     float time_ = 0.0f;
     float statusTime_ = 0.0f;
     float ink_ = 0.0f;
+    float inkCapacity_ = 0.0f;
     float gateOpen_ = 0.0f;
     bool platePressed_ = false;
     int nextBlockId_ = 1;

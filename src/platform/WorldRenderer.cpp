@@ -72,10 +72,11 @@ void WorldRenderer::setLevel(const World& world, float pxScale) {
     particles_.clear();
     shake_ = 0.0f;
     deathFlash_ = 0.0f;
+    upset_ = glad_ = 0.0f;
     lastFruit_ = 0;
     squashX_ = squashY_ = 1.0f;
 
-    // Snap the camera to Kato so a restart does not swoop across the level.
+    // Snap the camera to Nakato so a restart does not swoop across the level.
     const float halfW = kVirtualWidth * 0.5f / kWorldZoom;
     const float halfH = kVirtualHeight * 0.5f / kWorldZoom;
     const Vec2 k = world.player().body.box.center();
@@ -104,7 +105,10 @@ void WorldRenderer::setLevel(const World& world, float pxScale) {
                 int n = 0;
                 while (l.at(c, r + n) == TileType::Gate)
                     ++n;
-                gates_.push_back({c, r, n});
+                // A one-tile-high gate with gate neighbours is a trapdoor in the floor.
+                const bool hatch = n == 1 && (l.at(c - 1, r) == TileType::Gate ||
+                                              l.at(c + 1, r) == TileType::Gate);
+                gates_.push_back({c, r, n, hatch});
             }
         }
     prerenderTiles(world, pxScale);
@@ -123,6 +127,18 @@ void WorldRenderer::prerenderTiles(const World& world, float pxScale) {
     Camera2D cam{};
     cam.zoom = tileScale_;
     BeginMode2D(cam);
+
+    // Pass -1: the colony's homes, painted on the back wall behind everyone
+    // Nakato can meet. Soil drawn afterwards neatly covers any overhang.
+    {
+        int style = 0;
+        const auto home = [&](Vec2 foot) { Art::drawColonyHome(foot, style++); };
+        for (const auto& m : l.colony)
+            home(m.foot);
+        for (const auto& helper : l.helpers)
+            home(helper.foot);
+        home(l.friendFoot);
+    }
 
     // Pass 0: a soft dark halo around all solid ground (ambient occlusion).
     // It makes the platforms stand out from the back wall: depth for free.
@@ -186,6 +202,42 @@ void WorldRenderer::prerenderTiles(const World& world, float pxScale) {
                     if (hash01(c, r, 90) < 0.5f)
                         DrawCircleV({t.x + 10 + 28 * hash01(c, r, 91), t.y - 2.5f}, 3.0f,
                                     rgb(0x8C7A6A));
+                    // Plants on open ground (only where there is room above).
+                    if (l.at(c, r - 1) == TileType::Empty) {
+                        const float pick = hash01(c, r, 95);
+                        if (pick < 0.30f) { // a tuft of grass blades
+                            const float x0 = t.x + 8 + 30 * hash01(c, r, 96);
+                            for (int k = 0; k < 5; ++k) {
+                                const float lean = (static_cast<float>(k) - 2.0f) * 2.5f;
+                                const float len = 7.0f + 7.0f * hash01(c * 3 + k, r, 97);
+                                DrawLineEx({x0 + static_cast<float>(k) * 2.0f, t.y},
+                                           {x0 + static_cast<float>(k) * 2.0f + lean, t.y - len},
+                                           1.6f, k % 2 ? rgb(0x5E7F2E) : rgb(0x7C9A3A));
+                            }
+                        } else if (pick < 0.40f) { // a sweet-potato vine with heart leaves
+                            const float x0 = t.x + 4 + 10 * hash01(c, r, 98);
+                            DrawSplineSegmentBezierQuadratic({x0, t.y}, {x0 + 14, t.y - 12},
+                                                             {x0 + 34, t.y - 2}, 1.6f,
+                                                             rgb(0x6B4E2A));
+                            for (int k = 0; k < 3; ++k) {
+                                const Vec2 lf{x0 + 8 + static_cast<float>(k) * 10.0f,
+                                              t.y - 7.0f - (k == 1 ? 3.0f : 0.0f)};
+                                DrawCircleV({lf.x - 2, lf.y}, 3.4f, rgb(0x3F7A33));
+                                DrawCircleV({lf.x + 2, lf.y}, 3.4f, rgb(0x3F7A33));
+                                DrawTriangle({lf.x - 5, lf.y + 1}, {lf.x, lf.y + 6},
+                                             {lf.x + 5, lf.y + 1}, rgb(0x3F7A33));
+                            }
+                        } else if (pick < 0.46f) { // little pale mushrooms
+                            const float x0 = t.x + 10 + 26 * hash01(c, r, 99);
+                            for (int k = 0; k < 2; ++k) {
+                                const float x = x0 + static_cast<float>(k) * 7.0f;
+                                const float hgt = 6.0f + 4.0f * static_cast<float>(1 - k);
+                                DrawLineEx({x, t.y}, {x, t.y - hgt}, 2.0f, rgb(0xE8D9C0));
+                                DrawCircleSector({x, t.y - hgt}, 4.5f - static_cast<float>(k), 180,
+                                                 360, 10, rgb(0xD9A066));
+                            }
+                        }
+                    }
                 }
                 if (openBottom) {
                     DrawRectangleRec({t.x, t.bottom() - 10, t.w, 10}, pal::kSoilDark);
@@ -255,6 +307,7 @@ void WorldRenderer::onEvents(const World& world) {
             break;
         }
         case EventType::Chomp: {
+            upset_ = 0.6f; // Nakato's face falls while her work is eaten
             particles_.crumbs(e.pos, pal::kKitenge[0][0], pal::kKitenge[1][1], 4);
             for (const auto& b : world.blocks())
                 if (b.beingEaten) {
@@ -277,20 +330,43 @@ void WorldRenderer::onEvents(const World& world) {
             particles_.smoke(e.pos, 2.0f);
             break;
         case EventType::Shrunk:
+            glad_ = 2.0f;
             particles_.hearts(e.pos + Vec2{0, -40}, 6);
             if (world.kizikiza()) particles_.sparkle(world.kizikiza()->center(), rgb(0xE9E2FF), 16);
             break;
         case EventType::Hug:
             particles_.hearts(e.pos + Vec2{-20, -40}, 14);
+            glad_ = 3.0f;
             break;
         case EventType::Death:
             addShake(0.8f);
             deathFlash_ = 1.0f;
-            particles_.crumbs(e.pos, pal::kKatoSkin, pal::kKatoShade, 18);
+            particles_.crumbs(e.pos, pal::kNakatoSkin, pal::kNakatoShade, 18);
             break;
         case EventType::PlatePressed:
             particles_.dust(e.pos + Vec2{0, 20}, 5, 0.5f);
             break;
+        case EventType::Full:
+            particles_.smoke(e.pos + Vec2{0, -10}, 1.2f); // a satisfied puff
+            break;
+        case EventType::Shove:
+            upset_ = 0.6f;
+            particles_.dust(e.pos, 2, 0.5f); // paint scraping along the ground
+            break;
+        case EventType::FoodCollected:
+            particles_.sparkle(e.pos, rgb(0xD06A86), 12);
+            glad_ = 0.8f;
+            break;
+        case EventType::Shared:
+            particles_.hearts(e.pos + Vec2{0, -50}, 8);
+            if (e.strength > 0.0f) { // paint shared back: a burst of colour at Nakato
+                const auto& k = pal::kKitenge[2];
+                particles_.paintSplash(world.player().body.box.center(), 40, 40, k[0], k[1]);
+            }
+            glad_ = 2.0f;
+            break;
+        case EventType::Greet:
+            break; // the speech bubble is drawn from the colony member's state
         default:
             break;
         }
@@ -302,6 +378,8 @@ void WorldRenderer::update(const World& world, float dt) {
     particles_.update(dt);
     shake_ = std::max(0.0f, shake_ - dt * 1.6f);
     deathFlash_ = std::max(0.0f, deathFlash_ - dt * 2.0f);
+    upset_ = std::max(0.0f, upset_ - dt);
+    glad_ = std::max(0.0f, glad_ - dt);
 
     // Squash & stretch springs back to 1 with a little wobble (a damped spring).
     const float k = 220.0f;
@@ -324,7 +402,7 @@ void WorldRenderer::update(const World& world, float dt) {
     }
     blink_ = std::max(0.0f, blink_ - dt * 7.0f);
 
-    // Camera: follow Kato with look-ahead in the direction he is moving.
+    // Camera: follow Nakato with look-ahead in the direction she is moving.
     const Level& l = world.level();
     const float halfW = kVirtualWidth * 0.5f / kWorldZoom;
     const float halfH = kVirtualHeight * 0.5f / kWorldZoom;
@@ -382,7 +460,7 @@ void WorldRenderer::drawBackground(const Letterbox& lb) const {
             DrawTexturePro(tex, {0, 0, w, static_cast<float>(tex.height)},
                            {x, y, w, static_cast<float>(tex.height)}, {0, 0}, 0, tint);
     };
-    // Mood: early chapters see the burrow grey and cold; it warms as Kato heals.
+    // Mood: early chapters see the burrow grey and cold; it warms as Nakato heals.
     const Color wallTint = mix(rgb(0x8A8FA8), WHITE, mood_.warmth);
     layer(art_.farWall(), 0.25f, 0.0f, wallTint);
     layer(art_.midLayer(), 0.55f, 0.0f, fade(wallTint, 0.85f));
@@ -401,6 +479,18 @@ void WorldRenderer::drawGatesAndPlates(const World& world) const {
     const Level& l = world.level();
     const float open = ease::inOutSine(world.gateOpen());
     for (const auto& g : gates_) {
+        if (g.hatch) {
+            // A trapdoor: two wooden flaps that swing down out of sight.
+            const Rect t = Level::tileRect(g.col, g.topRow);
+            const float h = 14.0f * (1.0f - open);
+            if (h < 0.5f) continue;
+            DrawRectangleRec({t.x - 1, t.y, t.w + 2, h + 2}, pal::kInk);
+            DrawRectangleRec({t.x + 1, t.y + 1, t.w - 2, h}, rgb(0x9C6B35));
+            for (float x = t.x + 8; x < t.right() - 4; x += 12)
+                DrawRectangleRec({x, t.y + 1, 2, h}, fade(pal::kInk, 0.35f));
+            DrawRectangleRec({t.x + 1, t.y + 1, t.w - 2, 2}, fade(WHITE, 0.25f));
+            continue;
+        }
         const float fullH = static_cast<float>(g.rows) * kTile;
         const float h = fullH * (1.0f - open);
         const Rect r{static_cast<float>(g.col) * kTile + 6, static_cast<float>(g.topRow) * kTile,
@@ -497,8 +587,9 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
     const bool won = world.status() == WorldStatus::Won;
     const float hugT = won ? clampv(world.statusTime() / 0.4f, 0.0f, 1.0f) : 0.0f;
 
-    // Friends (goal + helpers) face Kato and wave when he is near.
-    const auto drawPal = [&](Vec2 foot, Friend who, const char* name, float hugAmount) {
+    // Friends (goal + helpers) and the colony face Nakato and wave when she is near.
+    const auto drawPal = [&](Vec2 foot, Friend who, const char* name, float hugAmount,
+                             float cheer) {
         CritterPose pose;
         pose.facing = kfoot.x < foot.x ? -1.0f : 1.0f;
         const float near = clampv(1.0f - std::fabs(kfoot.x - foot.x) / (4 * kTile), 0.0f, 1.0f);
@@ -506,20 +597,42 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
         pose.squashY = 1.0f + 0.03f * std::sin(time_ * 2.0f);
         pose.squashX = 1.0f / pose.squashY;
         pose.blink = std::fmod(time_ + foot.x * 0.01f, 3.7f) < 0.12f ? 1.0f : 0.0f;
-        DrawCircleV({foot.x, foot.y - 2}, 1, BLANK);
+        pose.expression = (hugAmount > 0.0f || cheer > 0.0f || near > 0.5f) ? Expression::Happy
+                                                                            : Expression::Neutral;
+        // A little hop of joy when thanked.
+        const float hop = cheer > 0.0f ? std::fabs(std::sin(cheer * 7.0f)) * 10.0f : 0.0f;
         ellipse({foot.x, foot.y - 1}, 26, 5, fade(pal::kNight, 0.3f)); // contact shadow
-        Art::drawFriend(foot, who, pose, time_);
+        Art::drawFriend({foot.x, foot.y - hop}, who, pose, time_);
         // Name tag
         const Vec2 m = ui_.measure(name, 18);
         const Rect tag{foot.x - m.x * 0.5f - 10, foot.y - 86, m.x + 20, 28};
         DrawRectangleRounded(rr(tag), 1.0f, 8, fade(pal::kCream, 0.9f));
         ui_.text(name, {foot.x, tag.y + 5}, 18, pal::kInk, Align::Center);
+        return near;
     };
     const Level& l = world.level();
     for (const auto& h : world.helpers())
-        drawPal(h.foot, friendFromName(h.name.c_str()), h.name.c_str(),
-                h.hugTime > 0 ? 1.0f : 0.0f);
-    drawPal(l.friendFoot, friendFromName(l.friendName.c_str()), l.friendName.c_str(), hugT);
+        drawPal(h.foot, friendFromName(h.name.c_str()), h.name.c_str(), h.hugTime > 0 ? 1.0f : 0.0f,
+                0.0f);
+    // The colony: each one "says" what they would like, in a picture bubble.
+    for (const auto& m : world.colony()) {
+        const float near =
+            drawPal(m.foot, friendFromName(m.name.c_str()), m.name.c_str(), 0.0f, m.cheer);
+        Bubble what = Bubble::Hello;
+        if (m.fed)
+            what = Bubble::Thanks;
+        else if (l.shareInk > 0.0f)
+            what = Bubble::Trade;
+        else if (p.food > 0 || !world.food().empty())
+            what = Bubble::WantsFood;
+        const float show = m.cheer > 0.0f ? 1.0f : clampv(near * 1.8f - 0.2f, 0.0f, 1.0f);
+        Art::drawBubble({m.foot.x, m.foot.y - 92}, what, show, time_ + m.foot.x);
+    }
+    drawPal(l.friendFoot, friendFromName(l.friendName.c_str()), l.friendName.c_str(), hugT, 0.0f);
+
+    // Food for the colony
+    for (const auto& f : world.food())
+        if (!f.collected) Art::drawTuber(f.pos, time_ + f.pos.x * 0.013f);
 
     // Fruit
     for (const auto& f : world.fruits())
@@ -533,8 +646,9 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
                 {kbox.center().x - static_cast<float>(p.facing) * 10.0f, kbox.center().y - 4}, kc,
                 time_, kz->shrunk() ? 0.5f : 1.0f);
         KizPose kp;
-        kp.scale = kz->scale() * mood_.shadowScale; // drawn bigger when Kato feels heavier
-        kp.mood = static_cast<int>(kz->state());
+        kp.scale = kz->scale() * mood_.shadowScale; // drawn bigger when Nakato feels heavier
+        kp.mood = static_cast<int>(kz->state());    // the enum order matches KizPose::mood
+        kp.full = kz->full();
         kp.lookX = clampv((kbox.center().x - kc.x) / 80.0f, -1.0f, 1.0f);
         kp.chew = std::fabs(std::sin(time_ * 14.0f));
         kp.sleepFraction = kz->sleepFractionLeft();
@@ -542,7 +656,7 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
         Art::drawKizikiza(kc, kp, time_);
     }
 
-    // Kato
+    // Nakato
     if (world.status() == WorldStatus::Dead && world.statusTime() > 0.15f)
         return; // burst into crumbs
     CritterPose pose;
@@ -563,13 +677,25 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
     }
     pose.squashX = sx;
     pose.squashY = sy;
-    if (l.ink > 0.0f) {
+    // Her face: what is happening to her right now matters most, then the
+    // chapter's mood (heavy chapters leave her looking a little low).
+    if (won || glad_ > 0.0f)
+        pose.expression = Expression::Happy;
+    else if (world.status() == WorldStatus::Dead)
+        pose.expression = Expression::Surprised;
+    else if (upset_ > 0.0f)
+        pose.expression = Expression::Sad;
+    else if (paintMode_)
+        pose.expression = Expression::Determined;
+    else if (mood_.warmth < 0.5f && runAmount_ < 0.2f)
+        pose.expression = Expression::Sad;
+    if (l.hasPaint()) {
         const int nextPalette = static_cast<int>(world.blocks().size() + 1) * 7 % 5;
         pose.brush = pal::kKitenge[nextPalette][0];
     }
     ellipse({kfoot.x, kfoot.y - 1}, 20 * sx, 4.5f,
             fade(pal::kNight, p.body.onGround ? 0.3f : 0.12f));
-    Art::drawKato(kfoot, pose, time_);
+    Art::drawNakato(kfoot, pose, time_);
 }
 
 void WorldRenderer::drawRoots() const {
@@ -622,7 +748,7 @@ void WorldRenderer::drawLightMap(const World& world, float alpha, const Letterbo
     };
     const Rect kbox = lerp(world.player().prevBox, world.player().body.box, alpha);
     light(kbox.center(), 170.0f, rgb(0xB89070));
-    // Kato's paint glows: each block lights its surroundings in its own colours.
+    // Nakato's paint glows: each block lights its surroundings in its own colours.
     for (const auto& b : world.blocks()) {
         const Rect s = b.solidRect();
         const auto& k = pal::kKitenge[b.palette % 5];
@@ -635,6 +761,10 @@ void WorldRenderer::drawLightMap(const World& world, float alpha, const Letterbo
     }
     for (const auto& f : world.fruits())
         if (!f.collected) light(f.pos, 70.0f, fade(pal::kFfene, 0.8f));
+    for (const auto& f : world.food())
+        if (!f.collected) light(f.pos, 60.0f, fade(rgb(0xE07A96), 0.7f));
+    for (const auto& m : world.colony()) // every home's fire is a light in the dark
+        light(m.foot + Vec2{0, -30}, 130.0f, rgb(0xF0A060));
     light(l.friendFoot + Vec2{0, -30}, 150.0f, rgb(0xFFB070)); // the friend's warm welcome
     if (const auto& kz = world.kizikiza()) light(kz->center(), 50.0f, rgb(0x403060));
     EndBlendMode();
@@ -645,6 +775,7 @@ void WorldRenderer::drawLightMap(const World& world, float alpha, const Letterbo
 void WorldRenderer::draw(const World& world, float alpha, const Letterbox& lb,
                          const std::optional<PaintPreview>& preview, bool paintMode) {
     rlDisableBackfaceCulling();
+    paintMode_ = paintMode;
     drawBackground(lb);
 
     const Camera2D cam = worldCamera(lb.scale, lb.offset);
@@ -657,7 +788,7 @@ void WorldRenderer::draw(const World& world, float alpha, const Letterbox& lb,
     particles_.draw(&ui_);
     drawRoots();
 
-    if (paintMode) { // brush reach: a soft dashed circle around Kato
+    if (paintMode) { // brush reach: a soft dashed circle around Nakato
         const Vec2 kc = lerp(world.player().prevBox, world.player().body.box, alpha).center();
         for (int i = 0; i < 48; i += 2)
             DrawRing(rv(kc), tuning::kPaintReach - 1.5f, tuning::kPaintReach + 1.5f,
@@ -713,7 +844,7 @@ void WorldRenderer::draw(const World& world, float alpha, const Letterbox& lb,
     }
 
     // Foreground: dark root tendrils hanging close to the "camera" (parallax
-    // 1.3x), then the vignette, then a red flash when Kato is hurt.
+    // 1.3x), then the vignette, then a red flash when Nakato is hurt.
     Camera2D ui{};
     ui.offset = {lb.offset.x, lb.offset.y};
     ui.zoom = lb.scale;
@@ -735,8 +866,10 @@ void WorldRenderer::draw(const World& world, float alpha, const Letterbox& lb,
         }
     }
     // Mood overlays: a cold blue-grey wash and a little dimness in the heavy chapters.
-    if (mood_.warmth < 1.0f) DrawRectangle(0, 0, 1280, 720, fade(rgb(0x3A4660), (1.0f - mood_.warmth) * 0.28f));
-    if (mood_.light < 1.0f) DrawRectangle(0, 0, 1280, 720, fade(pal::kNight, (1.0f - mood_.light) * 0.9f));
+    if (mood_.warmth < 1.0f)
+        DrawRectangle(0, 0, 1280, 720, fade(rgb(0x3A4660), (1.0f - mood_.warmth) * 0.28f));
+    if (mood_.light < 1.0f)
+        DrawRectangle(0, 0, 1280, 720, fade(pal::kNight, (1.0f - mood_.light) * 0.9f));
     const Texture2D& v = art_.vignette();
     DrawTexturePro(v, {0, 0, static_cast<float>(v.width), static_cast<float>(v.height)},
                    {0, 0, kVirtualWidth, kVirtualHeight}, {0, 0}, 0, WHITE);

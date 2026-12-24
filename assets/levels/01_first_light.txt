@@ -1,8 +1,9 @@
 name: First Light
-hint: Walk and jump. Nakato is waiting at the end of the burrow.
-friend: Nakato
+hint: Walk and jump - hold JUMP to go higher. Gather tubers on the way: Jjajja would love one.
+friend: Kato
+colony: Jjajja
 ink: 0
-par: 9
+par: 10
 ---
 ##################################
 #                                #
@@ -13,9 +14,9 @@ par: 9
 #                                #
 #                                #
 #  K                             #
-#                                #
-#                    ###         #
-# P      ##          ###      F  #
+#                     T          #
+#        T           ###         #
+# P      ##          ###   C  F  #
 ##############   #################
 ##############   #################
 ##############   #################

@@ -32,7 +32,7 @@ struct Hold {
     bool jump = false;
     int frames = 1;
 };
-/// Walk until Kato's centre x is within `tolerance` px of `x` (and slow).
+/// Walk until Nakato's centre x is within `tolerance` px of `x` (and slow).
 struct WalkTo {
     float x = 0.0f;
     float tolerance = 8.0f;
@@ -52,7 +52,7 @@ struct Feed {};
 struct Wait {
     int frames = 1;
 };
-/// Wait until Kato stands on something (or timeout).
+/// Wait until Nakato stands on something (or timeout).
 struct WaitGrounded {
     int timeoutFrames = 180;
 };
@@ -62,7 +62,7 @@ struct WaitKizState {
     int timeoutFrames = 600;
 };
 
-/// Run at full speed in direction `dir`; press jump the moment Kato's centre
+/// Run at full speed in direction `dir`; press jump the moment Nakato's centre
 /// passes `atX`; keep running for holdFrames + afterFrames more frames.
 /// This is how a person jumps a gap: with a run-up.
 struct RunJump {
@@ -71,7 +71,7 @@ struct RunJump {
     int holdFrames = 20;
     int afterFrames = 10;
 };
-/// Jump and steer in the air so Kato lands near x (or near dynamicX(world)
+/// Jump and steer in the air so Nakato lands near x (or near dynamicX(world)
 /// if given, e.g. "the sleeping Kizikiza's centre"). Ends on landing.
 struct JumpTo {
     float x = 0.0f;
@@ -132,7 +132,7 @@ struct RunResult {
 
 /// Run `script` on a fresh World built from `level` for at most maxFrames.
 /// Stops early when the level is won or lost.
-/// Pass a stream (e.g. &std::cout) as `trace` to print Kato's state every
+/// Pass a stream (e.g. &std::cout) as `trace` to print Nakato's state every
 /// 15 frames; invaluable when tuning a level or debugging a script.
 RunResult run(const Level& level, const Script& script, int maxFrames = 60 * 90,
               std::ostream* trace = nullptr);

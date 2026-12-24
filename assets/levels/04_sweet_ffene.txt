@@ -1,6 +1,7 @@
 name: Sweet Ffene
 hint: Pick up the ffene and press FEED near Kizikiza. A sleeping shadow is a step.
-friend: Nakato
+friend: Kato
+colony: Akello
 ink: 0
 par: 16
 ---
@@ -12,10 +13,10 @@ par: 16
 #                            #
 #                            #
 #                            #
-#  K                         #
+#  K          T              #
 #             ##             #
 #             ##             #
-# P    J      ##          F  #
+# P    J      ##    C     F  #
 ##############################
 ##############################
 ##############################

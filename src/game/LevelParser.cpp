@@ -56,6 +56,7 @@ LevelParseResult parseLevel(std::string_view text) {
     const auto lines = str::splitLines(text);
     Level level;
     std::vector<std::string> helperNames;
+    std::vector<std::string> colonyNames;
 
     // ---- 1. Header --------------------------------------------------------
     std::size_t i = 0;
@@ -85,6 +86,12 @@ LevelParseResult parseLevel(std::string_view text) {
             level.friendName = std::string(value);
         } else if (key == "helpers") {
             helperNames = splitNames(value);
+        } else if (key == "colony") {
+            colonyNames = splitNames(value);
+        } else if (key == "share") {
+            const auto v = str::parseFloat(value);
+            if (!v || *v < 0.0f) return makeError(lineNo, 0, "share must be a number >= 0");
+            level.shareInk = *v;
         } else if (key == "ink") {
             const auto v = str::parseFloat(value);
             if (!v || *v < 0.0f) return makeError(lineNo, 0, "ink must be a number >= 0");
@@ -178,6 +185,12 @@ LevelParseResult parseLevel(std::string_view text) {
             case 'M':
                 level.helpers.push_back({{cx, bottom}, ""});
                 break;
+            case 'T':
+                level.food.push_back({cx, bottom - T * 0.35f});
+                break;
+            case 'C':
+                level.colony.push_back({{cx, bottom}, ""});
+                break;
             case '=': {
                 // A run of '=' is ONE platform. Only start a platform on the
                 // first '=' of a run.
@@ -202,7 +215,7 @@ LevelParseResult parseLevel(std::string_view text) {
         }
     }
 
-    if (players == 0) return makeError(0, 0, "the grid has no 'P' (Kato's start)");
+    if (players == 0) return makeError(0, 0, "the grid has no 'P' (Nakato's start)");
     if (players > 1) return makeError(0, 0, "the grid has more than one 'P'");
     if (friends == 0) return makeError(0, 0, "the grid has no 'F' (the friend to hug)");
     if (friends > 1) return makeError(0, 0, "the grid has more than one 'F'");
@@ -231,6 +244,15 @@ LevelParseResult parseLevel(std::string_view text) {
               [](const HelperSpec& a, const HelperSpec& b) { return a.foot.x < b.foot.x; });
     for (std::size_t h = 0; h < level.helpers.size(); ++h)
         level.helpers[h].name = h < helperNames.size() ? helperNames[h] : "Mukisa";
+
+    // ---- 6. Colony member names (left-to-right order, like helpers) -------------
+    std::sort(level.colony.begin(), level.colony.end(),
+              [](const ColonySpec& a, const ColonySpec& b) { return a.foot.x < b.foot.x; });
+    static const char* const kDefaultColony[] = {"Jjajja", "Opio", "Akello"};
+    for (std::size_t m = 0; m < level.colony.size(); ++m)
+        level.colony[m].name = m < colonyNames.size() ? colonyNames[m] : kDefaultColony[m % 3];
+    if (level.shareInk > 0.0f && level.colony.empty())
+        return makeError(0, 0, "'share' is set but the grid has no 'C' (colony member)");
 
     if (level.darkFromCol >= cols) return makeError(0, 0, "dark column is beyond the grid width");
 

@@ -5,41 +5,41 @@
 namespace alba::story {
 
 namespace {
-// The arc: heaviness arrives -> what Kato makes is taken -> rest helps ->
+// The arc: heaviness arrives -> what Nakato makes is taken -> rest helps ->
 // friends help -> the darkest part -> dawn, with the shadow still there but
-// smaller. The shadow is never defeated; Kato learns to live alongside it.
+// smaller. The shadow is never defeated; Nakato learns to live alongside it.
 const std::array<Chapter, kChapterCount> kChapters = {{
     {"The Heavy Morning",
      0,
      1,
      {1.35f, 0.35f, 0.82f},
-     {{Panel{Scene::WakingHeavy, "One morning, Kato woke up heavy."},
-       Panel{Scene::ShadowArrives, "Something had followed him out of sleep."},
-       Panel{Scene::TakingTheBrush, "Nakato would know what to do. He picked up his brush."}}}},
+     {{Panel{Scene::WakingHeavy, "One morning, Nakato woke up heavy."},
+       Panel{Scene::ShadowArrives, "Something had followed her out of sleep."},
+       Panel{Scene::TakingTheBrush, "Kato would know what to do. She picked up her brush."}}}},
     {"Hungry Days",
      2,
      3,
      {1.2f, 0.55f, 0.88f},
-     {{Panel{Scene::EatenWork, "Whatever Kato made, the shadow ate."},
-       Panel{Scene::SweetRest, "But even shadows grow sleepy after something sweet."},
-       std::nullopt}}},
+     {{Panel{Scene::EatenWork, "Whatever Nakato made, the shadow ate."},
+       Panel{Scene::PushedAway, "When it was full, it pushed her work out of reach instead."},
+       Panel{Scene::SweetRest, "But even shadows grow sleepy after something sweet."}}}},
     {"Friends Along the Way",
      4,
      6,
      {1.0f, 0.85f, 0.95f},
-     {{Panel{Scene::FriendWaves, "Kato's friends had been wondering where he was."},
-       Panel{Scene::HugShrinks, "A hug did not make the shadow go away. It made it smaller."},
-       std::nullopt}}},
+     {{Panel{Scene::FriendWaves, "Nakato's friends had been wondering where she was."},
+       Panel{Scene::ColonyShares, "The colony had little, and shared it. So did Nakato."},
+       Panel{Scene::HugShrinks, "A hug did not make the shadow go away. It made it smaller."}}}},
     {"Toward Dawn",
      7,
      7,
      {0.85f, 1.0f, 1.0f},
      {{Panel{Scene::DeepDark, "The last tunnel was the darkest of all."},
-       Panel{Scene::GlowingPath, "But his colours still glowed."}, std::nullopt}}},
+       Panel{Scene::GlowingPath, "But her colours still glowed."}, std::nullopt}}},
 }};
 
 const std::array<Panel, 2> kEnding = {{
-    {Scene::DawnTogether, "At the top, the morning was waiting. So were his friends."},
+    {Scene::DawnTogether, "At the top, the morning was waiting. So were her friends."},
     {Scene::StillHere, "The shadow was still there. Smaller now. And that was okay."},
 }};
 } // namespace

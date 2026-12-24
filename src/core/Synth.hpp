@@ -8,6 +8,8 @@
 //    The averaging is a low-pass filter, so the noise "rings down" into a
 //    warm plucked tone whose pitch is sampleRate / delayLength. It is the
 //    heart of our adungu-like (Ugandan bow-harp) music.
+//  * A balafon voice (West African wooden xylophone): sines for the bar,
+//    buzzing noise for the gourd resonator. Used for the colony's sounds.
 //  * Sweeps, noise bursts and envelopes for the sound effects.
 //
 //  Output is mono float samples in [-1, 1]; the platform layer converts them
@@ -43,6 +45,11 @@ enum class Effect {
     Click,
     Back,
     Star,
+    Tuber, ///< picked up food (balafon)
+    Share, ///< gave food to the colony (balafon run)
+    Greet, ///< a colony member says hello
+    Full,  ///< Kizikiza is full
+    Shove, ///< Kizikiza drags a block
     Count, ///< number of effects (not a real effect)
 };
 

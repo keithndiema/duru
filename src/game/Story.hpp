@@ -4,8 +4,8 @@
 //
 //  The story is told almost without words: each interlude is 2–3 painted
 //  "panels" (drawn in code by the platform layer) with one short line under
-//  each. Kato's mood shows in the presentation: early on Kizikiza looks big
-//  and the burrow is grey and cold; as Kato finds rest and friends, the
+//  each. Nakato's mood shows in the presentation: early on Kizikiza looks big
+//  and the burrow is grey and cold; as Nakato finds rest and friends, the
 //  shadow is drawn smaller and the colours warm towards dawn.
 //
 //  Everything here is plain data + lookup functions (no raylib), so the
@@ -20,17 +20,19 @@ namespace alba::story {
 
 /// What a panel shows. The platform layer knows how to paint each one.
 enum class Scene {
-    WakingHeavy,    ///< Kato curled up in his nest, morning light grey
+    WakingHeavy,    ///< Nakato curled up in her nest, morning light grey
     ShadowArrives,  ///< a big Kizikiza looming at the foot of the nest
-    TakingTheBrush, ///< Kato picks up his brush and looks down the tunnel
-    EatenWork,      ///< Kato paints; the shadow eats it
+    TakingTheBrush, ///< Nakato picks up her brush and looks down the tunnel
+    EatenWork,      ///< Nakato paints; the shadow eats it
     SweetRest,      ///< a jackfruit, and a shadow dozing after something sweet
+    PushedAway,     ///< a round, full shadow shoving a painted block out of reach
     FriendWaves,    ///< Mukisa waving from down the tunnel
     HugShrinks,     ///< a hug, and the shadow drawn smaller
-    DeepDark,       ///< the darkest tunnel; only Kato's paint glows
+    ColonyShares,   ///< the colony's gathering place: tubers passed from paw to paw
+    DeepDark,       ///< the darkest tunnel; only Nakato's paint glows
     GlowingPath,    ///< a trail of glowing blocks leading upwards
     DawnTogether,   ///< everyone on the surface at sunrise, a small shadow too
-    StillHere,      ///< Kato and the little shadow, side by side, looking at the sun
+    StillHere,      ///< Nakato and the little shadow, side by side, looking at the sun
 };
 
 struct Panel {

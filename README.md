@@ -4,11 +4,13 @@
 
 ![Alba gameplay](docs/screenshots/alba.gif)
 
-You play **Kato**, a young naked mole rat who can paint solid blocks.
-**Kizikiza**, a smoky shadow, follows him and **eats whatever he paints**.
-Feed it jackfruit (*ffene*) and it falls asleep, and a sleeping shadow is
-something you can stand on. Each level ends with a hug from a friend.
-*Alba* means **dawn**.
+You play **Nakato**, a young naked mole rat who can paint solid blocks.
+**Kizikiza**, a smoky shadow, follows her and **eats whatever she paints**,
+and when it is full, it **drags her work out of reach**. Feed it jackfruit
+(*ffene*) and it falls asleep, and a sleeping shadow is something you can
+stand on. On the way, Nakato gathers tubers for the **mole-rat colony**
+(Jjajja, Opio and Akello), who share their paint in return. Each level ends
+with a hug from her twin brother Kato or a friend. *Alba* means **dawn**.
 
 **A complete, tested C++ game for anyone who wants to learn C++.** Read the
 code, build it, break it, change it. Written in **C++17** with **raylib 5.5**,
@@ -21,9 +23,11 @@ it runs on **Android, Linux, Windows and the web** from one code base.
 
 ## What's in it
 
-- 8 levels, each teaching one idea. An automated test plays through every level to prove it can be solved.
-- Art and sound are all made in code: kitenge patterns, murram soil, and a harp loop inspired by the adungu.
-- Touch controls (you can run and paint at the same time), vibration, and saved progress.
+- 8 levels in four chapters, with picture-book story pages between them. Automated tests play through every level to prove it can be solved, that every tuber can be gathered, and that the level can't be solved without its key idea.
+- A shadow with a mind of its own: a five-state machine (follow, hunt, eat, drag, sleep).
+- A colony that talks in pictures: speech bubbles show what each mole rat wants.
+- Art and sound are all made in code: kitenge patterns, murram soil, painted colony homes inspired by West African earth architecture, a harp loop inspired by the adungu, and balafon-style colony sounds.
+- Touch controls (you can run and paint at the same time), vibration, saved progress and level select.
 
 ## Controls
 
@@ -33,6 +37,7 @@ it runs on **Android, Linux, Windows and the web** from one code base.
 | Jump (hold to go higher) | JUMP | Space or W |
 | Paint mode | PAINT, then drag | Q, then drag; or right mouse |
 | Feed Kizikiza | FEED | E |
+| Gather food / share it | walk into a tuber, then into a colony member | same |
 | Pause | ⏸ or Back | P or Esc |
 | Hint / restart | ⓘ | H / R |
 
@@ -61,7 +66,7 @@ Windows, web, adb install and release signing are covered in
 | Folder | What it does |
 |---|---|
 | `src/core` | small maths and timing helpers, sound synthesiser |
-| `src/game` | the rules: levels, physics, Kizikiza, saving (no graphics, fully tested) |
+| `src/game` | the rules: levels, physics, Kizikiza, food and the colony, saving (no graphics, fully tested) |
 | `src/platform` | drawing, input, audio, files, vibration |
 | `src/app` | main loop and the screens |
 | `tests` | unit tests and level playthroughs |
@@ -82,4 +87,7 @@ timestep game loop, state machines, and unit testing with doctest.
 ## Credits
 
 See [CREDITS.md](CREDITS.md). The code is MIT-licensed ([LICENSE](LICENSE)).
-Inspired by *Duru* (Twisted Ramble Games); every character, level and piece of art here is original.
+The idea of a companion shadow was inspired by *Duru* (Twisted Ramble Games).
+Alba is an independent project, not affiliated with Duru or its makers, and
+not a recreation of it: every character, level, story beat, piece of art and
+line of code here is original.

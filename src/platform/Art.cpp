@@ -3,6 +3,7 @@
 #include "core/MathUtil.hpp"
 #include "core/Rng.hpp"
 #include "platform/Gfx.hpp"
+#include "platform/Ui.hpp"
 
 #include <rlgl.h>
 
@@ -111,9 +112,12 @@ void drawRootInto(Canvas& c, float x, float y, float length, float thick, Color 
 
 Friend friendFromName(const char* name) {
     if (std::strcmp(name, "Mukisa") == 0) return Friend::Mukisa;
+    if (std::strcmp(name, "Jjajja") == 0) return Friend::Jjajja;
+    if (std::strcmp(name, "Opio") == 0) return Friend::Opio;
+    if (std::strcmp(name, "Akello") == 0) return Friend::Akello;
     if (std::strcmp(name, "Apio") == 0) return Friend::Apio;
     if (std::strcmp(name, "Wanjala") == 0) return Friend::Wanjala;
-    return Friend::Nakato;
+    return Friend::Kato;
 }
 
 const Texture2D& Art::kitenge(int pattern, int palette) const {
@@ -292,7 +296,7 @@ void Art::build() {
 //  Characters
 // =============================================================================
 void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shade, float time) {
-    const Color line = pal::kKatoLine;
+    const Color line = pal::kNakatoLine;
     rlPushMatrix();
     rlTranslatef(foot.x, foot.y, 0);
     rlRotatef(pose.lean * RAD2DEG, 0, 0, 1);
@@ -336,10 +340,40 @@ void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shad
     DrawCircleV({head.x - 8, head.y - 6}, 3.6f, shade);
     ellipse({head.x + 4, head.y + 5}, 4.5f, 2.6f, fade(pal::kDawnPink, 0.55f));
     DrawCircleV({snout.x + 6.5f, snout.y - 2.5f}, 2.4f, rgb(0xC9566A));
-    // Eye (small, like a real mole rat), with a blink
-    const float eyeH = 2.8f * (1.0f - pose.blink * 0.9f);
-    ellipse({head.x + 2.5f, head.y - 4.0f}, 2.6f, eyeH, pal::kNight);
-    if (pose.blink < 0.5f) DrawCircleV({head.x + 3.3f, head.y - 4.8f}, 0.9f, WHITE);
+    // Eye (small, like a real mole rat), with a blink. The expression
+    // changes its shape, and adds a brow and a mouth.
+    const Vec2 eye{head.x + 2.5f, head.y - 4.0f};
+    const Expression ex = pose.expression;
+    if (ex == Expression::Happy && pose.blink < 0.5f) {
+        // Smiling eyes: an upside-down arc, like ^
+        DrawSplineSegmentBezierQuadratic({eye.x - 2.8f, eye.y + 0.8f}, {eye.x, eye.y - 3.2f},
+                                         {eye.x + 2.8f, eye.y + 0.8f}, 1.6f, pal::kNight);
+    } else {
+        const float big = ex == Expression::Surprised ? 1.45f : 1.0f;
+        const float eyeH = 2.8f * big * (1.0f - pose.blink * 0.9f);
+        ellipse(eye, 2.6f * big, eyeH, pal::kNight);
+        if (pose.blink < 0.5f) DrawCircleV({eye.x + 0.8f, eye.y - 0.8f}, 0.9f * big, WHITE);
+    }
+    // Brow: the front end (towards the snout) up = worried, down = determined.
+    if (ex == Expression::Sad || ex == Expression::Determined || ex == Expression::Surprised) {
+        const float front =
+            ex == Expression::Sad ? -2.5f : (ex == Expression::Determined ? 2.0f : -1.0f);
+        const float back =
+            ex == Expression::Sad ? 1.0f : (ex == Expression::Determined ? -1.5f : -1.0f);
+        const float lift = ex == Expression::Surprised ? -2.5f : 0.0f;
+        DrawLineEx({eye.x - 3.5f, eye.y - 5.0f + back + lift},
+                   {eye.x + 4.0f, eye.y - 5.0f + front + lift}, 1.5f, fade(line, 0.85f));
+    }
+    // Mouth, just behind the teeth: a smile, a small frown or a little "o".
+    const Vec2 mouth{snout.x - 5.0f, snout.y + 5.0f};
+    if (ex == Expression::Happy)
+        DrawSplineSegmentBezierQuadratic({mouth.x - 3, mouth.y - 1}, {mouth.x, mouth.y + 2.5f},
+                                         {mouth.x + 3.5f, mouth.y - 0.5f}, 1.3f, line);
+    else if (ex == Expression::Sad)
+        DrawSplineSegmentBezierQuadratic({mouth.x - 3, mouth.y + 1.5f}, {mouth.x, mouth.y - 1.0f},
+                                         {mouth.x + 3.5f, mouth.y + 1.5f}, 1.3f, line);
+    else if (ex == Expression::Surprised)
+        ellipse(mouth, 1.8f, 2.2f, line);
     // The famous buck teeth
     DrawRectangleRounded({snout.x - 1.0f, snout.y + 4.5f, 3.6f, 8.0f}, 0.5f, 4, pal::kTooth);
     DrawRectangleRounded({snout.x + 2.9f, snout.y + 4.5f, 3.6f, 8.0f}, 0.5f, 4,
@@ -352,7 +386,7 @@ void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shad
     ellipse({11 + stepA, -3 - liftA}, 8, 4.5f, line);
     ellipse({11 + stepA, -3.5f - liftA}, 6.5f, 3.2f, mix(skin, shade, 0.4f));
 
-    // Arm (+ brush for Kato), reaching out when hugging
+    // Arm (+ brush for Nakato), reaching out when hugging
     const float hug = pose.hug;
     const Vec2 shoulder{8, -18 + bob};
     const Vec2 hand{shoulder.x + 10 + hug * 8,
@@ -370,16 +404,60 @@ void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shad
     rlPopMatrix();
 }
 
-void Art::drawKato(Vec2 foot, const CritterPose& pose, float time) {
-    drawCritter(foot, pose, pal::kKatoSkin, pal::kKatoShade, time);
+void Art::drawNakato(Vec2 foot, const CritterPose& pose, float time) {
+    drawCritter(foot, pose, pal::kNakatoSkin, pal::kNakatoShade, time);
+
+    // Nakato's kitenge head-wrap and a bead earring. They must move with her
+    // body, so we repeat drawCritter's transform and bob (the head bobs with
+    // her run cycle).
+    rlPushMatrix();
+    rlTranslatef(foot.x, foot.y, 0);
+    rlRotatef(pose.lean * RAD2DEG, 0, 0, 1);
+    rlScalef(pose.facing * pose.squashX, pose.squashY, 1);
+    const float bob =
+        pose.airborne ? 0.0f : -std::fabs(std::sin(pose.runPhase)) * 3.0f * pose.runAmount;
+    const Vec2 head{17, -29 + bob};
+    const auto& k = pal::kKitenge[0]; // orange, gold and indigo
+    ellipse({head.x - 2, head.y - 12}, 15, 8, pal::kNakatoLine);
+    ellipse({head.x - 2, head.y - 12}, 13, 6.5f, k[0]);
+    for (int i = 0; i < 4; ++i)
+        DrawCircleV({head.x - 10 + static_cast<float>(i) * 6, head.y - 12}, 1.8f, k[1]);
+    // The knot's tails flutter a little more when she runs or jumps.
+    const float flutter =
+        std::sin(time * 9.0f) * (1.5f + 3.0f * pose.runAmount) + (pose.airborne ? 3.0f : 0.0f);
+    ellipse({head.x - 12, head.y - 18}, 5, 6, k[2]);
+    DrawLineEx({head.x - 14, head.y - 15}, {head.x - 23, head.y - 11 + flutter}, 3.5f, k[2]);
+    DrawLineEx({head.x - 13, head.y - 13}, {head.x - 21, head.y - 5 + flutter * 0.7f}, 3.0f, k[0]);
+    // Earring: two beads hanging under the ear.
+    const float sway = std::sin(time * 4.0f) * 1.2f;
+    DrawLineEx({head.x - 8, head.y - 3}, {head.x - 8 + sway, head.y + 3}, 1.0f, pal::kNakatoLine);
+    DrawCircleV({head.x - 8 + sway, head.y + 3.5f}, 2.0f, pal::kTeal);
+    DrawCircleV({head.x - 8 + sway * 1.3f, head.y + 7.0f}, 1.6f, pal::kFfene);
+    rlPopMatrix();
 }
 
 void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time) {
-    Color skin = pal::kKatoSkin;
-    Color shade = pal::kKatoShade;
+    Color skin = pal::kNakatoSkin;
+    Color shade = pal::kNakatoShade;
+    CritterPose body = pose;
     switch (who) {
-    case Friend::Nakato:
-        break; // Kato's twin: same skin
+    case Friend::Kato:
+        break;           // Nakato's twin brother: same skin
+    case Friend::Jjajja: // the colony's grandmother: paler, a little stooped
+        skin = rgb(0xE9CBC0);
+        shade = rgb(0xC49E92);
+        body.lean += -0.12f * pose.facing;
+        break;
+    case Friend::Opio: // a digger, always carrying the colony's food
+        skin = rgb(0xEFAE98);
+        shade = rgb(0xCC8670);
+        break;
+    case Friend::Akello: // the youngest: small, with a talking drum
+        skin = rgb(0xF7C6B0);
+        shade = rgb(0xDE9C86);
+        body.squashX *= 0.78f;
+        body.squashY *= 0.78f;
+        break;
     case Friend::Mukisa:
         skin = rgb(0xE8B48E);
         shade = rgb(0xC98A66);
@@ -393,21 +471,64 @@ void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time)
         shade = rgb(0xC07C74);
         break;
     }
-    drawCritter(foot, pose, skin, shade, time);
+    // Drawn behind the body: Opio's basket of tubers, Jjajja's walking stick.
+    if (who == Friend::Opio || who == Friend::Jjajja) {
+        rlPushMatrix();
+        rlTranslatef(foot.x, foot.y, 0);
+        rlScalef(body.facing * body.squashX, body.squashY, 1);
+        if (who == Friend::Opio) {
+            for (int i = 0; i < 3; ++i) // tubers peeping out of the top
+                ellipse({-16.0f + static_cast<float>(i) * 7.0f, -46.0f - (i == 1 ? 3.0f : 0.0f)},
+                        4.5f, 6.5f, rgb(0x9C3D54));
+            DrawRectangleRounded({-28, -46, 26, 24}, 0.35f, 6, pal::kNakatoLine);
+            DrawRectangleRounded({-26, -44, 22, 20}, 0.35f, 6, rgb(0xC9A15A));
+            for (float y = -40; y < -26; y += 5) // woven bands
+                DrawLineEx({-26, y}, {-4, y}, 1.5f, rgb(0x8A6A32));
+        } else {
+            DrawLineEx({34, 0}, {28, -40}, 3.5f, pal::kNakatoLine); // walking stick
+            DrawLineEx({34, 0}, {28, -40}, 2.0f, rgb(0x9C6B35));
+            ellipse({28, -41}, 4, 3, rgb(0x7A4A24));
+        }
+        rlPopMatrix();
+    }
+    drawCritter(foot, body, skin, shade, time);
 
     // Accessories, in the same local frame as the body.
     rlPushMatrix();
     rlTranslatef(foot.x, foot.y, 0);
-    rlScalef(pose.facing * pose.squashX, pose.squashY, 1);
+    rlRotatef(body.lean * RAD2DEG, 0, 0, 1);
+    rlScalef(body.facing * body.squashX, body.squashY, 1);
     const Vec2 head{17, -29};
     switch (who) {
-    case Friend::Nakato: { // kitenge head-wrap, orange and indigo
-        const auto& k = pal::kKitenge[0];
-        ellipse({head.x - 2, head.y - 12}, 15, 8, pal::kKatoLine);
-        ellipse({head.x - 2, head.y - 12}, 13, 6.5f, k[0]);
+    case Friend::Kato: // a woven satchel on a strap across his body
+        DrawLineEx({head.x - 6, head.y + 6}, {-14, -10}, 2.5f, rgb(0x7A4A24));
+        DrawRectangleRounded({-22, -16, 16, 12}, 0.4f, 4, pal::kNakatoLine);
+        DrawRectangleRounded({-21, -15, 14, 10}, 0.4f, 4, rgb(0xC9A15A));
+        DrawLineEx({-21, -11}, {-7, -11}, 1.5f, pal::kKitenge[1][2]);
+        break;
+    case Friend::Jjajja: { // a striped woven shawl (gold, green, red bands) and grey whiskers
+        const Color bands[] = {rgb(0xE0A82E), rgb(0x2B7A3D), rgb(0xB8322A), rgb(0xE0A82E)};
         for (int i = 0; i < 4; ++i)
-            DrawCircleV({head.x - 10 + static_cast<float>(i) * 6, head.y - 12}, 1.8f, k[1]);
-        ellipse({head.x - 12, head.y - 18}, 5, 6, k[2]); // the knot
+            ellipse({-6, -32 + static_cast<float>(i) * 3.2f}, 20 - static_cast<float>(i) * 1.5f,
+                    3.0f, bands[i]);
+        DrawLineEx({head.x + 15, head.y + 5}, {head.x + 25, head.y + 3}, 1.2f, fade(WHITE, 0.8f));
+        DrawLineEx({head.x + 15, head.y + 7}, {head.x + 25, head.y + 9}, 1.2f, fade(WHITE, 0.8f));
+        break;
+    }
+    case Friend::Opio: // a calabash cap
+        ellipse({head.x - 2, head.y - 11}, 12, 7, pal::kNakatoLine);
+        ellipse({head.x - 2, head.y - 11}, 10.5f, 5.8f, rgb(0xD98E3A));
+        ellipse({head.x - 5, head.y - 13}, 4, 2, fade(WHITE, 0.35f));
+        break;
+    case Friend::Akello: { // red headband and a little talking drum under her arm
+        DrawRectangleRounded({head.x - 14, head.y - 12, 24, 5}, 0.6f, 4, rgb(0xD7263D));
+        const Vec2 d{6, -12};
+        DrawTriangle({d.x - 7, d.y - 8}, {d.x, d.y}, {d.x + 7, d.y - 8}, rgb(0x8A5A2B));
+        DrawTriangle({d.x - 7, d.y + 8}, {d.x + 7, d.y + 8}, {d.x, d.y}, rgb(0x8A5A2B));
+        for (int i = -1; i <= 1; ++i) // the tension cords
+            DrawLineEx({d.x + static_cast<float>(i) * 4.0f, d.y - 8},
+                       {d.x - static_cast<float>(i) * 4.0f, d.y + 8}, 0.8f, rgb(0xE8D7B0));
+        ellipse({d.x, d.y - 8}, 7, 2, rgb(0xE8D7B0));
         break;
     }
     case Friend::Mukisa: // wide woven sun hat
@@ -476,6 +597,11 @@ void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
             else
                 DrawCircleV(pc, r, fade(pal::kShadow, 0.96f * a));
         }
+    if (p.full && !asleep) { // a round, heavy belly after a meal
+        const float swell = 1.0f + 0.04f * std::sin(time * 2.0f);
+        ellipse({0, 12}, 21 * swell, 14 * swell, fade(pal::kShadowEdge, 0.5f * a));
+        ellipse({0, 11}, 18 * swell, 12 * swell, fade(pal::kShadow, a));
+    }
 
     // Eyes
     const float lx = p.lookX * 3.0f;
@@ -489,9 +615,13 @@ void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
         DrawRing({0, 0}, 34.0f, 38.0f, -90.0f + 360.0f * p.sleepFraction, 270.0f, 40,
                  fade(WHITE, 0.15f * a));
     } else {
-        const Color glow =
-            p.mood == 1 ? rgb(0xFF8A3D) : (p.mood == 2 ? rgb(0xFFB35C) : rgb(0xE9E2FF));
-        const float eyeH = p.mood == 1 ? 3.2f : 5.5f;
+        const Color glow = p.mood == 1   ? rgb(0xFF8A3D)
+                           : p.mood == 2 ? rgb(0xFFB35C)
+                           : p.mood == 4 ? rgb(0xC9B6FF)
+                                         : rgb(0xE9E2FF);
+        // Narrow eyes while hunting or straining to drag; drowsy half-eyes when full.
+        float eyeH = (p.mood == 1 || p.mood == 4) ? 3.0f : 5.5f;
+        if (p.full && p.mood == 0) eyeH = 2.6f;
         const float blink = std::fmod(time, 4.3f) < 0.12f ? 0.15f : 1.0f;
         for (int e = -1; e <= 1; e += 2) {
             const Vec2 ec{static_cast<float>(e) * 8.0f + lx, -5.0f};
@@ -499,6 +629,12 @@ void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
             ellipse(ec, 4.6f, eyeH * blink, fade(glow, a));
             ellipse({ec.x + lx * 0.4f, ec.y + 0.5f}, 1.8f, eyeH * 0.6f * blink,
                     fade(pal::kNight, a));
+        }
+        if (p.mood == 4) { // dragging: teeth clenched on the block
+            DrawRectangleRounded({lx - 10, 7, 20, 6}, 0.6f, 4, fade(rgb(0x120812), a));
+            for (int t = -2; t <= 2; ++t)
+                DrawRectangle(static_cast<int>(lx + static_cast<float>(t) * 4.0f - 1.0f), 7, 2, 5,
+                              fade(WHITE, 0.75f * a));
         }
         if (p.mood == 2) { // chomping mouth
             const float open = 2.0f + p.chew * 7.0f;
@@ -514,7 +650,7 @@ void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
 }
 
 void Art::drawTether(Vec2 from, Vec2 to, float time, float alpha) {
-    // A drooping, rippling thread of shadow between Kato and Kizikiza.
+    // A drooping, rippling thread of shadow between Nakato and Kizikiza.
     constexpr int kSegs = 14;
     Vec2 prev = from;
     for (int i = 1; i <= kSegs; ++i) {
@@ -547,6 +683,153 @@ void Art::drawFfene(Vec2 c, float time, float scale) {
         DrawLineEx({p.x + 10 * s - r, p.y - 10 * s}, {p.x + 10 * s + r, p.y - 10 * s}, 2, WHITE);
         DrawLineEx({p.x + 10 * s, p.y - 10 * s - r}, {p.x + 10 * s, p.y - 10 * s + r}, 2, WHITE);
     }
+}
+
+void Art::drawTuber(Vec2 c, float time, float scale) {
+    const float s = scale;
+    const float bob = std::sin(time * 2.6f) * 2.0f * s;
+    const Vec2 p{c.x, c.y + bob};
+    DrawCircleV(rv(p), 20 * s, fade(rgb(0xD06A86), 0.14f + 0.05f * std::sin(time * 4)));
+    rlPushMatrix();
+    rlTranslatef(p.x, p.y, 0);
+    rlRotatef(-18.0f, 0, 0, 1);
+    // Two leaves sprouting from the top (heart-shaped, like sweet-potato leaves).
+    for (int side = -1; side <= 1; side += 2) {
+        const float sway = std::sin(time * 3.0f + static_cast<float>(side)) * 0.12f;
+        rlPushMatrix();
+        rlTranslatef(-11 * s, -4 * s, 0);
+        rlRotatef((static_cast<float>(side) * 35.0f - 55.0f + sway * 57.3f), 0, 0, 1);
+        ellipse({0, -7 * s}, 3.6f * s, 7.0f * s, pal::kLeafDark);
+        ellipse({0, -7 * s}, 2.8f * s, 6.0f * s, rgb(0x4E8C3A));
+        rlPopMatrix();
+    }
+    // The tuber: a lumpy purple-red spindle with a pale highlight and "eyes".
+    ellipse({0, 0}, 14.5f * s, 8.5f * s, rgb(0x5E1E30));
+    ellipse({0, 0}, 13.0f * s, 7.2f * s, rgb(0x9C3D54));
+    ellipse({3 * s, 1.5f * s}, 8 * s, 4.5f * s, rgb(0xB24A62));
+    ellipse({-4 * s, -3 * s}, 5 * s, 1.8f * s, fade(WHITE, 0.4f));
+    for (int i = 0; i < 3; ++i)
+        DrawCircleV({(-4.0f + static_cast<float>(i) * 5.0f) * s, (i == 1 ? 3.0f : 1.0f) * s},
+                    0.9f * s, rgb(0x5E1E30));
+    DrawLineEx({13 * s, 1 * s}, {19 * s, 3 * s}, 1.0f * s, rgb(0x7A4A24)); // a root tail
+    rlPopMatrix();
+}
+
+void Art::drawBubble(Vec2 tail, Bubble what, float alpha, float time) {
+    if (alpha <= 0.01f) return;
+    const bool wide = what == Bubble::Trade;
+    const float w = wide ? 96.0f : 56.0f;
+    const float h = 46.0f;
+    const float pop = 1.0f + 0.04f * std::sin(time * 5.0f);
+    const Rect r{tail.x - w * 0.5f * pop, tail.y - 14 - h * pop, w * pop, h * pop};
+    // Outline, then fill, then the little tail pointing at the speaker.
+    DrawRectangleRounded(rr(r.expanded(2.5f)), 0.6f, 8, fade(pal::kInk, alpha));
+    DrawTriangle({tail.x - 9, r.bottom() - 1}, {tail.x + 1, tail.y + 2},
+                 {tail.x + 9, r.bottom() - 1}, fade(pal::kInk, alpha));
+    DrawRectangleRounded(rr(r), 0.6f, 8, fade(pal::kCream, alpha));
+    DrawTriangle({tail.x - 6, r.bottom() - 2}, {tail.x + 1, tail.y - 1},
+                 {tail.x + 6, r.bottom() - 2}, fade(pal::kCream, alpha));
+    const Vec2 c = r.center();
+    switch (what) {
+    case Bubble::Hello: {
+        const float wave = std::sin(time * 8.0f) * 0.35f;
+        rlPushMatrix();
+        rlTranslatef(c.x, c.y + 10, 0);
+        rlRotatef(wave * RAD2DEG, 0, 0, 1);
+        Ui::icon(Icon::Hand, {0, -10}, 30, fade(pal::kInk, alpha));
+        rlPopMatrix();
+        break;
+    }
+    case Bubble::WantsFood:
+        drawTuber({c.x, c.y + 1}, time, 0.85f);
+        break;
+    case Bubble::Trade: { // tuber -> paint drop: "share food, and I'll share paint"
+        drawTuber({c.x - 26, c.y + 1}, time, 0.7f);
+        DrawLineEx({c.x - 8, c.y}, {c.x + 6, c.y}, 3.0f, fade(pal::kInk, alpha));
+        DrawTriangle({c.x + 4, c.y - 6}, {c.x + 4, c.y + 6}, {c.x + 12, c.y},
+                     fade(pal::kInk, alpha));
+        const Vec2 d{c.x + 28, c.y + 3};
+        const Color paint = pal::kKitenge[static_cast<int>(time * 1.5f) % 5][0];
+        DrawCircleV(rv(d), 9.5f, fade(pal::kInk, alpha));
+        DrawTriangle({d.x - 8.5f, d.y - 3}, {d.x + 8.5f, d.y - 3}, {d.x, d.y - 19},
+                     fade(pal::kInk, alpha));
+        DrawCircleV(rv(d), 8, fade(paint, alpha));
+        DrawTriangle({d.x - 7, d.y - 3}, {d.x + 7, d.y - 3}, {d.x, d.y - 16.5f},
+                     fade(paint, alpha));
+        DrawCircleV({d.x - 3, d.y - 2}, 2, fade(WHITE, 0.6f * alpha));
+        break;
+    }
+    case Bubble::Thanks:
+        Ui::icon(Icon::Heart, c, 30 + 3 * std::sin(time * 6.0f), fade(pal::kDawnPink, alpha));
+        break;
+    }
+}
+
+void Art::drawColonyHome(Vec2 foot, int style) {
+    // Earth-plaster facade colours: pale clay, with red ochre, charcoal and
+    // white for the painted bands.
+    static const Color kClay[3] = {rgb(0xB9835A), rgb(0xA8704A), rgb(0xC4915F)};
+    static const Color kOchre[3] = {rgb(0x9E3B22), rgb(0x8A2E1C), rgb(0xA8462A)};
+    const Color clay = kClay[style % 3];
+    const Color ochre = kOchre[style % 3];
+    const Color charcoal = rgb(0x2A1A14);
+    const Color chalk = rgb(0xF2E6D0);
+    const float w = 168.0f;
+    const float h = 132.0f;
+    const Rect wall{foot.x - w * 0.5f, foot.y - h, w, h};
+
+    // Wooden beams sticking out of the top (like Sahelian mud-brick walls).
+    for (int i = 0; i < 5; ++i) {
+        const float x = wall.x + 14 + static_cast<float>(i) * (w - 28) / 4.0f;
+        DrawRectangleRec({x - 3, wall.y - 10, 6, 16}, rgb(0x6A4424));
+    }
+    // The wall itself, with soft rounded top corners (hand-smoothed plaster).
+    DrawRectangleRounded(rr(wall.expanded(3)), 0.12f, 6, fade(charcoal, 0.6f));
+    DrawRectangleRounded(rr(wall), 0.12f, 6, clay);
+    DrawRectangleRec({wall.x, wall.y + 6, w, 4}, fade(WHITE, 0.12f));
+
+    // Top band: a row of triangles, black and white, outlined in ochre.
+    const float bandY = wall.y + 16;
+    DrawRectangleRec({wall.x + 6, bandY - 2, w - 12, 20}, ochre);
+    for (float x = wall.x + 8; x + 14 <= wall.right() - 8; x += 14) {
+        DrawTriangle({x, bandY + 16}, {x + 14, bandY + 16}, {x + 7, bandY}, charcoal);
+        DrawTriangle({x + 3.5f, bandY + 16}, {x + 10.5f, bandY + 16}, {x + 7, bandY + 7}, chalk);
+    }
+    // Lower band: lozenges (diamonds) and dots.
+    const float lowY = foot.y - 26;
+    DrawRectangleRec({wall.x + 6, lowY - 8, w - 12, 16}, charcoal);
+    for (float x = wall.x + 14; x < wall.right() - 10; x += 16) {
+        DrawTriangle({x - 6, lowY}, {x + 6, lowY}, {x, lowY - 6}, chalk);
+        DrawTriangle({x - 6, lowY}, {x, lowY + 6}, {x + 6, lowY}, chalk);
+        DrawCircleV({x + 8, lowY}, 1.6f, ochre);
+    }
+
+    // The arched doorway, glowing warm from a fire inside.
+    const float dw = 56.0f;
+    const float dh = 74.0f;
+    const Vec2 dc{foot.x, foot.y - dh + dw * 0.5f};
+    DrawCircleV(rv(dc), dw * 0.5f + 4, chalk);
+    DrawRectangleRec({foot.x - dw * 0.5f - 4, dc.y, dw + 8, foot.y - dc.y}, chalk);
+    DrawCircleV(rv(dc), dw * 0.5f, rgb(0x2A100A));
+    DrawRectangleRec({foot.x - dw * 0.5f, dc.y, dw, foot.y - dc.y}, rgb(0x2A100A));
+    for (int k = 5; k >= 1; --k) // the fire's glow, strongest near the floor
+        DrawCircleV({foot.x, foot.y - 10}, 6.0f * static_cast<float>(k),
+                    fade(pal::kDawn, 0.07f * static_cast<float>(6 - k)));
+
+    // A woven mat in front, calabash bowls on one side, tubers on the other.
+    ellipse({foot.x, foot.y - 2}, 54, 6, fade(charcoal, 0.6f));
+    for (int i = 0; i < 6; ++i)
+        ellipse({foot.x, foot.y - 2}, 52 - static_cast<float>(i) * 8.0f,
+                5.0f - static_cast<float>(i) * 0.6f, i % 2 ? rgb(0xC9A15A) : rgb(0x9C7A3A));
+    for (int i = 0; i < 2; ++i) {
+        const Vec2 b{wall.x + 20 + static_cast<float>(i) * 16, foot.y - 2};
+        DrawCircleSector(rv(b), 9 - static_cast<float>(i) * 2, 0, 180, 12, charcoal);
+        DrawCircleSector(rv(b), 7.5f - static_cast<float>(i) * 2, 0, 180, 12, rgb(0xD98E3A));
+    }
+    for (int i = 0; i < 4; ++i)
+        ellipse({wall.right() - 30 + static_cast<float>(i % 3) * 8,
+                 foot.y - 5 - static_cast<float>(i / 3) * 6},
+                6, 3.5f, rgb(0x9C3D54));
 }
 
 void Art::drawBananaLeaf(Vec2 base, float length, float angle, Color c) {

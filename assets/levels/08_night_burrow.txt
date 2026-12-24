@@ -1,6 +1,7 @@
 name: Night Burrow
-hint: In the dark, your paint glows. Light the way home to Nakato.
-friend: Nakato
+hint: In the dark, your paint glows. The colony is waiting with Kato at the end.
+friend: Kato
+colony: Akello, Jjajja
 ink: 5
 par: 35
 dark: 12
@@ -16,7 +17,7 @@ dark: 12
 #  K                                           #
 #                                ##            #
 #                                ##            #
-# P    J                         ##         F  #
+# P    J            T            ##   C TC  F  #
 ################^^^^^^^^########################
 ################################################
 ################################################

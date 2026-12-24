@@ -7,6 +7,7 @@
 //      version=1
 //      unlocked=3
 //      stars=3,2,0,0,0,0,0,0
+//      food=3,1,0,0,0,0,0,0      <- most tubers ever gathered, per level
 //      sound=1
 //      ...
 //
@@ -28,6 +29,7 @@ struct SaveData {
     int unlocked = 1;                    ///< how many levels are playable
     std::array<int, kMaxLevels> stars{}; ///< best star count per level (0..3)
     std::array<float, kMaxLevels> bestTime{};
+    std::array<int, kMaxLevels> food{}; ///< most tubers gathered in one run, per level
     bool sound = true;
     bool music = true;
     bool haptics = true;
@@ -42,8 +44,10 @@ struct SaveData {
     /// never crashes the game; it just falls back to defaults.
     static SaveData parse(std::string_view text);
 
-    /// Record a finished level; returns true if it was a new best.
-    bool recordResult(int levelIndex, int starCount, float seconds, int levelCount);
+    /// Record a finished level; returns true if it was a new best
+    /// (more stars, a faster time or more food).
+    bool recordResult(int levelIndex, int starCount, float seconds, int levelCount,
+                      int foodGathered = 0);
 };
 
 /// Stars for a finished level: 1 for finishing, +1 for no restarts,

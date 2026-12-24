@@ -29,6 +29,11 @@ enum class EventType {
     PlateReleased,
     Hug, ///< level complete
     Death,
+    Full,          ///< Kizikiza finished a block and is full (drags instead of eating)
+    Shove,         ///< Kizikiza drags a block a little further (strength = block id)
+    FoodCollected, ///< strength = food now carried
+    Shared,        ///< Nakato gave a tuber to a colony member (strength = ink received)
+    Greet,         ///< a colony member says hello (strength 1 = already fed)
 };
 
 struct GameEvent {

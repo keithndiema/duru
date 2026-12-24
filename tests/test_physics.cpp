@@ -162,7 +162,7 @@ TEST_CASE("Jump buffer: pressing jump just before landing still jumps") {
     CHECK_FALSE(landsAndJumps(12)); // 0.2 s early: forgotten
 }
 
-TEST_CASE("Kato collides with tiles: cannot walk through a wall") {
+TEST_CASE("Nakato collides with tiles: cannot walk through a wall") {
     World w(test::level(R"(name: Wall
 ---
 
@@ -218,7 +218,7 @@ TEST_CASE("Reaching the friend wins the level with a Hug event") {
     CHECK(hugged);
 }
 
-TEST_CASE("Moving platforms travel between walls and carry Kato") {
+TEST_CASE("Moving platforms travel between walls and carry Nakato") {
     World w(test::level(R"(name: Ride
 ---
 #           #

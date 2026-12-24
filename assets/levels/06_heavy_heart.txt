@@ -1,6 +1,7 @@
 name: Heavy Heart
 hint: The gate needs a weight on the plate. Even a sleeping shadow can help.
 friend: Apio
+colony: Jjajja
 ink: 0
 par: 22
 ---
@@ -15,7 +16,7 @@ par: 22
 #                    G             #
 #  K                 G             #
 #                    G             #
-# P  J  OO           G          F  #
+# PT J  OO           G    T  C  F  #
 ####################################
 ####################################
 ####################################

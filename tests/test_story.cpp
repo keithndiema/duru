@@ -33,7 +33,7 @@ TEST_CASE("Every interlude has panels with captions") {
     CHECK(story::panelCount(-1) == 0);
 }
 
-TEST_CASE("Kato's mood lifts across the arc: the shadow shrinks, the burrow warms") {
+TEST_CASE("Nakato's mood lifts across the arc: the shadow shrinks, the burrow warms") {
     const auto& ch = story::chapters();
     for (std::size_t i = 1; i < ch.size(); ++i) {
         CHECK(ch[i].mood.shadowScale < ch[i - 1].mood.shadowScale);
@@ -49,4 +49,18 @@ TEST_CASE("Which stories were seen is saved and loaded") {
     d.storySeen = 0b10101;
     CHECK(SaveData::parse(d.serialize()).storySeen == 0b10101);
     CHECK(SaveData::parse("story_seen=-3").storySeen == 0);
+}
+
+TEST_CASE("The story shows each new idea before the levels that need it") {
+    // Chapter 2 (levels 3-4) introduces the full shadow pushing paint away;
+    // chapter 3 (levels 5-7) introduces the colony sharing food.
+    const auto has = [](int interlude, story::Scene s) {
+        for (int p = 0; p < story::panelCount(interlude); ++p)
+            if (story::panel(interlude, p).scene == s) return true;
+        return false;
+    };
+    CHECK(has(1, story::Scene::PushedAway));
+    CHECK(has(2, story::Scene::ColonyShares));
+    CHECK(story::panelCount(1) == 3);
+    CHECK(story::panelCount(2) == 3);
 }
