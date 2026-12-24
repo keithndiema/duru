@@ -15,8 +15,8 @@
 //  direction of travel.
 //
 //  We remember WHAT we landed on (a tile, a painted block, a platform or
-//  the sleeping Kizikiza), so a moving platform can carry Kato, and a block
-//  being eaten can drop him.
+//  the sleeping Kizikiza), so a moving platform can carry Nakato, and a block
+//  being eaten can drop her.
 // =============================================================================
 #pragma once
 
@@ -53,7 +53,7 @@ struct MoveResult {
 /// Move `body` by `delta`, resolving against `solids`, axis by axis.
 /// Solids that ALREADY overlap the body before it moves are ignored. That
 /// way a body can never get "stuck" inside something that appeared on top of
-/// it (for example Kizikiza falling asleep right on Kato); it simply walks out.
+/// it (for example Kizikiza falling asleep right on Nakato); it simply walks out.
 MoveResult moveAndCollide(Body& body, Vec2 delta, const std::vector<Solid>& solids);
 
 } // namespace alba

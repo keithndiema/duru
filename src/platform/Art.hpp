@@ -20,7 +20,11 @@
 
 namespace alba {
 
-/// Everything needed to draw Kato (or a friend) in one pose.
+/// A face. Mole rats have tiny eyes, so feelings are drawn mostly with the
+/// brow line, the eye shape and a small mouth under the snout.
+enum class Expression { Neutral, Sad, Happy, Determined, Surprised };
+
+/// Everything needed to draw Nakato (or a friend) in one pose.
 struct CritterPose {
     float facing = 1.0f;  ///< +1 right, -1 left
     float squashX = 1.0f; ///< squash & stretch (1 = neutral)
@@ -31,15 +35,27 @@ struct CritterPose {
     float blink = 0.0f; ///< 1 = eyes shut
     float hug = 0.0f;   ///< 0..1 arms out for a hug
     float lean = 0.0f;  ///< radians, tilt into the run
-    Color brush{};      ///< paint colour on Kato's brush tip (alpha 0 = no brush)
+    Color brush{};      ///< paint colour on Nakato's brush tip (alpha 0 = no brush)
+    Expression expression = Expression::Neutral;
 };
 
-enum class Friend { Nakato, Mukisa, Apio, Wanjala };
+/// Everyone Nakato meets. Kato (her twin brother) and her friends wait at the
+/// ends of levels; Jjajja, Opio and Akello live in the colony along the way.
+enum class Friend { Kato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello };
 Friend friendFromName(const char* name);
+
+/// What a speech bubble shows. The colony talks in pictures, not words.
+enum class Bubble {
+    Hello,     ///< a waving paw
+    WantsFood, ///< a tuber: "are you carrying food?"
+    Trade,     ///< tuber -> paint: "share food and I'll share paint"
+    Thanks,    ///< a heart
+};
 
 struct KizPose {
     float scale = 1.0f;
-    int mood = 0;               ///< 0 follow, 1 hunt, 2 eat, 3 sleep
+    int mood = 0;               ///< 0 follow, 1 hunt, 2 eat, 3 sleep, 4 drag
+    bool full = false;          ///< round-bellied and drowsy-eyed after a meal
     float lookX = 0.0f;         ///< -1..1 where the eyes look
     float chew = 0.0f;          ///< 0..1 mouth opening
     float sleepFraction = 0.0f; ///< ring countdown while asleep
@@ -61,12 +77,22 @@ public:
     // ---- characters (all static: they only need the pose) ----------------------
     static void drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shade,
                             float time);
-    static void drawKato(Vec2 foot, const CritterPose& pose, float time);
+    static void drawNakato(Vec2 foot, const CritterPose& pose, float time);
     static void drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time);
     static void drawKizikiza(Vec2 center, const KizPose& pose, float time);
     static void drawTether(Vec2 from, Vec2 to, float time, float alpha);
     static void drawFfene(Vec2 center, float time, float scale = 1.0f);
     static void drawBananaLeaf(Vec2 base, float length, float angle, Color c);
+    /// A sweet-potato tuber: food for the colony.
+    static void drawTuber(Vec2 center, float time, float scale = 1.0f);
+    /// A pictorial speech bubble whose tail points down at `tail`.
+    static void drawBubble(Vec2 tail, Bubble what, float alpha, float time);
+    /// A colony home behind a character: a painted earth facade with an
+    /// arched doorway, mat, calabashes and a little store of tubers.
+    /// The wall painting borrows from West African earth architecture
+    /// (geometric bands like the painted houses of Tiébélé, wooden "toron"
+    /// beams like Sahelian mud-brick buildings). `style` varies the colours.
+    static void drawColonyHome(Vec2 foot, int style);
 
 private:
     std::array<rl::Texture, 15> kitenge_{}; // 3 patterns x 5 palettes

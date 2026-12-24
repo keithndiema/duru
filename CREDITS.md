@@ -24,7 +24,14 @@ Everything else is original and made for Alba:
   No image files were downloaded.
 - **Sound and music:** synthesised in code (`src/core/Synth.cpp`). The music
   uses Karplus–Strong plucked strings in a pentatonic scale, loosely inspired
-  by the adungu (Ugandan bow harp). No audio files were downloaded.
+  by the adungu (Ugandan bow harp). The colony's sounds use a balafon-like
+  voice (West African wooden xylophone with buzzing gourds). No audio files
+  were downloaded.
+- **Colony homes:** drawn in code (`Art::drawColonyHome`). Their geometric
+  wall bands are inspired by the painted earth houses of Tiébélé (Kassena
+  people, Burkina Faso), and the wooden beams by Sahelian mud-brick
+  buildings. They are loose, respectful inspirations, not copies of any
+  particular building or design.
 - **Levels:** hand-made text files in `assets/levels/`.
 
 No CC0 or other downloaded art or audio assets are used.
@@ -32,6 +39,21 @@ No CC0 or other downloaded art or audio assets are used.
 ## Inspiration
 
 *Duru* by Twisted Ramble Games inspired the idea of a companion shadow that
-stands for a heavy feeling. Alba uses none of Duru's names, characters, art,
-levels or story. Kato, Kizikiza, Nakato, Mukisa, Apio and Wanjala are original
-characters with Ugandan names.
+stands for a heavy feeling. Alba is an independent project. It is not
+affiliated with or endorsed by Twisted Ramble Games, and it is not a
+recreation of Duru: it uses none of Duru's names, characters, art, levels,
+story or code.
+
+## Characters
+
+All original, with Ugandan names:
+
+| Character | Who they are |
+|---|---|
+| Nakato | the hero, a young naked mole rat with a brush (Luganda: second-born twin girl) |
+| Kato | her twin brother (second-born twin boy) |
+| Mukisa, Apio, Wanjala | her friends |
+| Jjajja | the colony's grandmother (*jjajja* means grandparent) |
+| Opio | a digger who carries the colony's food |
+| Akello | the youngest, with a talking drum |
+| Kizikiza | the shadow (*kizikiza* means darkness) |

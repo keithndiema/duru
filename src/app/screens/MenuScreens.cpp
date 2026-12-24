@@ -71,7 +71,7 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-//  Title: an animated scene. Kato walks through the burrow at dawn, with
+//  Title: an animated scene. Nakato walks through the burrow at dawn, with
 //  Kizikiza trailing behind on its tether.
 // -----------------------------------------------------------------------------
 enum TitleButton { kPlay = 1, kSettings, kAbout, kCredits, kQuit };
@@ -133,16 +133,16 @@ public:
             if (x < -30) x += 1340.0f;
             DrawCircleV({x, floorY + 30 + 60 * hash01(i, 7)}, 2 + 3 * hash01(i, 8), pal::kSoilDark);
         }
-        // Kato walking (in place; the world scrolls past)
+        // Nakato walking (in place; the world scrolls past)
         CritterPose kp;
         kp.squashX = kp.squashY = 1.6f; // the title shows our hero up close
         kp.runAmount = 0.55f;
         kp.runPhase = t_ * 9.0f;
         kp.brush = pal::kKitenge[static_cast<int>(t_ / 3) % 5][0];
         kp.blink = std::fmod(t_, 3.3f) < 0.12f ? 1.0f : 0.0f;
-        const Vec2 kato{360, floorY};
-        ellipse({kato.x, floorY - 1}, 34, 7, fade(pal::kNight, 0.3f));
-        Art::drawKato(kato, kp, t_);
+        const Vec2 nakato{360, floorY};
+        ellipse({nakato.x, floorY - 1}, 34, 7, fade(pal::kNight, 0.3f));
+        Art::drawNakato(nakato, kp, t_);
         // Kizikiza floating behind, on its tether
         const Vec2 kiz{360 - 150 + std::sin(t_ * 0.7f) * 12,
                        floorY - 150 + std::sin(t_ * 2.2f) * 8};
@@ -151,7 +151,7 @@ public:
         kz.scale = 1.5f;
         kz.lookX = 0.6f;
         Art::drawKizikiza(kiz, kz, t_);
-        // A paint block that Kato "just painted", drifting by
+        // A paint block that Nakato "just painted", drifting by
         const float bx = std::fmod(1400.0f - scroll * 1.0f, 1700.0f) - 200.0f;
         const Rect block{bx, floorY - 48, 96, 48};
         DrawRectangleRounded(rr(block.expanded(3)), 0.12f, 4, pal::kInk);
@@ -191,8 +191,9 @@ public:
             const auto& ch = story::chapters()[static_cast<std::size_t>(c)];
             char label[64];
             std::snprintf(label, sizeof label, "%d  %s", c + 1, ch.title);
-            Button& b = buttons_.add(kChapterChip + c, {96.0f + static_cast<float>(c) * 278.0f, 112, 254, 42},
-                                     label, Icon::None, ButtonStyle::Ghost);
+            Button& b = buttons_.add(kChapterChip + c,
+                                     {96.0f + static_cast<float>(c) * 278.0f, 112, 254, 42}, label,
+                                     Icon::None, ButtonStyle::Ghost);
             b.enabled = ch.firstLevel < ctx.save.unlocked;
         }
     }
@@ -253,9 +254,19 @@ public:
             } else {
                 const int stars = ctx.save.stars[static_cast<std::size_t>(i)];
                 for (int k = 0; k < 3; ++k)
-                    Ui::star({c.x + static_cast<float>(k - 1) * 46 * s, r.y + 184 * s}, 19 * s,
+                    Ui::star({c.x + static_cast<float>(k - 1) * 46 * s, r.y + 176 * s}, 19 * s,
                              k < stars ? pal::kFfene : fade(pal::kInk, 0.12f),
                              k < stars ? pal::kInk : fade(pal::kInk, 0.3f));
+                // Food: the most tubers ever gathered here, out of how many there are.
+                const int foodHere = e.level ? static_cast<int>(e.level->food.size()) : 0;
+                if (foodHere > 0) {
+                    const int got = ctx.save.food[static_cast<std::size_t>(i)];
+                    std::snprintf(buf, sizeof buf, "%d/%d", got, foodHere);
+                    Art::drawTuber({c.x - 22 * s, r.y + 214 * s}, t_, 0.6f * s);
+                    ctx.ui.text(buf, {c.x + 14 * s, r.y + 204 * s}, 18 * s,
+                                got >= foodHere ? pal::kTeal : fade(pal::kInk, 0.6f),
+                                Align::Center);
+                }
             }
             if (!e.error.empty())
                 ctx.ui.paragraph(e.error, {r.x + 10, r.y + 150, r.w - 20, 60}, 12, pal::kBad);

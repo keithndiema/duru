@@ -26,7 +26,7 @@ alba/
 │   └── levels/               # 01_*.txt … 08_*.txt (plain-text levels)
 ├── src/
 │   ├── core/                 # Vec2, Rect, math, easing, RNG, timers, letterbox maths (no raylib)
-│   ├── game/                 # level parser, physics, Kato, Kizikiza AI, paint, world, save data (no raylib)
+│   ├── game/                 # level parser, physics, Nakato, Kizikiza AI, paint, world, save data (no raylib)
 │   ├── platform/             # raylib: RAII handles, input/touch, renderer/art, audio synth, haptics, paths
 │   └── app/                  # main(), App loop (fixed timestep), screen stack, screens
 ├── tests/                    # doctest unit tests + scripted playthroughs for every level
@@ -64,7 +64,7 @@ want it later: `sudo dnf install xorg-x11-server-Xvfb` (~5 MB).
 | Phase | Content |
 |---|---|
 | 1 | CMake + raylib, window, letterboxed 1280×720 target, fixed 60 Hz timestep, screen stack, RAII |
-| 2 | core + game layers, level parser, physics, Kato game feel, unit tests |
+| 2 | core + game layers, level parser, physics, Nakato game feel, unit tests |
 | 3 | Paint + ink, Kizikiza AI, fruit and sleep, levels 1–4, playthrough tests |
 | 4 | Touch + multi-touch, `--mobile-preview`, all menus, save and settings |
 | 5 | Art: parallax, particles, squash/stretch, camera, transitions, synth audio + music |

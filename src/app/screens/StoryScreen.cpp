@@ -124,24 +124,24 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         p.squashX = 2.2f; // curled up: wider and lower
         p.squashY = 1.45f;
         p.blink = 1.0f; // eyes shut
-        Art::drawKato({500, kFloor + 2}, p, t);
+        Art::drawNakato({500, kFloor + 2}, p, t);
         break;
     }
     case Scene::ShadowArrives: {
         burrow(0.15f, 0.7f);
         ellipse({420, kFloor + 6}, 170, 34, rgb(0x5E4A30));
-        Art::drawKato({400, kFloor}, pose(1, 1.9f, t), t);
+        Art::drawNakato({400, kFloor}, pose(1, 1.9f, t), t);
         shadow({720, 230 + 8 * std::sin(t * 1.5f)}, 3.2f, 0, t, -0.8f); // looming, huge
         break;
     }
     case Scene::TakingTheBrush: {
         burrow(0.3f, 0.85f);
-        glow(ctx, {960, 330}, 160, pal::kDawn, 0.8f); // Nakato's warm burrow, far away
+        glow(ctx, {960, 330}, 160, pal::kDawn, 0.8f); // Kato's warm burrow, far away
         CritterPose p = pose(1, 2.0f, t);
         p.brush = pal::kKitenge[0][0];
         Art::drawTether({390, kFloor - 40}, {230, 220}, t, 1.0f);
         shadow({230, 220 + 6 * std::sin(t * 2)}, 2.2f, 0, t, 0.7f);
-        Art::drawKato({420, kFloor}, p, t);
+        Art::drawNakato({420, kFloor}, p, t);
         break;
     }
     case Scene::EatenWork: {
@@ -151,7 +151,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         shadow({790, 270}, 1.9f, 2, t, -0.4f); // chomping
         CritterPose p = pose(1, 1.9f, t);
         p.brush = pal::kKitenge[2][0];
-        Art::drawKato({330, kFloor}, p, t);
+        Art::drawNakato({330, kFloor}, p, t);
         break;
     }
     case Scene::SweetRest: {
@@ -167,7 +167,65 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         CritterPose p = pose(1, 1.9f, t);
         p.squashX = 2.05f; // sitting down to rest: a little lower
         p.squashY = 1.7f;
-        Art::drawKato({280, kFloor}, p, t);
+        Art::drawNakato({280, kFloor}, p, t);
+        break;
+    }
+    case Scene::PushedAway: {
+        burrow(0.5f, 0.9f);
+        // A thorny gap, Nakato on one side, and her block sliding away from her.
+        DrawRectangle(520, static_cast<int>(kFloor), 300, static_cast<int>(H - kFloor),
+                      rgb(0x2A100A));
+        for (int i = 0; i < 9; ++i) {
+            const float x = 530 + 32.0f * static_cast<float>(i);
+            DrawTriangle({x, kFloor + 40}, {x + 16, kFloor + 40}, {x + 8, kFloor + 12},
+                         pal::kThorn);
+        }
+        const float slide = std::fmod(t * 0.35f, 1.0f); // loops: pushed away, again and again
+        const float bx = 420 + 330 * ease::outCubic(slide);
+        block(ctx, {bx, kFloor - 36, 120, 36}, 1, 3, false, t);
+        KizPose k;
+        k.scale = 1.7f;
+        k.mood = 4;
+        k.full = true;
+        k.lookX = -0.6f;
+        Art::drawKizikiza({bx + 150, kFloor - 40}, k, t);
+        CritterPose p = pose(1, 1.9f, t);
+        p.brush = pal::kKitenge[3][0];
+        p.expression = Expression::Sad;
+        p.hug = 0.6f; // reaching after it
+        Art::drawNakato({300, kFloor}, p, t);
+        break;
+    }
+    case Scene::ColonyShares: {
+        burrow(0.85f, 1.0f);
+        // The colony's gathering place: two painted homes and everyone together.
+        Art::drawColonyHome({250, kFloor}, 0);
+        Art::drawColonyHome({760, kFloor}, 2);
+        glow(ctx, {500, kFloor - 30}, 200, pal::kDawn, 0.45f);
+        for (int i = 0; i < 3; ++i) { // a little fire in the middle
+            const float f = std::sin(t * 7.0f + static_cast<float>(i) * 2.0f);
+            DrawTriangle({480.0f + static_cast<float>(i) * 14.0f, kFloor - 4},
+                         {494.0f + static_cast<float>(i) * 14.0f, kFloor - 4},
+                         {487.0f + static_cast<float>(i) * 14.0f, kFloor - 30 - 8 * f}, pal::kDawn);
+        }
+        CritterPose j = pose(1, 1.7f, t);
+        j.expression = Expression::Happy;
+        Art::drawFriend({330, kFloor}, Friend::Jjajja, j, t);
+        CritterPose o = pose(-1, 1.7f, t + 1);
+        o.hug = 0.7f; // handing a tuber across
+        o.expression = Expression::Happy;
+        Art::drawFriend({680, kFloor}, Friend::Opio, o, t);
+        CritterPose a = pose(1, 1.7f, t + 2);
+        a.expression = Expression::Happy;
+        Art::drawFriend({420, kFloor + 6}, Friend::Akello, a, t);
+        CritterPose n = pose(-1, 1.8f, t + 3);
+        n.hug = 0.7f;
+        n.expression = Expression::Happy;
+        Art::drawNakato({580, kFloor}, n, t);
+        // The tuber passing from paw to paw, back and forth.
+        const float pass = 0.5f + 0.5f * std::sin(t * 1.2f);
+        Art::drawTuber({555 + 70 * pass, kFloor - 75 - 20 * std::sin(pass * kPi)}, t, 1.4f);
+        shadow({820, 140 + 6 * std::sin(t * 1.4f)}, 1.1f, 0, t, -0.7f); // further off now
         break;
     }
     case Scene::FriendWaves: {
@@ -178,7 +236,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         Art::drawFriend({780, kFloor}, Friend::Mukisa, m, t);
         Art::drawTether({300, kFloor - 40}, {170, 250}, t, 0.8f);
         shadow({170, 250}, 1.5f, 0, t, 0.6f);
-        Art::drawKato({320, kFloor}, pose(1, 2.0f, t), t);
+        Art::drawNakato({320, kFloor}, pose(1, 2.0f, t), t);
         break;
     }
     case Scene::HugShrinks: {
@@ -188,7 +246,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         a.hug = 1.0f;
         CritterPose b = pose(-1, 2.1f, t);
         b.hug = 1.0f;
-        Art::drawKato({450, kFloor}, a, t);
+        Art::drawNakato({450, kFloor}, a, t);
         Art::drawFriend({560, kFloor}, Friend::Mukisa, b, t);
         for (int i = 0; i < 4; ++i) {
             const float k = std::fmod(t * 0.3f + static_cast<float>(i) * 0.25f, 1.0f);
@@ -202,7 +260,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         DrawRectangle(0, 0, static_cast<int>(W), static_cast<int>(H), rgb(0x0C080E));
         glow(ctx, {480, 360}, 150, rgb(0xB89070), 0.55f);
         block(ctx, {560, kFloor - 48, 96, 48}, 2, 2, true, t);
-        Art::drawKato({460, kFloor}, pose(1, 1.8f, t), t);
+        Art::drawNakato({460, kFloor}, pose(1, 1.8f, t), t);
         break;
     }
     case Scene::GlowingPath: {
@@ -213,7 +271,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
                   {260 + 140.0f * static_cast<float>(i),
                    kFloor - 50 - 62.0f * static_cast<float>(i), 110, 40},
                   i % 3, (i * 2) % 5, true, t + static_cast<float>(i));
-        Art::drawKato({200, kFloor}, pose(1, 1.8f, t), t);
+        Art::drawNakato({200, kFloor}, pose(1, 1.8f, t), t);
         break;
     }
     case Scene::DawnTogether: {
@@ -226,9 +284,12 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         const float y = 430;
         Art::drawFriend({170, y}, Friend::Wanjala, pose(1, 1.6f, t), t);
         Art::drawFriend({300, y}, Friend::Apio, pose(1, 1.6f, t + 1), t);
-        Art::drawKato({450, y}, pose(1, 1.7f, t + 2), t);
-        Art::drawFriend({600, y}, Friend::Nakato, pose(-1, 1.6f, t + 3), t);
+        Art::drawNakato({450, y}, pose(1, 1.7f, t + 2), t);
+        Art::drawFriend({600, y}, Friend::Kato, pose(-1, 1.6f, t + 3), t);
         Art::drawFriend({740, y}, Friend::Mukisa, pose(-1, 1.6f, t + 4), t);
+        Art::drawFriend({860, y}, Friend::Jjajja, pose(-1, 1.5f, t + 5), t);
+        Art::drawFriend({920, y + 4}, Friend::Akello, pose(-1, 1.5f, t + 6), t);
+        Art::drawFriend({60, y}, Friend::Opio, pose(1, 1.5f, t + 7), t);
         shadow({380, y - 40}, 0.6f, 0, t, 0.5f); // still there, but small
         break;
     }
@@ -239,7 +300,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         CritterPose p = pose(1, 2.4f, t);
         p.squashX = 2.55f; // sitting, looking at the sun
         p.squashY = 2.15f;
-        Art::drawKato({430, 440}, p, t);
+        Art::drawNakato({430, 440}, p, t);
         KizPose k;
         k.scale = 0.75f;
         k.lookX = 1.0f;

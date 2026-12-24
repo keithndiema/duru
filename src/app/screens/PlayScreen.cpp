@@ -59,7 +59,7 @@ public:
             return;
         }
 
-        controls_.configure(ctx.touchUi(), level().ink > 0.0f, !level().fruits.empty());
+        controls_.configure(ctx.touchUi(), level().hasPaint(), !level().fruits.empty());
         if (!focused) controls_.releaseAll();
         ControlState cs = focused ? controls_.update(ctx.input, paintMode_, dt) : ControlState{};
 
@@ -77,7 +77,7 @@ public:
             restart(ctx);
             return;
         }
-        if (cs.paintToggled && level().ink > 0.0f) {
+        if (cs.paintToggled && level().hasPaint()) {
             paintMode_ = !paintMode_;
             ctx.audio.play(Sfx::Click, 0.7f, paintMode_ ? 1.2f : 0.9f);
         }
@@ -232,6 +232,43 @@ private:
                 a.play(Sfx::Hurt);
                 ctx.haptic(60);
                 break;
+            case EventType::Full:
+                a.play(Sfx::Full, 0.7f);
+                if (!toldFull_ && !world_->blocks().empty())
+                    showToast("Kizikiza is full - now it pushes paint away");
+                toldFull_ = true;
+                break;
+            case EventType::Shove:
+                a.play(Sfx::Shove, 0.5f, rng.range(0.9f, 1.1f));
+                ctx.haptic(6);
+                if (!toldShove_) showToast("Kizikiza is full - it pushes your paint away!");
+                toldShove_ = true;
+                break;
+            case EventType::FoodCollected:
+                a.play(Sfx::Tuber, 0.8f, rng.range(0.97f, 1.04f));
+                ctx.haptic(10);
+                if (!toldFood_ && !world_->colony().empty())
+                    showToast("A tuber! Someone in the colony would love it");
+                toldFood_ = true;
+                break;
+            case EventType::Shared:
+                a.play(Sfx::Share);
+                ctx.haptic(30);
+                for (const auto& m : world_->colony())
+                    if (m.cheer > 1.5f) {
+                        char msg[96];
+                        if (e.strength > 0.0f)
+                            std::snprintf(msg, sizeof msg, "%s shares %.1f paint with you",
+                                          m.name.c_str(), static_cast<double>(e.strength));
+                        else
+                            std::snprintf(msg, sizeof msg, "You shared a tuber with %s",
+                                          m.name.c_str());
+                        showToast(msg);
+                    }
+                break;
+            case EventType::Greet:
+                a.play(Sfx::Greet, 0.5f);
+                break;
             }
         }
     }
@@ -242,8 +279,11 @@ private:
         r.seconds = world_->time();
         r.deaths = deaths_;
         r.stars = computeStars(deaths_, r.seconds, level().parSeconds);
+        r.food = world_->player().foodGathered;
+        r.foodTotal = world_->foodTotal();
         if (!ctx.options.autoplay) { // a robot's run should not unlock or score anything
-            r.newBest = ctx.save.recordResult(index_, r.stars, r.seconds, ctx.levels.count());
+            r.newBest =
+                ctx.save.recordResult(index_, r.stars, r.seconds, ctx.levels.count(), r.food);
             ctx.persist();
         }
         ctx.lastResult = r;
@@ -259,9 +299,10 @@ private:
         Ui::panel({20, 16, m.x + 36, 48}, fade(pal::kCream, 0.92f), 24, true);
         ui.text(buf, {38, 27}, 26, pal::kInk);
         float y = 74;
-        // Ink meter
-        if (level().ink > 0.0f) {
-            const float f = world_->inkLeft() / level().ink;
+        // Ink meter (its full length grows when someone shares paint)
+        if (level().hasPaint()) {
+            const float cap = world_->inkCapacity();
+            const float f = cap > 0.0f ? world_->inkLeft() / cap : 0.0f;
             Ui::panel({20, y, 250, 40}, fade(pal::kNight, 0.55f), 20, false);
             Ui::icon(Icon::Brush, {44, y + 20}, 26, pal::kCream);
             DrawRectangleRounded({66, y + 13, 150, 14}, 1.0f, 6, fade(pal::kNight, 0.6f));
@@ -280,9 +321,28 @@ private:
             ui.text(buf, {66, y + 9}, 22, pal::kCream);
             y += 48;
         }
+        // Food: carried now, and gathered out of the level's total
+        if (world_->foodTotal() > 0) {
+            Ui::panel({20, y, 170, 40}, fade(pal::kNight, 0.55f), 20, false);
+            Art::drawTuber({44, y + 20}, time_, 0.8f);
+            std::snprintf(buf, sizeof buf, "%d/%d", world_->player().foodGathered,
+                          world_->foodTotal());
+            ui.text(buf, {68, y + 9}, 22, pal::kCream);
+            if (world_->player().food > 0) { // what she is carrying, as little dots
+                for (int i = 0; i < world_->player().food && i < 5; ++i)
+                    DrawCircleV({130.0f + static_cast<float>(i) * 11.0f, y + 20}, 4.0f,
+                                rgb(0xD06A86));
+            }
+            y += 48;
+        }
         // Kizikiza status chip
         if (const auto& kz = world_->kizikiza()) {
-            if (kz->asleep())
+            if (kz->state() == KizState::Drag)
+                std::snprintf(buf, sizeof buf, "Kizikiza is pushing your paint");
+            else if (kz->full() && !kz->asleep())
+                std::snprintf(buf, sizeof buf, "Kizikiza is full  %ds",
+                              static_cast<int>(std::ceil(kz->fullSecondsLeft())));
+            else if (kz->asleep())
                 std::snprintf(buf, sizeof buf, "Kizikiza sleeps  %ds",
                               static_cast<int>(std::ceil(kz->sleepSecondsLeft())));
             else if (kz->shrunk())
@@ -333,7 +393,8 @@ private:
         // Hint banner: slides down at the start, tucks away after a few seconds.
         const float show =
             ease::outCubic(clampv((hintAge_ - hintStart) / 0.5f, 0.0f, 1.0f)) *
-            (1.0f - ease::inCubic(clampv((hintAge_ - hintStart - kHintDuration) / 0.5f, 0.0f, 1.0f)));
+            (1.0f -
+             ease::inCubic(clampv((hintAge_ - hintStart - kHintDuration) / 0.5f, 0.0f, 1.0f)));
         if (show > 0.01f && !level().hint.empty()) {
             const float w = 640;
             const float h = controls_.touchVisible() ? 96.0f : 120.0f;
@@ -376,6 +437,9 @@ private:
     bool paintMode_ = false;
     bool completed_ = false;
     bool toldFeed_ = false;
+    bool toldFull_ = false;
+    bool toldShove_ = false;
+    bool toldFood_ = false;
 };
 
 } // namespace

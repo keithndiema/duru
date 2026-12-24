@@ -18,18 +18,18 @@ namespace alba::tuning {
 inline constexpr float kTile = 48.0f;
 inline constexpr float kStep = 1.0f / 60.0f; ///< fixed simulation step
 
-// ---- Kato: body ---------------------------------------------------------------
+// ---- Nakato: body ---------------------------------------------------------------
 inline constexpr float kPlayerW = 30.0f;
 inline constexpr float kPlayerH = 40.0f;
 
-// ---- Kato: running ------------------------------------------------------------
+// ---- Nakato: running ------------------------------------------------------------
 inline constexpr float kRunSpeed = 290.0f;
 inline constexpr float kGroundAccel = 3000.0f;
 inline constexpr float kGroundDecel = 3600.0f;
 inline constexpr float kAirAccel = 1900.0f;
 inline constexpr float kAirDecel = 1100.0f;
 
-// ---- Kato: jumping ------------------------------------------------------------
+// ---- Nakato: jumping ------------------------------------------------------------
 // We choose the jump by HEIGHT, then derive the launch speed from physics:
 //   v^2 = 2 g h   =>   v = sqrt(2 g h)
 // 2.6 tiles clears a 2-tile wall but not a 3-tile wall. That gap is exactly
@@ -49,7 +49,7 @@ inline constexpr float kPaintGrid = 12.0f; ///< blocks snap to a quarter-tile gr
 inline constexpr float kPaintMinSide = 24.0f;
 inline constexpr float kPaintMinArea = 0.5f * kTile * kTile;
 inline constexpr int kMaxBlocks = 6;
-/// Kato's brush (ekkalaamu) reaches this far: nearest point of the block to his centre.
+/// Nakato's brush (ekkalaamu) reaches this far: nearest point of the block to her centre.
 inline constexpr float kPaintReach = 5.0f * kTile;
 /// Ink is measured in "tiles of area": a 48x48 block costs exactly 1.0 ink.
 inline constexpr float kInkPerPixelArea = 1.0f / (kTile * kTile);
@@ -60,13 +60,19 @@ inline constexpr float kKizEatTime = 1.6f;
 inline constexpr float kKizSleepTime = 14.0f;
 inline constexpr float kKizShrinkTime = 16.0f;
 inline constexpr float kKizFeedRange = 180.0f;
-inline constexpr float kKizFollowDX = 54.0f;  ///< floats behind Kato…
-inline constexpr float kKizFollowDY = -74.0f; ///< …and above him
+inline constexpr float kKizFollowDX = 54.0f;  ///< floats behind Nakato…
+inline constexpr float kKizFollowDY = -74.0f; ///< …and above her
 inline constexpr float kKizFollowRate = 4.5f;
 inline constexpr float kKizHuntSpeed = 420.0f;
 inline constexpr float kKizBodyW = 64.0f; ///< solid size while asleep
 inline constexpr float kKizBodyH = 40.0f;
 inline constexpr float kKizChompInterval = 0.22f;
+// After eating a whole block Kizikiza is FULL for a while. A full shadow does
+// not eat: it drags fresh paint away from Nakato instead (see Kizikiza.hpp).
+inline constexpr float kKizFullTime = 7.0f;
+inline constexpr float kKizDragSpeed = 150.0f;     ///< how fast it drags a block
+inline constexpr float kKizDragMax = 8.0f * kTile; ///< it gives up after this far
+inline constexpr float kKizShoveInterval = 0.25f;  ///< scraping sound/particles rate
 
 // ---- Level objects ----------------------------------------------------------------
 inline constexpr float kPlatformSpeed = 100.0f;
@@ -75,6 +81,8 @@ inline constexpr float kPlatformH = 20.0f;
 inline constexpr float kFruitRadius = 20.0f;
 inline constexpr float kFallDeathMargin = 3.0f * kTile;
 inline constexpr float kHelperCooldown = 3.0f;
-inline constexpr float kGateSpeed = 3.0f; ///< open/close fraction per second
+inline constexpr float kFoodRadius = 18.0f;    ///< pick-up distance for a tuber
+inline constexpr float kColonyGreetGap = 4.0f; ///< seconds between "hello"s from one member
+inline constexpr float kGateSpeed = 3.0f;      ///< open/close fraction per second
 
 } // namespace alba::tuning

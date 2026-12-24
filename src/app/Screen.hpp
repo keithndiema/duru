@@ -69,6 +69,8 @@ struct LevelResult {
     int stars = 0;
     float seconds = 0.0f;
     int deaths = 0;
+    int food = 0;      ///< tubers gathered in this run
+    int foodTotal = 0; ///< tubers in the level
     bool newBest = false;
 };
 

@@ -1,15 +1,24 @@
 stateDiagram-v2
   [*] --> Follow
   Follow --> Hunt : a painted block is ≥ 0.7 s old<br/>(and Kizikiza is not small)
-  Hunt --> Eat : reached the nearest end of the block
+  Hunt --> Eat : reached the block, and HUNGRY
+  Hunt --> Drag : reached the block, and FULL
   Hunt --> Follow : block gone / shrunk by a friend
-  Eat --> Follow : block fully eaten (1.6 s)<br/>Kato falls if he stood on it
+  Eat --> Follow : block fully eaten (1.6 s), now FULL for 7 s<br/>Nakato falls if she stood on it
   Eat --> Follow : shrunk by a friend
-  Follow --> Sleep : Kato FEEDs a ffene (in range)
+  Drag --> Follow : block bumps into something,<br/>or was dragged 8 tiles
+  Follow --> Sleep : Nakato FEEDs a ffene (in range)
   Hunt --> Sleep : FEED
   Eat --> Sleep : FEED (half-eaten block stays)
+  Drag --> Sleep : FEED
   Sleep --> Follow : 14 s timer ends
+  note right of Drag
+    pulls the block AWAY from Nakato,
+    carrying her if she stands on it;
+    a dragged block is left alone until
+    Kizikiza is hungry again
+  end note
   note right of Sleep
     heavy + solid: falls under gravity,
-    Kato can stand on it, it presses plates
+    Nakato can stand on it, it presses plates
   end note

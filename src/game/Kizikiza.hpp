@@ -2,19 +2,31 @@
 //  game/Kizikiza.hpp — the shadow creature's brain: a finite state machine.
 //
 //               block aged >= 0.7 s                reached block
-//     ┌────────┐ ─────────────────────▶ ┌──────┐ ─────────────▶ ┌─────┐
+//     ┌────────┐ ─────────────────────▶ ┌──────┐ ──── hungry ─▶ ┌─────┐
 //     │ Follow │                        │ Hunt │                │ Eat │
 //     └────────┘ ◀──── block gone ───── └──────┘                └─────┘
-//         ▲  ▲                                                     │
-//         │  └──────────────── block fully eaten (1.6 s) ──────────┘
-//         │
-//         │ sleep timer ends (14 s)        Kato feeds a ffene (any state)
+//      ▲  ▲  ▲                              │ full                 │
+//      │  │  │                              ▼                      │
+//      │  │  │   hit something /        ┌──────┐                   │
+//      │  │  └── dragged 8 tiles ────── │ Drag │                   │
+//      │  │                             └──────┘                   │
+//      │  └──────────── block fully eaten (1.6 s): now FULL ───────┘
+//      │
+//      │ sleep timer ends (14 s)        Nakato feeds a ffene (any state)
 //     ┌───────┐ ◀──────────────────────────────────────────────────────
-//     │ Sleep │   heavy + solid: falls under gravity, Kato can stand on it
+//     │ Sleep │   heavy + solid: falls under gravity, Nakato can stand on it
 //     └───────┘
 //
+//  FULL: for 7 s after finishing a block, Kizikiza is not hungry. It still
+//  goes after fresh paint, but instead of eating it, it DRAGS the block away
+//  from Nakato until the block bumps into something (or 8 tiles). A dragged
+//  block is left alone until Kizikiza is hungry again. Depression does this
+//  too: it is not always "taking"; sometimes it just pushes things out of
+//  reach. Clever players use it: let the shadow push a block where Nakato
+//  cannot reach.
+//
 //  Extra: shrink() (a friend's kindness) makes Kizikiza small for 16 s.
-//  While small it is too weak to hunt, so painted blocks are safe.
+//  While small it is too weak to hunt or drag, so painted blocks are safe.
 //
 //  C++ concepts: `enum class` for the states, a `switch` per state, and a
 //  class that keeps its data private and exposes read-only accessors
@@ -28,6 +40,7 @@
 #include "game/Events.hpp"
 #include "game/Physics.hpp"
 
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -45,10 +58,12 @@ struct PaintBlock {
     int palette = 0; ///< which colour set
 
     bool eatFromLeft = true; ///< Kizikiza chews from the end nearest to it
+    bool dragged = false;    ///< already dragged once while Kizikiza was full
+    Vec2 delta{};            ///< movement during the last step (to carry Nakato)
 
     /// The part that is still solid. Kizikiza eats a block from one END, so
-    /// a bridge vanishes progressively towards Kato: you can see the danger
-    /// coming, and when the bitten edge reaches his feet, he falls.
+    /// a bridge vanishes progressively towards Nakato: you can see the danger
+    /// coming, and when the bitten edge reaches her feet, she falls.
     [[nodiscard]] Rect solidRect() const {
         const float bitten = rect.w * eaten;
         return eatFromLeft ? Rect{rect.x + bitten, rect.y, rect.w - bitten, rect.h}
@@ -56,7 +71,7 @@ struct PaintBlock {
     }
 };
 
-enum class KizState { Follow, Hunt, Eat, Sleep };
+enum class KizState { Follow, Hunt, Eat, Sleep, Drag };
 
 const char* stateName(KizState s);
 
@@ -66,17 +81,21 @@ public:
 
     /// Everything Kizikiza needs to know about the world for one step.
     struct View {
-        Vec2 katoCenter;
-        int katoFacing = 1; ///< +1 right, -1 left
+        Vec2 nakatoCenter;
+        int nakatoFacing = 1; ///< +1 right, -1 left
         std::vector<PaintBlock>* blocks = nullptr;
         const std::vector<Solid>* solids = nullptr; ///< for falling while asleep
         float levelBottom = 0.0f;
         Vec2 groundCarry{}; ///< platform movement under the sleeping body
+        /// Would a dragged block fit at this rectangle? The World answers
+        /// (walls, gates, other objects, Nakato). std::function holds any
+        /// callable: here a lambda written in World.cpp. Empty = never blocked.
+        std::function<bool(const Rect& where, int blockId)> blockFits;
     };
 
     void update(float dt, const View& view, std::vector<GameEvent>& events);
 
-    /// Kato offers a ffene. Returns true if Kizikiza fell asleep.
+    /// Nakato offers a ffene. Returns true if Kizikiza fell asleep.
     bool feed();
     void shrink();
     /// Move the sleeping body (used to push it out of walls when it falls asleep).
@@ -89,6 +108,9 @@ public:
     [[nodiscard]] float stateTime() const { return stateTime_; }
     [[nodiscard]] bool asleep() const { return state_ == KizState::Sleep; }
     [[nodiscard]] bool shrunk() const { return shrink_.running(); }
+    [[nodiscard]] bool full() const { return full_.running(); }
+    [[nodiscard]] float fullSecondsLeft() const { return full_.remaining(); }
+    [[nodiscard]] int dragDir() const { return dragDir_; }
     [[nodiscard]] float sleepFractionLeft() const { return sleep_.fractionLeft(); }
     [[nodiscard]] float sleepSecondsLeft() const { return sleep_.remaining(); }
     [[nodiscard]] float shrinkSecondsLeft() const { return shrink_.remaining(); }
@@ -106,6 +128,7 @@ private:
     void updateHunt(float dt, const View& view);
     void updateEat(float dt, const View& view, std::vector<GameEvent>& events);
     void updateSleep(float dt, const View& view, std::vector<GameEvent>& events);
+    void updateDrag(float dt, const View& view, std::vector<GameEvent>& events);
     PaintBlock* findBlock(std::vector<PaintBlock>& blocks, int id) const;
     PaintBlock* nearestHuntable(std::vector<PaintBlock>& blocks) const;
     void releaseTarget(std::vector<PaintBlock>* blocks);
@@ -121,6 +144,9 @@ private:
     int targetId_ = -1;
     Countdown sleep_;
     Countdown shrink_;
+    Countdown full_;
+    int dragDir_ = 1; ///< +1 drags right, -1 left (always away from Nakato)
+    float dragDistance_ = 0.0f;
     Body body_; ///< only used while asleep
     bool releasePending_ = false;
 };
