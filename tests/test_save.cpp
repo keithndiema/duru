@@ -61,3 +61,26 @@ TEST_CASE("save parsing rejects huge and non-finite numbers") {
     CHECK(d.bestTime[1] == 0.0f);
     CHECK(d.sfxVolume == SaveData{}.sfxVolume);
 }
+
+TEST_CASE("The most food gathered per level is saved and kept") {
+    SaveData d;
+    CHECK(d.recordResult(2, 1, 30.0f, 8, 2));
+    CHECK(d.food[2] == 2);
+    // Same stars, slower, but MORE food: that is still a new best.
+    CHECK(d.recordResult(2, 1, 40.0f, 8, 3));
+    CHECK(d.food[2] == 3);
+    // Less food never lowers the record.
+    CHECK_FALSE(d.recordResult(2, 1, 50.0f, 8, 1));
+    CHECK(d.food[2] == 3);
+    const SaveData back = SaveData::parse(d.serialize());
+    CHECK(back.food[2] == 3);
+}
+
+TEST_CASE("Old save files without a food line still load") {
+    const SaveData d = SaveData::parse("version=1\nunlocked=4\nstars=3,3,2\n");
+    CHECK(d.unlocked == 4);
+    CHECK(d.food[0] == 0);
+    CHECK(SaveData::parse("food=5,-2,1e9").food[0] == 5);
+    CHECK(SaveData::parse("food=5,-2,1e9").food[1] == 0);
+    CHECK(SaveData::parse("food=5,-2,1e9").food[2] == 99);
+}

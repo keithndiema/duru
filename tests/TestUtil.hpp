@@ -43,7 +43,7 @@ inline void stepN(World& w, int n, InputFrame in = {}) {
     }
 }
 
-/// Flat floor with Kato on the left, the friend far right, Kizikiza above.
+/// Flat floor with Nakato on the left, the friend far right, Kizikiza above.
 inline const char* kFlatLevel = R"(name: Flat
 ink: 10
 ---

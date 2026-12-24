@@ -23,9 +23,14 @@ classDiagram
   }
   class Kizikiza {
     -state_ : KizState
+    -full_ : Countdown
     +update(dt, View, events)
     +feed() bool
     +shrink()
+  }
+  class ColonyMember {
+    +name : string
+    +fed : bool
   }
   class Level {
     +tiles : vector~TileType~
@@ -58,6 +63,7 @@ classDiagram
   PlayScreen *-- WorldRenderer
   World *-- Player
   World o-- "0..1" Kizikiza
+  World *-- "many" ColonyMember
   World *-- Level
   LevelParser ..> Level : creates
   Autopilot ..> World : drives

@@ -149,9 +149,10 @@ RunResult run(const Level& level, const Script& script, int maxFrames, std::ostr
         result.frames = frame + 1;
         if (trace && frame % 15 == 0) {
             const auto& b = world.player().body;
-            *trace << "f" << frame << " act" << pilot.actionIndex() << " kato(" << b.box.center().x
-                   << "," << b.box.bottom() << ") vel(" << b.vel.x << "," << b.vel.y << ") ground"
-                   << b.onGround << " kind" << static_cast<int>(b.groundKind);
+            *trace << "f" << frame << " act" << pilot.actionIndex() << " nakato("
+                   << b.box.center().x << "," << b.box.bottom() << ") vel(" << b.vel.x << ","
+                   << b.vel.y << ") ground" << b.onGround << " kind"
+                   << static_cast<int>(b.groundKind);
             if (const auto& k = world.kizikiza())
                 *trace << " kiz:" << stateName(k->state()) << "(" << k->center().x << ","
                        << k->center().y << ")";
@@ -164,7 +165,7 @@ RunResult run(const Level& level, const Script& script, int maxFrames, std::ostr
     result.scriptTimedOut = pilot.timedOut();
     const auto c = world.player().body.box.center();
     log << "end: status=" << static_cast<int>(result.status) << " frames=" << result.frames
-        << " kato=(" << c.x << "," << c.y << ") action=" << pilot.actionIndex()
+        << " nakato=(" << c.x << "," << c.y << ") action=" << pilot.actionIndex()
         << " ink=" << world.inkLeft();
     result.log = log.str();
     return result;

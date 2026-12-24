@@ -21,6 +21,8 @@ const char* stateName(KizState s) {
         return "Eat";
     case KizState::Sleep:
         return "Sleep";
+    case KizState::Drag:
+        return "Drag";
     }
     return "?";
 }
@@ -67,6 +69,9 @@ PaintBlock* Kizikiza::nearestHuntable(std::vector<PaintBlock>& blocks) const {
     float bestD = std::numeric_limits<float>::max();
     for (auto& b : blocks) {
         if (b.age < kKizHuntDelay || b.eaten >= 1.0f) continue;
+        // A full shadow only cares about paint it has not pushed away yet,
+        // and it leaves half-eaten blocks alone until it is hungry again.
+        if (full() && (b.dragged || b.eaten > 0.0f)) continue;
         const float d = (b.rect.center() - pos_).lengthSq();
         if (d < bestD) {
             bestD = d;
@@ -93,6 +98,7 @@ void Kizikiza::update(float dt, const View& view, std::vector<GameEvent>& events
 
     if (shrink_.tick(dt)) { /* grew back: nothing else to do */
     }
+    full_.tick(dt);
     // Ease the visual size towards its goal (small when shrunk, smaller asleep).
     const float targetScale = shrink_.running() ? 0.5f : 1.0f;
     scale_ = damp(scale_, targetScale, 6.0f, dt);
@@ -110,14 +116,17 @@ void Kizikiza::update(float dt, const View& view, std::vector<GameEvent>& events
     case KizState::Sleep:
         updateSleep(dt, view, events);
         break;
+    case KizState::Drag:
+        updateDrag(dt, view, events);
+        break;
     }
 }
 
 void Kizikiza::updateFollow(float dt, const View& view) {
-    // Float behind and above Kato, with a gentle bob, and swing to the other
-    // side when he turns around.
-    const Vec2 target{view.katoCenter.x - static_cast<float>(view.katoFacing) * kKizFollowDX,
-                      view.katoCenter.y + kKizFollowDY + std::sin(bobPhase_ * 2.2f) * 6.0f};
+    // Float behind and above Nakato, with a gentle bob, and swing to the other
+    // side when she turns around.
+    const Vec2 target{view.nakatoCenter.x - static_cast<float>(view.nakatoFacing) * kKizFollowDX,
+                      view.nakatoCenter.y + kKizFollowDY + std::sin(bobPhase_ * 2.2f) * 6.0f};
     const Vec2 before = pos_;
     pos_.x = damp(pos_.x, target.x, kKizFollowRate, dt);
     pos_.y = damp(pos_.y, target.y, kKizFollowRate, dt);
@@ -149,6 +158,18 @@ void Kizikiza::updateHunt(float dt, const View& view) {
     if (dist <= stepLen + 2.0f) {
         pos_ = goal;
         vel_ = {};
+        if (full() && !b->dragged && b->eaten <= 0.0f) {
+            // Not hungry: grab the block and pull it AWAY from Nakato.
+            dragDir_ = b->rect.center().x >= view.nakatoCenter.x ? 1 : -1;
+            dragDistance_ = 0.0f;
+            enter(KizState::Drag);
+            return;
+        }
+        if (full()) { // a block it already pushed: leave it for later
+            releaseTarget(view.blocks);
+            enter(KizState::Follow);
+            return;
+        }
         if (!b->beingEaten && b->eaten <= 0.0f) b->eatFromLeft = pos_.x <= b->rect.center().x;
         b->beingEaten = true;
         enter(KizState::Eat);
@@ -182,7 +203,48 @@ void Kizikiza::updateEat(float dt, const View& view, std::vector<GameEvent>& eve
     if (b->eaten >= 1.0f) {
         // The World removes fully eaten blocks after this update.
         targetId_ = -1;
+        full_.start(kKizFullTime);
+        events.push_back({EventType::Full, pos_, 0.0f});
         enter(KizState::Follow);
+    }
+}
+
+void Kizikiza::updateDrag(float dt, const View& view, std::vector<GameEvent>& events) {
+    PaintBlock* b = view.blocks ? findBlock(*view.blocks, targetId_) : nullptr;
+    if (!b || shrunk() || b->beingEaten) {
+        releaseTarget(view.blocks);
+        enter(KizState::Follow);
+        return;
+    }
+    // Try to move the block one step further. Stop when it would bump into
+    // something, or after kKizDragMax pixels.
+    const float step = std::min(kKizDragSpeed * dt, kKizDragMax - dragDistance_);
+    Rect next = b->rect;
+    next.x += static_cast<float>(dragDir_) * step;
+    const bool fits = !view.blockFits || view.blockFits(next, b->id);
+    if (step <= 0.0f || !fits) {
+        b->dragged = true; // pushed away: it is left alone until Kizikiza is hungry
+        releaseTarget(view.blocks);
+        enter(KizState::Follow);
+        return;
+    }
+    b->delta = {next.x - b->rect.x, 0.0f};
+    b->rect = next;
+    dragDistance_ += step;
+
+    // Kizikiza sits at the far end of the block, pulling it along.
+    const float endX = dragDir_ > 0 ? b->rect.right() + 16.0f : b->rect.left() - 16.0f;
+    const Vec2 goal{endX, b->rect.center().y - 10.0f};
+    pos_.x = damp(pos_.x, goal.x, 16.0f, dt);
+    pos_.y = damp(pos_.y, goal.y, 16.0f, dt);
+    vel_ = {static_cast<float>(dragDir_) * kKizDragSpeed, 0.0f};
+
+    chompTimer_ -= dt;
+    if (chompTimer_ <= 0.0f) {
+        chompTimer_ = kKizShoveInterval;
+        events.push_back({EventType::Shove,
+                          {dragDir_ > 0 ? b->rect.left() : b->rect.right(), b->rect.bottom()},
+                          static_cast<float>(b->id)});
     }
 }
 

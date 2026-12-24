@@ -22,13 +22,16 @@ std::function<bool(const World&)> platformAtRight(int i) {
 bool gateFullyOpen(const World& w) {
     return w.gateOpen() >= 1.0f;
 }
+bool kizFull(const World& w) {
+    return w.kizikiza() && w.kizikiza()->full() && w.kizikiza()->state() == KizState::Follow;
+}
 } // namespace
 
 bool kizSettled(const World& w) {
     const auto& k = w.kizikiza();
     if (!k || k->state() != KizState::Follow) return false;
-    const Vec2 kato = w.player().body.box.center();
-    const float wantX = kato.x - static_cast<float>(w.player().facing) * tuning::kKizFollowDX;
+    const Vec2 nakato = w.player().body.box.center();
+    const float wantX = nakato.x - static_cast<float>(w.player().facing) * tuning::kKizFollowDX;
     return std::fabs(k->center().x - wantX) < 6.0f && w.canFeed();
 }
 
@@ -43,7 +46,9 @@ float kizX(const World& w) {
 std::optional<Script> solutionFor(const std::string& file) {
     if (file == "01_first_light.txt")
         return Script{
-            RunJump{9 * T - 40, 1, 14, 6},  // hop the bump
+            WalkTo{tileX(7.5f)},
+            JumpTo{tileX(9.5f), 14, {}}, // hop onto the bump: a tuber
+            WalkTo{tileX(11)},
             RunJump{14 * T - 14, 1, 20, 8}, // leap the pit
             RunJump{21 * T - 50, 1, 20, 8}, // up the step
             WalkTo{tileX(30)},
@@ -60,12 +65,17 @@ std::optional<Script> solutionFor(const std::string& file) {
         return Script{
             WalkTo{tileX(9)},
             Paint{{10 * T, 12 * T, 8 * T, 24}}, // thin bridge over the thorns
-            WalkTo{tileX(32)},
+            WalkTo{tileX(24.5f)},               // across (a tuber on the way), onto the trapdoor
+            WaitUntil{kizFull},                 // it ate the bridge: now it is full
+            Paint{{27 * T, 12 * T - 24, 2 * T, 24}}, // a slab at the near end of the thorn field
+            WaitUntil{gateFullyOpen}, // ...dragged onto the plate: the trapdoor opens
+            WaitGrounded{},           // drop into the passage below
+            WalkTo{tileX(38)},        // a tuber, then Kato
         };
     if (file == "04_sweet_ffene.txt")
         return Script{
             WalkTo{tileX(13)},     // picks up the ffene on the way
-            Hold{0.1f, false, 1},  // face the wall, so Kizikiza floats behind Kato
+            Hold{0.1f, false, 1},  // face the wall, so Kizikiza floats behind Nakato
             WaitUntil{kizSettled}, // Kizikiza catches up
             Feed{},
             WaitUntil{kizLanded},

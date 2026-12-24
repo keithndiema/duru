@@ -51,12 +51,12 @@ TEST_CASE("Tiny scribbles are rejected and cost nothing") {
     CHECK(w.inkLeft() == doctest::Approx(10.0f));
 }
 
-TEST_CASE("Paint that overlaps Kato is rejected") {
+TEST_CASE("Paint that overlaps Nakato is rejected") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 5);
-    const Rect kato = w.player().body.box;
-    const auto out = w.tryPaint({kato.x - 24, kato.y, 96, 48});
-    CHECK(out.reason == PaintRejection::OverlapsKato);
+    const Rect nakato = w.player().body.box;
+    const auto out = w.tryPaint({nakato.x - 24, nakato.y, 96, 48});
+    CHECK(out.reason == PaintRejection::OverlapsNakato);
 }
 
 TEST_CASE("Running out of ink rejects further paint") {
@@ -67,7 +67,7 @@ TEST_CASE("Running out of ink rejects further paint") {
     CHECK(w.inkLeft() == doctest::Approx(2.0f));
 }
 
-TEST_CASE("Kato's brush has a limited reach") {
+TEST_CASE("Nakato's brush has a limited reach") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 5);
     CHECK(w.tryPaint({20 * 48, 5 * 48, 48, 48}).reason == PaintRejection::OutOfReach);
@@ -82,16 +82,16 @@ TEST_CASE("Levels with no ink refuse to paint") {
 // ---------------------------------------------------------------------------
 //  Kizikiza: Follow -> Hunt -> Eat -> Follow, and Sleep
 // ---------------------------------------------------------------------------
-TEST_CASE("Kizikiza follows Kato with a floating offset") {
+TEST_CASE("Kizikiza follows Nakato with a floating offset") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 180);
     REQUIRE(w.kizikiza().has_value());
     CHECK(kizState(w) == KizState::Follow);
-    const Vec2 kato = w.player().body.box.center();
+    const Vec2 nakato = w.player().body.box.center();
     const Vec2 kiz = w.kizikiza()->center();
-    CHECK(kiz.y < kato.y - 40); // floats above
-    CHECK(kiz.x < kato.x);      // behind (Kato faces right)
-    CHECK(distance(kato, kiz) < 120.0f);
+    CHECK(kiz.y < nakato.y - 40); // floats above
+    CHECK(kiz.x < nakato.x);      // behind (Nakato faces right)
+    CHECK(distance(nakato, kiz) < 120.0f);
 }
 
 TEST_CASE("Kizikiza waits ~0.7 s, hunts the block, eats it over ~1.6 s") {
@@ -150,10 +150,10 @@ TEST_CASE("Kizikiza always hunts the nearest block first") {
     CHECK(it->rect == nearR);
 }
 
-TEST_CASE("A block being eaten from under Kato drops him") {
+TEST_CASE("A block being eaten from under Nakato drops her") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 10);
-    // A wide, one-tile-high step on the floor to the right of Kato.
+    // A wide, one-tile-high step on the floor to the right of Nakato.
     const Rect step{4 * 48, 6 * 48, 144, 48};
     REQUIRE(w.tryPaint(step).accepted);
     script::Autopilot pilot({script::Jump{1.0f, 20, 10}, script::WalkTo{step.center().x, 10.0f}});
@@ -199,7 +199,7 @@ TEST_CASE("Feeding needs fruit and closeness; then Kizikiza sleeps ~14 s") {
     CHECK(kizState(w) == KizState::Follow);
 }
 
-TEST_CASE("While asleep Kizikiza is heavy and solid: it falls, and Kato can stand on it") {
+TEST_CASE("While asleep Kizikiza is heavy and solid: it falls, and Nakato can stand on it") {
     World w(test::level(test::kFlatLevel));
     // Collect the fruit, then feed.
     InputFrame right;
@@ -222,7 +222,7 @@ TEST_CASE("While asleep Kizikiza is heavy and solid: it falls, and Kato can stan
     // Paint cannot be placed on the sleeping body.
     CHECK(w.tryPaint(rest, false).reason == PaintRejection::Blocked);
 
-    // Walk to it and jump on top: Kato's ground becomes Kizikiza.
+    // Walk to it and jump on top: Nakato's ground becomes Kizikiza.
     bool stoodOnIt = false;
     for (int i = 0; i < 240 && !stoodOnIt; ++i) {
         InputFrame in;
@@ -288,7 +288,7 @@ ink: 6
     CHECK(w.blocks().empty());
 }
 
-TEST_CASE("Pressure plate: Kato holds the gate open; it closes when he leaves") {
+TEST_CASE("Pressure plate: Nakato holds the gate open; it closes when she leaves") {
     World w(test::level(R"(name: Gate
 ---
 
@@ -312,7 +312,7 @@ TEST_CASE("Pressure plate: Kato holds the gate open; it closes when he leaves") 
     CHECK(w.gateOpen() == doctest::Approx(0.0f));
 }
 
-TEST_CASE("Kizikiza falling asleep inside a wall is pushed out towards Kato") {
+TEST_CASE("Kizikiza falling asleep inside a wall is pushed out towards Nakato") {
     World w(test::level(R"(name: Wall
 ---
           
@@ -323,7 +323,7 @@ TEST_CASE("Kizikiza falling asleep inside a wall is pushed out towards Kato") {
 ##########
 )"));
     // Collect the fruit, walk up to the wall, then turn LEFT so Kizikiza floats
-    // over the wall on Kato's right.
+    // over the wall on Nakato's right.
     InputFrame right;
     right.moveX = 1;
     stepN(w, 50, right);
@@ -341,4 +341,17 @@ TEST_CASE("Kizikiza falling asleep inside a wall is pushed out towards Kato") {
     stepN(w, 60);
     CHECK(w.kizikiza()->body().onGround);
     CHECK(w.kizikiza()->solidBox()->bottom() == doctest::Approx(5 * 48));
+}
+
+TEST_CASE("Paint must go in open burrow, not inside soil (thorns are fine)") {
+    World w(test::level(test::kFlatLevel));
+    stepN(w, 5);
+    const float floorY = w.player().body.box.bottom(); // top of the soil
+    // Sinking into the floor by even 12 px is refused...
+    CHECK(w.tryPaint({4 * 48, floorY - 36, 96, 48}).reason == PaintRejection::InsideWall);
+    // ...but resting exactly on it is fine.
+    CHECK(w.tryPaint({4 * 48, floorY - 48, 96, 48}).accepted);
+    // A bridge lying over thorns is allowed.
+    World t(test::level("name: t\nink: 9\n---\n           \n P       F \n###^^^#####\n"));
+    CHECK(t.tryPaint({3 * 48, 2 * 48, 3 * 48, 24}).accepted);
 }

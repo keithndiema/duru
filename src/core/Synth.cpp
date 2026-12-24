@@ -68,6 +68,29 @@ float note(int degree, int octave) {
     return kPenta[degree % 5] * std::pow(2.0f, static_cast<float>(octave));
 }
 
+/// A balafon note: the West African wooden xylophone. A struck wooden bar
+/// rings at its fundamental plus a strong partial near 4x (bars are carved to
+/// tune it there), decays fast, and the gourd resonator under each bar has a
+/// thin membrane that adds a soft BUZZ. We make all three with sines and a
+/// little filtered noise, gated by the same envelope.
+Buffer balafon(float freq, float seconds, std::uint32_t seed) {
+    Buffer b(samples(seconds));
+    std::uint32_t r = seed * 2654435761u + 1u;
+    float lp = 0.0f;
+    for (std::size_t i = 0; i < b.size(); ++i) {
+        const float t = static_cast<float>(i) / kSampleRate;
+        const float e = env(t, 0.002f, seconds * 0.35f);
+        const float bar = std::sin(kTau * freq * t) +
+                          0.35f * std::sin(kTau * freq * 3.98f * t) * std::exp(-t * 18.0f);
+        r = r * 1664525u + 1013904223u; // tiny LCG: deterministic noise
+        const float n = static_cast<float>(r >> 9) / 4194304.0f - 1.0f;
+        lp += (n - lp) * 0.08f; // low-passed noise = the gourd's buzz
+        const float buzz = lp * (0.5f + 0.5f * std::sin(kTau * freq * t)) * 0.6f;
+        b[i] = (bar + buzz) * e;
+    }
+    return b;
+}
+
 } // namespace
 
 void addPluck(Buffer& out, std::size_t start, float freq, float amp, float seconds,
@@ -197,6 +220,29 @@ Buffer makeEffect(Effect e) {
         b.assign(samples(0.5f), 0.0f);
         addPluck(b, 0, note(4, 1), 0.8f, 0.45f, 0.9f, 81, false);
         addPluck(b, samples(0.04f), note(2, 2), 0.5f, 0.45f, 0.9f, 82, false);
+        break;
+    case Effect::Tuber: // a found tuber: two bright balafon taps
+        mixInto(b, balafon(note(4, 1), 0.35f, 91), 0, 0.8f);
+        mixInto(b, balafon(note(2, 2), 0.4f, 92), samples(0.08f), 0.7f);
+        break;
+    case Effect::Share: { // giving food: a rising balafon run, warm and open
+        const int run[] = {0, 2, 3, 4, 7};
+        for (int i = 0; i < 5; ++i)
+            mixInto(b, balafon(note(run[i], 1), 0.5f, static_cast<std::uint32_t>(100 + i)),
+                    samples(0.07f * static_cast<float>(i)), 0.7f);
+        break;
+    }
+    case Effect::Greet: // "hello!": a low two-note call, like a greeting hum
+        mixInto(b, balafon(note(1, 0), 0.3f, 111), 0, 0.6f);
+        mixInto(b, balafon(note(3, 0), 0.35f, 112), samples(0.12f), 0.6f);
+        break;
+    case Effect::Full: // the shadow, full: a slow, satisfied burp
+        b = sweep(0.5f, 140.0f, 70.0f, 0.04f, 0.25f, 0.3f);
+        mixInto(b, noise(0.4f, 0.05f, 0.03f, 0.2f, 121), 0, 0.5f);
+        break;
+    case Effect::Shove: // paint scraping along the soil
+        b = noise(0.22f, 0.06f, 0.02f, 0.08f, 131);
+        mixInto(b, sweep(0.2f, 95.0f, 80.0f, 0.01f, 0.08f, 0.6f), 0, 0.4f);
         break;
     case Effect::Count:
         break;

@@ -5,9 +5,10 @@
 #include "app/LevelLibrary.hpp"
 #include "app/Options.hpp"
 #include "app/screens/Common.hpp"
-#include "game/Story.hpp"
 #include "core/Easing.hpp"
 #include "core/MathUtil.hpp"
+#include "game/Story.hpp"
+#include "platform/Art.hpp"
 #include "platform/Audio.hpp"
 #include "platform/Files.hpp"
 #include "platform/Gfx.hpp"
@@ -177,6 +178,7 @@ public:
                 s.unlocked = fresh.unlocked;
                 s.stars = fresh.stars;
                 s.bestTime = fresh.bestTime;
+                s.food = fresh.food;
                 confirm_ = 0.0f;
             } else {
                 confirm_ = 3.0f;
@@ -245,7 +247,7 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-//  Level complete: the card slides up while Kato and the friend hug below.
+//  Level complete: the card slides up while Nakato and the friend hug below.
 // -----------------------------------------------------------------------------
 enum CompleteButton { kNext = 1, kReplay, kLevelsBtn };
 
@@ -301,7 +303,7 @@ public:
         Ui::kitengeBand({card.x + 24, card.y + 18, card.w - 48, 16}, result_.levelIndex % 5, t_);
         const LevelEntry& e = ctx.levels.at(result_.levelIndex);
         char buf[160];
-        std::snprintf(buf, sizeof buf, "%s hugged Kato!",
+        std::snprintf(buf, sizeof buf, "%s hugged Nakato!",
                       e.level ? e.level->friendName.c_str() : "A friend");
         ctx.ui.text(buf, {640, card.y + 50}, 40, pal::kInk, Align::Center);
         ctx.ui.paragraph(
@@ -317,6 +319,16 @@ public:
             if (k < result_.stars && local > 0.0f)
                 Ui::star(c, 44 * ease::outElastic(local), pal::kFfene, pal::kInk,
                          (1 - local) * 2.0f);
+        }
+        // Food gathered, beside the stars (it is its own score, not a star).
+        if (result_.foodTotal > 0 && t_ > 1.6f) {
+            const float fa = clampv((t_ - 1.6f) / 0.4f, 0.0f, 1.0f);
+            Art::drawTuber({640 + 205, card.y + 238}, t_, 1.1f * ease::outBack(fa));
+            char food[32];
+            std::snprintf(food, sizeof food, "%d/%d", result_.food, result_.foodTotal);
+            ctx.ui.text(food, {640 + 205, card.y + 258}, 22,
+                        fade(result_.food >= result_.foodTotal ? pal::kTeal : pal::kInk, fa),
+                        Align::Center);
         }
         const int secs = static_cast<int>(result_.seconds);
         std::snprintf(buf, sizeof buf, "Time %d:%02d   -   Restarts %d", secs / 60, secs % 60,

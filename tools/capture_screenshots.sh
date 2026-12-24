@@ -18,7 +18,7 @@ shot --screen pause --level 6 --frames 60 --screenshot "$OUT/screen_pause.png"
 shot --screen complete --level 2 --frames 140 --screenshot "$OUT/screen_complete.png"
 
 # One action shot per level, using the verified solution (--autoplay).
-frames=(150 140 100 200 400 230 160 330)
+frames=(250 140 420 200 400 230 150 500)
 for i in $(seq 1 8); do
   shot --level "$i" --autoplay --mobile-preview --frames "${frames[$((i-1))]}" \
        --screenshot "$OUT/level_$i.png"
@@ -28,7 +28,7 @@ done
 # (Capture mode renders the 16:9 canvas; this documents the touch layout.)
 shot --level 3 --mobile-preview --frames 60 --screenshot "$OUT/touch_controls.png"
 
-# Animated GIF: level 3, the bridge being eaten behind Kato.
+# Animated GIF: level 3, the bridge being eaten behind Nakato.
 tmp=$(mktemp -d)
 n=0
 for f in $(seq 40 4 300); do

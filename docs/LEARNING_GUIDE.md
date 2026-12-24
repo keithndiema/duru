@@ -43,7 +43,7 @@ the tests still pass, you didn't break the game.
 
 ---
 
-## Phase 2: Core and game layers: levels, physics, Kato's movement
+## Phase 2: Core and game layers: levels, physics, Nakato's movement
 
 **Read:** `src/core/Vec2.hpp`, `Rect.hpp`, `src/game/Level.hpp`,
 `LevelParser.cpp`, `Physics.cpp`, `World::updatePlayer` in `World.cpp`,
@@ -63,8 +63,10 @@ the tests still pass, you didn't break the game.
 ```text
 name: My Level          <- required
 hint: One line that teaches the idea.
-friend: Nakato          <- Nakato, Mukisa, Apio or Wanjala
+friend: Kato            <- Kato, Mukisa, Apio or Wanjala
 helpers: Mukisa         <- names for M tiles, left to right
+colony: Jjajja, Opio    <- names for C tiles, left to right (Jjajja, Opio, Akello)
+share: 1                <- optional: ink each colony member gives for one tuber
 ink: 3                  <- paint budget in tile-areas (0 = no painting)
 par: 15                 <- seconds for the time star
 dark: 20                <- optional: columns >= 20 are dark
@@ -74,8 +76,9 @@ dark: 20                <- optional: columns >= 20 are dark
 ##########
 ```
 
-`#` soil · `^` thorns · `P` Kato · `K` Kizikiza · `F` goal friend · `M` helper
-· `J` ffene · `=` moving platform · `O` plate · `G` gate · space or `.` empty.
+`#` soil · `^` thorns · `P` Nakato · `K` Kizikiza · `F` goal friend · `M` helper
+· `J` ffene · `T` tuber (food) · `C` colony member · `=` moving platform · `O` plate
+· `G` gate (a row of one-tile gates in the floor becomes a trapdoor) · space or `.` empty.
 Keep levels **15 rows** tall, with the floor on row 12, so the bottom three
 rows stay clear for the touch buttons.
 
@@ -87,10 +90,10 @@ rows stay clear for the touch buttons.
    script for it in `src/game/Solutions.cpp` until it passes. (Use
    `ALBA_TRACE=1 ./build/alba_tests -tc="Every*" -sc="09*"` to watch your
    robot.)
-2. **Add a tile type:** springy mushrooms `S` that bounce Kato up. Add
-   `TileType::Spring`, parse `'S'`, and in `World::updatePlayer`, if Kato
+2. **Add a tile type:** springy mushrooms `S` that bounce Nakato up. Add
+   `TileType::Spring`, parse `'S'`, and in `World::updatePlayer`, if Nakato
    lands on a spring tile, set `vel.y = -kJumpVelocity * 1.4f`. Write a test
-   first: Kato dropped on a spring must go higher than a normal jump.
+   first: Nakato dropped on a spring must go higher than a normal jump.
 3. Change `kCoyoteTime` to `0.0f` and play level 1. Feel the difference.
    Then run the tests: which one fails, and why?
 
@@ -105,6 +108,16 @@ rows stay clear for the touch buttons.
 **Ideas**
 
 * A **finite state machine** with `enum class KizState` and a `switch`.
+  It has five states: Follow, Hunt, Eat, Sleep and **Drag**. After eating a
+  block Kizikiza is *full* (a `Countdown`); a full shadow drags fresh paint
+  away from Nakato instead of eating it. See the diagram at the top of
+  `Kizikiza.hpp` and `docs/diagrams/kizikiza.png`.
+* **`std::function` and a capturing lambda:** Kizikiza asks the World "does a
+  block fit here?" through `View::blockFits`, so the shadow's code never needs
+  to know about tiles, gates or Nakato. That keeps the two classes loosely
+  coupled.
+* **`mutable`:** `World::blockFits` is `const` but reuses a scratch vector,
+  so dragging never allocates memory per frame.
 * **Stable ids vs indices:** blocks are erased from a vector, so Kizikiza
   remembers a block's `id`, not its position in the vector.
 * The **erase–remove idiom** with `std::remove_if` and a lambda.
@@ -114,14 +127,17 @@ rows stay clear for the touch buttons.
 
 **Exercises**
 
-1. **A new AI state, `Sulk`:** when Kizikiza finishes eating, it sulks for
-   1 s (no hunting) before following. Add `KizState::Sulk`, update the
-   diagram in `docs/diagrams/kizikiza.mmd`, and add a test that a second
-   block is not hunted during that second.
-2. Make **ink refill slowly** (0.1 ink per second, up to the budget). Which
+1. **A new AI state, `Sulk`:** when a dragged block bumps into a wall,
+   Kizikiza sulks for 1 s (it floats in place, eyes down) before following.
+   Add `KizState::Sulk`, update `stateName`, the renderer's `KizPose::mood`
+   and the diagram in `docs/diagrams/kizikiza.mmd`, and add a test to
+   `tests/test_drag.cpp` that it does not move during that second.
+2. Read `Kizikiza::updateDrag`. Change `kKizDragMax` to 3 tiles and run the
+   tests. Which ones fail? Why does level 3 still need at least 6 tiles?
+3. Make **ink refill slowly** (0.1 ink per second, up to the budget). Which
    negative test should now fail, and is that a problem for the level's
    lesson?
-3. Painted blocks currently cost area. Try "cost = perimeter / 4". Which
+4. Painted blocks currently cost area. Try "cost = perimeter / 4". Which
    levels still pass their tests?
 
 ---
@@ -148,7 +164,8 @@ rows stay clear for the touch buttons.
 1. Add a **"Left-handed controls"** toggle in Settings that mirrors the
    button layout in `Controls::configure`. Save it in `SaveData`
    (serialize, parse, and a round-trip test).
-2. Add a new screen, **"Gallery"**, that shows all six characters with
+2. Add a new screen, **"Gallery"**, that shows all the characters (Nakato,
+   Kato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello and Kizikiza) with
    their names. Add `ScreenId::Gallery`, a factory function, and a button on
    the title screen.
 3. Run `./build/alba --mobile-preview` and hold the ▶ button with the mouse.
@@ -197,10 +214,35 @@ rows stay clear for the touch buttons.
 1. Add **vertical lifts**: a `|` run of tiles that moves up and down. Start
    from `PlatformSpec` and the parser's `'='` case.
 2. Make gates open **only while Kizikiza is asleep on the plate** (not
-   Kato). Which level would this change, and how would you rewrite its
+   Nakato). Which level would this change, and how would you rewrite its
    hint?
-3. Make the dark level's light around Kato **shrink while Kizikiza is
+3. Make the dark level's light around Nakato **shrink while Kizikiza is
    awake**, and grow while it sleeps. That is a nice metaphor; try it.
+
+### Food and the colony
+
+**Read:** `World::updateColony`, the tuber loop in `World::updateInteractions`,
+`tests/test_colony.cpp`, `Art::drawBubble`, `Art::drawColonyHome`.
+
+* Tubers (`T`) are picked up by walking into them. A colony member (`C`)
+  takes **one** tuber and gives back `share:` ink. `Level::hasPaint()` is a
+  tiny function with a big effect: a level can start with no ink and still be
+  paintable.
+* The colony "talks" only in pictures (`enum class Bubble`), so the game
+  needs no translation.
+* The playthrough tests prove every tuber can be reached and every colony
+  member gets fed (`tests/test_playthrough.cpp`).
+
+**Exercises**
+
+1. Give each colony member their **own** share amount: change `share:` to
+   allow `share: 1, 0.5` (one number per member, like `colony:`). Update the
+   parser, `ColonySpec`, and add a parser test.
+2. Add a **fourth star** for gathering all the food. Where do you change
+   `computeStars`, the level-complete screen and the save format? Which
+   save test protects old save files?
+3. Make a colony member who gives a **ffene** instead of ink. What should
+   their speech bubble show?
 
 ---
 

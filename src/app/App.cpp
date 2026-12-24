@@ -121,7 +121,14 @@ void App::openFirstScreens() {
         open(ScreenId::Play, level);
         if (screen == "pause") open(ScreenId::Pause);
         if (screen == "complete") {
-            ctx_->lastResult = {level, 3, 11.4f, 0, true};
+            LevelResult demo; // named fields: safer than {level, 3, ...} when fields are added
+            demo.levelIndex = level;
+            demo.stars = 3;
+            demo.seconds = 11.4f;
+            demo.food = 1;
+            demo.foodTotal = 1;
+            demo.newBest = true;
+            ctx_->lastResult = demo;
             open(ScreenId::LevelComplete, level);
         }
     } else

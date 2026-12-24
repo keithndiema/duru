@@ -19,6 +19,9 @@ std::string SaveData::serialize() const {
     os << "\nbest=";
     for (int i = 0; i < kMaxLevels; ++i)
         os << (i ? "," : "") << bestTime[static_cast<std::size_t>(i)];
+    os << "\nfood=";
+    for (int i = 0; i < kMaxLevels; ++i)
+        os << (i ? "," : "") << food[static_cast<std::size_t>(i)];
     os << "\nsound=" << (sound ? 1 : 0) << "\n";
     os << "music=" << (music ? 1 : 0) << "\n";
     os << "haptics=" << (haptics ? 1 : 0) << "\n";
@@ -65,6 +68,8 @@ SaveData SaveData::parse(std::string_view text) {
             if (auto v = str::parseInt(val)) d.unlocked = clampv(*v, 1, kMaxLevels);
         } else if (key == "stars") {
             parseList(val, d.stars, 0, 3);
+        } else if (key == "food") {
+            parseList(val, d.food, 0, 99);
         } else if (key == "best") {
             parseList(val, d.bestTime, 0.0f, 99999.0f);
         } else if (key == "sound") {
@@ -88,12 +93,17 @@ SaveData SaveData::parse(std::string_view text) {
     return d;
 }
 
-bool SaveData::recordResult(int levelIndex, int starCount, float seconds, int levelCount) {
+bool SaveData::recordResult(int levelIndex, int starCount, float seconds, int levelCount,
+                            int foodGathered) {
     if (levelIndex < 0 || levelIndex >= kMaxLevels) return false;
     const auto i = static_cast<std::size_t>(levelIndex);
     bool improved = false;
     if (starCount > stars[i]) {
         stars[i] = starCount;
+        improved = true;
+    }
+    if (foodGathered > food[i]) {
+        food[i] = std::min(foodGathered, 99);
         improved = true;
     }
     if (bestTime[i] <= 0.0f || seconds < bestTime[i]) {

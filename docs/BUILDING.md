@@ -12,6 +12,9 @@ sudo dnf install gcc-c++ cmake ninja-build git libX11-devel libXrandr-devel \
 cmake -S . -B build && cmake --build build -j && ./build/alba
 ```
 
+Level files in `assets/` are copied next to the game on every build, so an
+edited level shows up after `cmake --build build` even if no C++ changed.
+
 The first configure downloads the raylib 5.5 source (~42 MB) and doctest
 (0.3 MB). To reuse an already-extracted raylib and save data, add
 `-DFETCHCONTENT_SOURCE_DIR_RAYLIB=/path/to/raylib-5.5`.
@@ -25,6 +28,7 @@ Useful flags:
 ./build/alba --fps                       # FPS counter (prints an average on exit)
 ./build/alba --level 3 --frames 120 --screenshot out.png   # headless screenshot
 ./build/alba_tests                       # all unit + playthrough tests
+ALBA_TRACE=1 ./build/alba_tests -tc="Every shipped*" -sc="03*"   # watch the robot play level 3
 make report                              # PDF + DOCX report (needs: sudo dnf install pandoc texlive-xetex)
 ```
 

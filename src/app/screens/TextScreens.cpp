@@ -90,23 +90,29 @@ const char* const kCredits =
     "ALBA\n"
     "a puzzle-platformer about keeping your omwoyo up\n\n"
     "An open project for anyone learning C++\n\n"
+    "Characters\nNakato, her twin brother Kato, Mukisa, Apio, Wanjala,\n"
+    "Jjajja, Opio and Akello of the colony, and Kizikiza\n\n"
     "Built with\nC++17, raylib 5.5 (zlib licence), CMake, doctest\n\n"
     "Font\nComfortaa by Johan Aakerlund (SIL Open Font License 1.1)\n\n"
     "Art and sound\nAll drawn and synthesised in code. No image or audio files.\n"
-    "Music inspired by the tones of the adungu (Ugandan harp)\n\n"
+    "Music inspired by the tones of the adungu (Ugandan harp).\n"
+    "Colony sounds inspired by the balafon (West African xylophone).\n"
+    "The colony's painted homes borrow from West African earth architecture: "
+    "the painted walls of Tiebele and the wooden beams of Sahelian mud-brick buildings.\n\n"
     "Inspiration\nDuru, by Twisted Ramble Games, inspired the idea of a companion shadow. "
-    "Alba's characters, art, levels and story are original.\n\n"
+    "Alba is not affiliated with Duru or its makers; Alba's characters, art, levels, "
+    "story and code are its own.\n\n"
     "Development assistance\nAI pair-programming with Claude (Anthropic) as a coding mentor\n\n"
     "Thank you for playing.\nWebale nnyo!";
 
 const char* const kAbout =
-    "Kato carries a brush and a shadow. Kizikiza follows everywhere, "
-    "and it eats what Kato makes.\n\n"
+    "Nakato carries a brush and a shadow. Kizikiza follows her everywhere. "
+    "It eats what she makes, and when it is full, it pushes her work out of reach.\n\n"
     "Many people carry a shadow like this: sadness that sticks around, worry "
     "that will not sleep, tiredness that feels heavy. It is common, it is not "
     "your fault, and it is not forever.\n\n"
-    "In Alba, the shadow never wins by fighting it. Kato finds sweet ffene, "
-    "rests, and visits friends. A hug makes the shadow smaller. "
+    "In Alba, the shadow never wins by fighting it. Nakato finds sweet ffene, "
+    "rests, shares food with the colony, and visits friends. A hug makes the shadow smaller. "
     "Even a sleeping shadow can become a step to stand on.\n\n"
     "If you are struggling, talk to someone you trust: a friend, a family "
     "member, a teacher, or your university counselling service. "
@@ -120,7 +126,7 @@ public:
 
 protected:
     void drawExtras(AppContext&, const Rect& card) override {
-        // A small hug scene in the corner: Kato and Nakato together.
+        // A small hug scene in the corner: Nakato and Kato together.
         CritterPose a;
         a.hug = 0.8f + 0.2f * std::sin(t_ * 2.0f);
         CritterPose b = a;
@@ -129,8 +135,8 @@ protected:
         const float x = card.right() + 95;
         const float y = card.bottom() - 10;
         a.squashX = a.squashY = b.squashX = b.squashY = 1.3f;
-        Art::drawKato({x - 40, y}, a, t_);
-        Art::drawFriend({x + 40, y}, Friend::Nakato, b, t_);
+        Art::drawNakato({x - 40, y}, a, t_);
+        Art::drawFriend({x + 40, y}, Friend::Kato, b, t_);
         Ui::icon(Icon::Heart, {x, y - 100 + std::sin(t_ * 3) * 5}, 34, pal::kDawnPink);
     }
 };
