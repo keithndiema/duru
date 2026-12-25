@@ -141,7 +141,21 @@ int App::run() {
     int frame = 0;
     double fpsTime = 0.0;
     float worstFrame = 0.0f;
+#if defined(__EMSCRIPTEN__)
+    int mouseWidth = 0;
+    int mouseHeight = 0;
+#endif
     while (!quit_ && !WindowShouldClose()) {
+#if defined(__EMSCRIPTEN__)
+        // raylib resizes the canvas to fit the browser, but the browser's GLFW
+        // keeps the size the window was created with and scales the mouse by it,
+        // so clicks land in the wrong place. Tell it the real size on a change.
+        if (mouseWidth != GetScreenWidth() || mouseHeight != GetScreenHeight()) {
+            mouseWidth = GetScreenWidth();
+            mouseHeight = GetScreenHeight();
+            SetWindowSize(mouseWidth, mouseHeight);
+        }
+#endif
         // In capture mode time is FAKE and exact: 1/60 s per frame, so the same
         // command line always produces the same screenshot.
         const float dt = options_.capturing() ? 1.0f / 60.0f : GetFrameTime();
