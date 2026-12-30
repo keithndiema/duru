@@ -29,7 +29,7 @@
 #include <variant>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 class Input;
 class Audio;
@@ -147,4 +147,4 @@ public:
 /// Factory: builds the screen for an id (defined in screens/Screens.cpp).
 std::unique_ptr<Screen> makeScreen(ScreenId id, int arg, AppContext& ctx);
 
-} // namespace alba
+} // namespace lumbra

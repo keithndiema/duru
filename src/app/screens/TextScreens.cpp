@@ -1,5 +1,5 @@
 // =============================================================================
-//  app/screens/TextScreens.cpp — Credits and "About Alba".
+//  app/screens/TextScreens.cpp — Credits and "About Lumbra".
 // =============================================================================
 #include "app/screens/Common.hpp"
 #include "core/Easing.hpp"
@@ -13,7 +13,7 @@
 #include <cmath>
 #include <string>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -87,11 +87,11 @@ private:
 };
 
 const char* const kCredits =
-    "ALBA\n"
+    "LUMBRA\n"
     "a puzzle-platformer about keeping your omwoyo up\n\n"
     "An open project for anyone learning C++\n\n"
-    "Characters\nNakato, her twin brother Kato, Mukisa, Apio, Wanjala,\n"
-    "Jjajja, Opio and Akello of the colony, and Kizikiza\n\n"
+    "Characters\nKato, her twin brother Nakato, Mukisa, Apio, Wanjala,\n"
+    "Jjajja, Opio and Akello of the colony, and Umbra\n\n"
     "Built with\nC++17, raylib 5.5 (zlib licence), CMake, doctest\n\n"
     "Font\nComfortaa by Johan Aakerlund (SIL Open Font License 1.1)\n\n"
     "Art and sound\nAll drawn and synthesised in code. No image or audio files.\n"
@@ -100,18 +100,18 @@ const char* const kCredits =
     "The colony's painted homes borrow from West African earth architecture: "
     "the painted walls of Tiebele and the wooden beams of Sahelian mud-brick buildings.\n\n"
     "Inspiration\nDuru, by Twisted Ramble Games, inspired the idea of a companion shadow. "
-    "Alba is not affiliated with Duru or its makers; Alba's characters, art, levels, "
+    "Lumbra is not affiliated with Duru or its makers; Lumbra's characters, art, levels, "
     "story and code are its own.\n\n"
     "Development assistance\nAI pair-programming, as a coding mentor\n\n"
     "Thank you for playing.\nWebale nnyo!";
 
 const char* const kAbout =
-    "Nakato carries a brush and a shadow. Kizikiza follows her everywhere. "
+    "Kato carries a brush and a shadow. Umbra follows her everywhere. "
     "It eats what she makes, and when it is full, it pushes her work out of reach.\n\n"
     "Many people carry a shadow like this: sadness that sticks around, worry "
     "that will not sleep, tiredness that feels heavy. It is common, it is not "
     "your fault, and it is not forever.\n\n"
-    "In Alba, the shadow never wins by fighting it. Nakato finds sweet ffene, "
+    "In Lumbra, the shadow never wins by fighting it. Kato finds sweet ffene, "
     "rests, shares food with the colony, and visits friends. A hug makes the shadow smaller. "
     "Even a sleeping shadow can become a step to stand on.\n\n"
     "If you are struggling, talk to someone you trust: a friend, a family "
@@ -122,11 +122,11 @@ const char* const kAbout =
 
 class AboutScreen final : public TextPage {
 public:
-    AboutScreen() : TextPage("About Alba", kAbout, false) {}
+    AboutScreen() : TextPage("About Lumbra", kAbout, false) {}
 
 protected:
     void drawExtras(AppContext&, const Rect& card) override {
-        // A small hug scene in the corner: Nakato and Kato together.
+        // A small hug scene in the corner: Kato and Nakato together.
         CritterPose a;
         a.hug = 0.8f + 0.2f * std::sin(t_ * 2.0f);
         CritterPose b = a;
@@ -135,8 +135,8 @@ protected:
         const float x = card.right() + 95;
         const float y = card.bottom() - 10;
         a.squashX = a.squashY = b.squashX = b.squashY = 1.3f;
-        Art::drawNakato({x - 40, y}, a, t_);
-        Art::drawFriend({x + 40, y}, Friend::Kato, b, t_);
+        Art::drawKato({x - 40, y}, a, t_);
+        Art::drawFriend({x + 40, y}, Friend::Nakato, b, t_);
         Ui::icon(Icon::Heart, {x, y - 100 + std::sin(t_ * 3) * 5}, 34, pal::kDawnPink);
     }
 };
@@ -150,4 +150,4 @@ std::unique_ptr<Screen> makeAboutScreen(AppContext&) {
     return std::make_unique<AboutScreen>();
 }
 
-} // namespace alba
+} // namespace lumbra

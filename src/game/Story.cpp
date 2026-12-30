@@ -2,41 +2,41 @@
 
 #include "core/MathUtil.hpp"
 
-namespace alba::story {
+namespace lumbra::story {
 
 namespace {
-// The arc: the shadow starts small and grows each time Nakato hides how she
+// The arc: the shadow starts small and grows each time Kato hides how she
 // feels -> it takes what she makes, and kind advice does not help -> someone
 // sitting with her does, and she learns she is not the only one -> in the
-// darkest part it is Kato who needs her, and she knows what to do. The shadow
-// is never defeated; Nakato learns to live alongside it.
+// darkest part it is Nakato who needs her, and she knows what to do. The shadow
+// is never defeated; Kato learns to live alongside it.
 const std::array<Chapter, kChapterCount> kChapters = {{
     {"The Heavy Morning",
      0,
      1,
      {1.35f, 0.35f, 0.82f},
      {{Panel{Scene::TwinsPainting,
-             "Nakato and her twin Kato used to paint the tunnels all day long."},
+             "Kato and her twin Nakato used to paint the tunnels all day long."},
        Panel{Scene::WakingHeavy,
-             "Then one morning, Nakato woke up heavy. Nothing had happened. That was the strange "
+             "Then one morning, Kato woke up heavy. Nothing had happened. That was the strange "
              "part."},
        Panel{Scene::SmallShadow,
              "Something small sat beside her nest. It only seemed to want company."},
        Panel{Scene::SayingFine,
-             "\"Are you all right?\" asked Kato. \"I'm fine,\" she said. The shadow grew."},
+             "\"Are you all right?\" asked Nakato. \"I'm fine,\" she said. The shadow grew."},
        Panel{Scene::TakingTheBrush,
              "She did not feel like painting. She picked up her brush anyway."}}}},
     {"Hungry Days",
      2,
      3,
      {1.2f, 0.55f, 0.88f},
-     {{Panel{Scene::EatenWork, "Whatever Nakato made, the shadow ate."},
+     {{Panel{Scene::EatenWork, "Whatever Kato made, the shadow ate."},
        Panel{Scene::PushedAway, "When it was full, it pushed her work out of reach instead."},
        Panel{Scene::WrongWords,
-             "\"Just cheer up!\" said Kato. He meant it kindly. It did not help."},
+             "\"Just cheer up!\" said Nakato. He meant it kindly. It did not help."},
        Panel{Scene::SweetRest, "But even shadows grow sleepy after something sweet."},
        Panel{Scene::SittingTogether,
-             "Kato came back with no advice at all. He just sat with her. That helped."}}}},
+             "Nakato came back with no advice at all. He just sat with her. That helped."}}}},
     {"Friends Along the Way",
      4,
      6,
@@ -44,29 +44,30 @@ const std::array<Chapter, kChapterCount> kChapters = {{
      {{Panel{Scene::FriendWaves, "\"You don't have to talk,\" called Mukisa. \"Just come.\""},
        Panel{Scene::JjajjasShadow,
              "\"I have one too,\" said Jjajja. Hers was old, and small enough to sit beside."},
-       Panel{Scene::ColonyShares, "The colony had little, and shared it. So did Nakato."},
+       Panel{Scene::ColonyShares, "The colony had little, and shared it. So did Kato."},
        Panel{Scene::NamingIt,
-             "That night she told them its name. \"Kizikiza.\" Darkness. Nobody ran away."},
+             "That night she told them its name. \"Umbra.\" Darkness. Nobody ran away."},
        Panel{Scene::HugShrinks, "A hug did not make the shadow go away. It made it smaller."}}}},
     {"Toward Dawn",
      7,
      7,
      {0.85f, 1.0f, 1.0f},
      {{Panel{Scene::DeepDark, "Then came a bad day. The last tunnel was the darkest of all."},
-       Panel{Scene::KatoAlone, "Kato was somewhere in it. Kato, who always said that he was fine."},
+       Panel{Scene::NakatoAlone,
+             "Nakato was somewhere in it. Nakato, who always said that he was fine."},
        Panel{Scene::GlowingPath,
-             "Nakato knew that dark. Her colours still glowed, so she painted a way to him."},
+             "Kato knew that dark. Her colours still glowed, so she painted a way to him."},
        std::nullopt, std::nullopt}}},
 }};
 
 const std::array<Panel, 4> kEnding = {{
     {Scene::TwoShadows,
-     "\"Are you all right?\" she asked. \"No,\" said Kato. So she sat with him."},
+     "\"Are you all right?\" she asked. \"No,\" said Nakato. So she sat with him."},
     {Scene::DawnTogether,
      "Then they climbed up together. The morning was waiting. So were their friends."},
     {Scene::StillHere,
-     "Some mornings are still heavy. Kizikiza still comes along. It is small enough to sit with."},
-    {Scene::PaintingAgain, "And Nakato paints. Not to chase it away. She just likes the colours."},
+     "Some mornings are still heavy. Umbra still comes along. It is small enough to sit with."},
+    {Scene::PaintingAgain, "And Kato paints. Not to chase it away. She just likes the colours."},
 }};
 } // namespace
 
@@ -113,4 +114,4 @@ Panel panel(int interlude, int index) {
     return *opening[static_cast<std::size_t>(index)];
 }
 
-} // namespace alba::story
+} // namespace lumbra::story

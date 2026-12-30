@@ -1,6 +1,6 @@
 name: Sweet Ffene
-hint: Pick up the ffene and press FEED near Kizikiza. Even a heavy shadow can rest, and then it is a step.
-friend: Kato
+hint: Pick up the ffene and press FEED near Umbra. Even a heavy shadow can rest, and then it is a step.
+friend: Nakato
 colony: Akello
 ink: 0
 par: 16
@@ -13,7 +13,7 @@ par: 16
 #                            #
 #                            #
 #                            #
-#  K          T              #
+#  U          T              #
 #             ##             #
 #             ##             #
 # P    J      ##    C     F  #

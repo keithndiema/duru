@@ -15,15 +15,15 @@
 #include <optional>
 #include <string>
 
-namespace alba::script {
+namespace lumbra::script {
 
 /// The solution for a level file name such as "03_hungry_shadow.txt",
 /// or std::nullopt if there is none.
 std::optional<Script> solutionFor(const std::string& levelFile);
 
 // Small predicates that solution scripts (and tests) share.
-bool kizSettled(const World& w); ///< Kizikiza floats in its usual spot and can be fed
-bool kizLanded(const World& w);  ///< Kizikiza is asleep and resting on something
-float kizX(const World& w);      ///< Kizikiza's centre x
+bool umbraSettled(const World& w); ///< Umbra floats in its usual spot and can be fed
+bool umbraLanded(const World& w);  ///< Umbra is asleep and resting on something
+float umbraX(const World& w);      ///< Umbra's centre x
 
-} // namespace alba::script
+} // namespace lumbra::script

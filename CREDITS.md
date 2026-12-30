@@ -1,10 +1,10 @@
 # Credits
 
-**Alba** — a C++ puzzle-platformer about keeping your *omwoyo* (spirit) up.
+**Lumbra** — a C++ puzzle-platformer about keeping your *omwoyo* (spirit) up.
 
 | Role | Who |
 |---|---|
-| Design, code, levels | The Alba authors |
+| Design, code, levels | The Lumbra authors |
 | Development assistance | AI pair-programming, used as a coding mentor |
 
 ## Third-party software and assets
@@ -17,7 +17,7 @@
 
 ## Original content
 
-Everything else is original and made for Alba:
+Everything else is original and made for Lumbra:
 
 - **Art:** every character, tile, pattern, background and icon is drawn in code
   (`src/platform/Art.cpp`, `src/platform/WorldRenderer.cpp`, `tools/make_icon.py`).
@@ -39,7 +39,7 @@ No CC0 or other downloaded art or audio assets are used.
 ## Inspiration
 
 *Duru* by Twisted Ramble Games inspired the idea of a companion shadow that
-stands for a heavy feeling. Alba is an independent project. It is not
+stands for a heavy feeling. Lumbra is an independent project. It is not
 affiliated with or endorsed by Twisted Ramble Games, and it is not a
 recreation of Duru: it uses none of Duru's names, characters, art, levels,
 story or code.
@@ -50,10 +50,10 @@ All original, with Ugandan names:
 
 | Character | Who they are |
 |---|---|
-| Nakato | the hero, a young naked mole rat with a brush (Luganda: second-born twin girl) |
-| Kato | her twin brother (second-born twin boy) |
+| Kato | the hero, a young naked mole rat with a brush (Luganda: second-born twin girl) |
+| Nakato | her twin brother (second-born twin boy) |
 | Mukisa, Apio, Wanjala | her friends |
 | Jjajja | the colony's grandmother (*jjajja* means grandparent) |
 | Opio | a digger who carries the colony's food |
 | Akello | the youngest, with a talking drum |
-| Kizikiza | the shadow (*kizikiza* means darkness) |
+| Umbra | the shadow (*umbra* means darkness) |

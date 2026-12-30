@@ -4,9 +4,9 @@
 #include "game/Physics.hpp"
 #include "game/Tuning.hpp"
 
-using namespace alba;
-using namespace alba::tuning;
-using alba::test::stepN;
+using namespace lumbra;
+using namespace lumbra::tuning;
+using lumbra::test::stepN;
 
 TEST_CASE("A falling body lands on a tile and reports the impact") {
     std::vector<Solid> solids{{{0, 100, 100, 20}, SolidKind::Tile, -1}};
@@ -59,7 +59,7 @@ TEST_CASE("Axis separation slides along floors instead of sticking at seams") {
 }
 
 TEST_CASE("Solids that already overlap the body are ignored (no getting stuck)") {
-    std::vector<Solid> solids{{{0, 0, 50, 50}, SolidKind::Kizikiza, 0}};
+    std::vector<Solid> solids{{{0, 0, 50, 50}, SolidKind::Umbra, 0}};
     Body b;
     b.box = {10, 10, 20, 20};
     moveAndCollide(b, {5, 5}, solids);
@@ -162,7 +162,7 @@ TEST_CASE("Jump buffer: pressing jump just before landing still jumps") {
     CHECK_FALSE(landsAndJumps(12)); // 0.2 s early: forgotten
 }
 
-TEST_CASE("Nakato collides with tiles: cannot walk through a wall") {
+TEST_CASE("Kato collides with tiles: cannot walk through a wall") {
     World w(test::level(R"(name: Wall
 ---
 
@@ -218,7 +218,7 @@ TEST_CASE("Reaching the friend wins the level with a Hug event") {
     CHECK(hugged);
 }
 
-TEST_CASE("Moving platforms travel between walls and carry Nakato") {
+TEST_CASE("Moving platforms travel between walls and carry Kato") {
     World w(test::level(R"(name: Ride
 ---
 #           #

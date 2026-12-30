@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <sstream>
 
-namespace alba {
+namespace lumbra {
 
 namespace {
 
@@ -139,7 +139,7 @@ LevelParseResult parseLevel(std::string_view text) {
     // ---- 3. Grid contents ----------------------------------------------------
     int players = 0;
     int friends = 0;
-    int kizikizas = 0;
+    int umbras = 0;
     constexpr float T = tuning::kTile;
 
     for (int row = 0; row < rows; ++row) {
@@ -171,9 +171,9 @@ LevelParseResult parseLevel(std::string_view text) {
                 ++players;
                 level.playerFoot = {cx, bottom};
                 break;
-            case 'K':
-                ++kizikizas;
-                level.kizSpawn = Vec2{cx, bottom - T * 0.5f};
+            case 'U':
+                ++umbras;
+                level.umbraSpawn = Vec2{cx, bottom - T * 0.5f};
                 break;
             case 'F':
                 ++friends;
@@ -215,11 +215,11 @@ LevelParseResult parseLevel(std::string_view text) {
         }
     }
 
-    if (players == 0) return makeError(0, 0, "the grid has no 'P' (Nakato's start)");
+    if (players == 0) return makeError(0, 0, "the grid has no 'P' (Kato's start)");
     if (players > 1) return makeError(0, 0, "the grid has more than one 'P'");
     if (friends == 0) return makeError(0, 0, "the grid has no 'F' (the friend to hug)");
     if (friends > 1) return makeError(0, 0, "the grid has more than one 'F'");
-    if (kizikizas > 1) return makeError(0, 0, "the grid has more than one 'K'");
+    if (umbras > 1) return makeError(0, 0, "the grid has more than one 'U'");
 
     // ---- 4. Moving platform travel limits ------------------------------------
     // A platform slides left/right until the next solid tile in its row.
@@ -269,4 +269,4 @@ std::vector<std::string> parseLevelIndex(std::string_view text) {
     return files;
 }
 
-} // namespace alba
+} // namespace lumbra

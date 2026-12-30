@@ -1,16 +1,16 @@
-# Alba
+# Lumbra
 
 **A puzzle-platformer about keeping your *omwoyo* (heart, spirit) up.**
 
-![Alba gameplay](docs/screenshots/alba.gif)
+![Lumbra gameplay](docs/screenshots/lumbra.gif)
 
-You play **Nakato**, a young naked mole rat who can paint solid blocks.
-**Kizikiza**, a smoky shadow, follows her and **eats whatever she paints**,
+You play **Kato**, a young naked mole rat who can paint solid blocks.
+**Umbra**, a smoky shadow, follows her and **eats whatever she paints**,
 and when it is full, it **drags her work out of reach**. Feed it jackfruit
 (*ffene*) and it falls asleep, and a sleeping shadow is something you can
-stand on. On the way, Nakato gathers tubers for the **mole-rat colony**
+stand on. On the way, Kato gathers tubers for the **mole-rat colony**
 (Jjajja, Opio and Akello), who share their paint in return. Each level ends
-with a hug from her twin brother Kato or a friend. *Alba* means **dawn**.
+with a hug from her twin brother Nakato or a friend. *Lumbra* means **dawn**.
 
 **A complete, tested C++ game for anyone who wants to learn C++.** Read the
 code, build it, break it, change it. Written in **C++17** with **raylib 5.5**,
@@ -36,7 +36,7 @@ it runs on **Android, Linux, Windows and the web** from one code base.
 | Move | ◀ ▶ | ← → or A D |
 | Jump (hold to go higher) | JUMP | Space or W |
 | Paint mode | PAINT, then drag | Q, then drag; or right mouse |
-| Feed Kizikiza | FEED | E |
+| Feed Umbra | FEED | E |
 | Gather food / share it | walk into a tuber, then into a colony member | same |
 | Pause | ⏸ or Back | P or Esc |
 | Hint / restart | ⓘ | H / R |
@@ -48,15 +48,15 @@ sudo dnf install gcc-c++ cmake ninja-build git libX11-devel libXrandr-devel \
     libXinerama-devel libXcursor-devel libXi-devel mesa-libGL-devel \
     alsa-lib-devel wayland-devel libxkbcommon-devel
 cmake -S . -B build && cmake --build build -j
-./build/alba          # play
-./build/alba_tests    # run the tests
+./build/lumbra          # play
+./build/lumbra_tests    # run the tests
 ```
 
 ## On your phone
 
 GitHub builds the Android app on every push. Open **Actions → android →
-latest green run**, download **alba-debug-apk**, unzip it, and install
-`alba-debug.apk` on the phone (allow "Install unknown apps" when asked).
+latest green run**, download **lumbra-debug-apk**, unzip it, and install
+`lumbra-debug.apk` on the phone (allow "Install unknown apps" when asked).
 
 Windows, web, adb install and release signing are covered in
 **[docs/BUILDING.md](docs/BUILDING.md)**.
@@ -66,19 +66,19 @@ Windows, web, adb install and release signing are covered in
 | Folder | What it does |
 |---|---|
 | `src/core` | small maths and timing helpers, sound synthesiser |
-| `src/game` | the rules: levels, physics, Kizikiza, food and the colony, saving (no graphics, fully tested) |
+| `src/game` | the rules: levels, physics, Umbra, food and the colony, saving (no graphics, fully tested) |
 | `src/platform` | drawing, input, audio, files, vibration |
 | `src/app` | main loop and the screens |
 | `tests` | unit tests and level playthroughs |
 
-## Learning C++ with Alba
+## Learning C++ with Lumbra
 
 1. Build it and play a few levels.
 2. Follow **[docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md)**, a guided tour of the code with exercises.
 3. Read **[docs/DESIGN.md](docs/DESIGN.md)** for how the pieces fit together and why.
 4. Start with `src/game`: it has no graphics, and the tests in `tests/` show
    exactly what each part is supposed to do. Change something, run
-   `./build/alba_tests`, and see what breaks.
+   `./build/lumbra_tests`, and see what breaks.
 
 Things you'll see used for real: classes and RAII, `std::unique_ptr`,
 templates, `std::variant` / `std::visit`, `std::optional`, the STL, a fixed
@@ -88,6 +88,6 @@ timestep game loop, state machines, and unit testing with doctest.
 
 See [CREDITS.md](CREDITS.md). The code is MIT-licensed ([LICENSE](LICENSE)).
 The idea of a companion shadow was inspired by *Duru* (Twisted Ramble Games).
-Alba is an independent project, not affiliated with Duru or its makers, and
+Lumbra is an independent project, not affiliated with Duru or its makers, and
 not a recreation of it: every character, level, story beat, piece of art and
 line of code here is original.

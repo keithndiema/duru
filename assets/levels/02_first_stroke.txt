@@ -1,6 +1,6 @@
 name: First Stroke
 hint: Too high to jump? Tap PAINT and drag a block, then climb it.
-friend: Kato
+friend: Nakato
 colony: Opio
 ink: 3
 par: 12
@@ -13,7 +13,7 @@ par: 12
 #                            #
 #                            #
 #                            #
-#  K         T               #
+#  U         T               #
 #            ##              #
 #            ##              #
 # P          ##     C     F  #

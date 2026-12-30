@@ -2,7 +2,7 @@
 
 #include <raylib.h>
 
-namespace alba {
+namespace lumbra {
 
 namespace {
 // Only the keys the game uses are latched (cheap to scan every frame).
@@ -104,4 +104,4 @@ bool Input::anyPressed() const {
     return false;
 }
 
-} // namespace alba
+} // namespace lumbra

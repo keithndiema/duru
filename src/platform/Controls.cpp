@@ -10,7 +10,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -193,4 +193,4 @@ void Controls::draw(const Ui& ui, bool paintMode, bool canFeed, int fruit, float
                 fade(pal::kCream, 0.75f), Align::Center);
 }
 
-} // namespace alba
+} // namespace lumbra

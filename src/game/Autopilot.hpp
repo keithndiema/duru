@@ -2,7 +2,7 @@
 //  game/Autopilot.hpp — scripted "robot player" used to PROVE levels solvable.
 //
 //  A Script is a list of small actions: walk to x, jump, paint a block, feed
-//  Kizikiza, wait. The Autopilot turns each action into InputFrames, exactly
+//  Umbra, wait. The Autopilot turns each action into InputFrames, exactly
 //  as if a person were pressing the buttons, and the World runs normally.
 //
 //  C++ concept: std::variant + std::visit. `Action` can hold any ONE of the
@@ -24,7 +24,7 @@
 #include <variant>
 #include <vector>
 
-namespace alba::script {
+namespace lumbra::script {
 
 /// Hold raw inputs for a number of frames.
 struct Hold {
@@ -32,7 +32,7 @@ struct Hold {
     bool jump = false;
     int frames = 1;
 };
-/// Walk until Nakato's centre x is within `tolerance` px of `x` (and slow).
+/// Walk until Kato's centre x is within `tolerance` px of `x` (and slow).
 struct WalkTo {
     float x = 0.0f;
     float tolerance = 8.0f;
@@ -52,17 +52,17 @@ struct Feed {};
 struct Wait {
     int frames = 1;
 };
-/// Wait until Nakato stands on something (or timeout).
+/// Wait until Kato stands on something (or timeout).
 struct WaitGrounded {
     int timeoutFrames = 180;
 };
-/// Wait until Kizikiza is in the given state (or timeout).
-struct WaitKizState {
-    KizState state = KizState::Follow;
+/// Wait until Umbra is in the given state (or timeout).
+struct WaitUmbraState {
+    UmbraState state = UmbraState::Follow;
     int timeoutFrames = 600;
 };
 
-/// Run at full speed in direction `dir`; press jump the moment Nakato's centre
+/// Run at full speed in direction `dir`; press jump the moment Kato's centre
 /// passes `atX`; keep running for holdFrames + afterFrames more frames.
 /// This is how a person jumps a gap: with a run-up.
 struct RunJump {
@@ -71,8 +71,8 @@ struct RunJump {
     int holdFrames = 20;
     int afterFrames = 10;
 };
-/// Jump and steer in the air so Nakato lands near x (or near dynamicX(world)
-/// if given, e.g. "the sleeping Kizikiza's centre"). Ends on landing.
+/// Jump and steer in the air so Kato lands near x (or near dynamicX(world)
+/// if given, e.g. "the sleeping Umbra's centre"). Ends on landing.
 struct JumpTo {
     float x = 0.0f;
     int holdFrames = 20;
@@ -87,7 +87,7 @@ struct WaitUntil {
 };
 
 using Action = std::variant<Hold, WalkTo, Jump, RunJump, JumpTo, Paint, Feed, Wait, WaitGrounded,
-                            WaitKizState, WaitUntil>;
+                            WaitUmbraState, WaitUntil>;
 using Script = std::vector<Action>;
 
 /// Helpers for writing scripts in tile coordinates.
@@ -132,9 +132,9 @@ struct RunResult {
 
 /// Run `script` on a fresh World built from `level` for at most maxFrames.
 /// Stops early when the level is won or lost.
-/// Pass a stream (e.g. &std::cout) as `trace` to print Nakato's state every
+/// Pass a stream (e.g. &std::cout) as `trace` to print Kato's state every
 /// 15 frames; invaluable when tuning a level or debugging a script.
 RunResult run(const Level& level, const Script& script, int maxFrames = 60 * 90,
               std::ostream* trace = nullptr);
 
-} // namespace alba::script
+} // namespace lumbra::script

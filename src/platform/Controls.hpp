@@ -11,7 +11,7 @@
 //  exactly what the brief asks for.
 //
 //  Layout: the buttons sit in the bottom 130 px of the 720 px screen. Every
-//  level has bedrock there (rows 12–14), so thumbs never cover Nakato, her
+//  level has bedrock there (rows 12–14), so thumbs never cover Kato, her
 //  spawn point, or anything she must see.
 // =============================================================================
 #pragma once
@@ -22,7 +22,7 @@
 #include <array>
 #include <optional>
 
-namespace alba {
+namespace lumbra {
 
 class Input;
 class Ui;
@@ -85,4 +85,4 @@ private:
     bool hasFeed_ = false;
 };
 
-} // namespace alba
+} // namespace lumbra

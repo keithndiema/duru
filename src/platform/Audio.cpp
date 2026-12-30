@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace alba {
+namespace lumbra {
 
 Audio::Audio() = default;
 
@@ -71,4 +71,4 @@ void Audio::update(float dt) {
     }
 }
 
-} // namespace alba
+} // namespace lumbra

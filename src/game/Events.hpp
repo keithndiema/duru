@@ -10,7 +10,7 @@
 
 #include "core/Vec2.hpp"
 
-namespace alba {
+namespace lumbra {
 
 enum class EventType {
     Jump,
@@ -18,21 +18,21 @@ enum class EventType {
     Footstep,
     Paint, ///< strength = ink spent
     PaintRejected,
-    Chomp, ///< Kizikiza bites a block (crumbs)
+    Chomp, ///< Umbra bites a block (crumbs)
     BlockEaten,
     FruitCollected,
-    Fed,        ///< Kizikiza falls asleep
+    Fed,        ///< Umbra falls asleep
     FeedFailed, ///< too far away / no fruit
     Woke,
-    Shrunk, ///< a helper friend shrank Kizikiza
+    Shrunk, ///< a helper friend shrank Umbra
     PlatePressed,
     PlateReleased,
     Hug, ///< level complete
     Death,
-    Full,          ///< Kizikiza finished a block and is full (drags instead of eating)
-    Shove,         ///< Kizikiza drags a block a little further (strength = block id)
+    Full,          ///< Umbra finished a block and is full (drags instead of eating)
+    Shove,         ///< Umbra drags a block a little further (strength = block id)
     FoodCollected, ///< strength = food now carried
-    Shared,        ///< Nakato gave a tuber to a colony member (strength = ink received)
+    Shared,        ///< Kato gave a tuber to a colony member (strength = ink received)
     Greet,         ///< a colony member says hello (strength 1 = already fed)
 };
 
@@ -42,4 +42,4 @@ struct GameEvent {
     float strength = 0.0f;
 };
 
-} // namespace alba
+} // namespace lumbra

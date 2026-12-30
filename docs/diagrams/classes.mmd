@@ -21,8 +21,8 @@ classDiagram
     +tryPaint(Rect) PaintOutcome
     +events() vector~GameEvent~
   }
-  class Kizikiza {
-    -state_ : KizState
+  class Umbra {
+    -state_ : UmbraState
     -full_ : Countdown
     +update(dt, View, events)
     +feed() bool
@@ -62,7 +62,7 @@ classDiagram
   PlayScreen *-- World
   PlayScreen *-- WorldRenderer
   World *-- Player
-  World o-- "0..1" Kizikiza
+  World o-- "0..1" Umbra
   World *-- "many" ColonyMember
   World *-- Level
   LevelParser ..> Level : creates

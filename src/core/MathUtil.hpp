@@ -8,7 +8,7 @@
 
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 inline constexpr float kPi = 3.14159265358979323846f;
 inline constexpr float kTau = 2.0f * kPi;
@@ -35,7 +35,7 @@ constexpr float approach(float current, float target, float maxDelta) {
 /// Frame-rate-independent exponential smoothing ("damp").
 /// `rate` is roughly "how many times per second we close the gap". Using
 /// 1 - exp(-rate * dt) instead of a fixed factor keeps the feel identical at
-/// 30, 60 or 144 FPS. Used for the camera and Kizikiza's floating follow.
+/// 30, 60 or 144 FPS. Used for the camera and Umbra's floating follow.
 inline float damp(float current, float target, float rate, float dt) {
     return lerpf(current, target, 1.0f - std::exp(-rate * dt));
 }
@@ -46,4 +46,4 @@ constexpr float smoothstep(float e0, float e1, float x) {
     return t * t * (3.0f - 2.0f * t);
 }
 
-} // namespace alba
+} // namespace lumbra

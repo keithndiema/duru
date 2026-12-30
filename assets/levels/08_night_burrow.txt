@@ -1,6 +1,6 @@
 name: Night Burrow
-hint: In the dark, your paint glows. Kato is at the far end.
-friend: Kato
+hint: In the dark, your paint glows. Nakato is at the far end.
+friend: Nakato
 colony: Akello, Jjajja
 ink: 5
 par: 35
@@ -14,7 +14,7 @@ dark: 12
 #                                              #
 #                                              #
 #                                              #
-#  K                                           #
+#  U                                           #
 #                                ##            #
 #                                ##            #
 # P    J            T            ##   C TC  F  #

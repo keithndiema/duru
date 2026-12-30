@@ -9,7 +9,7 @@
 // =============================================================================
 #pragma once
 
-namespace alba::haptics {
+namespace lumbra::haptics {
 
 void init();
 void shutdown();
@@ -17,4 +17,4 @@ void shutdown();
 void pulse(int ms);
 [[nodiscard]] bool available();
 
-} // namespace alba::haptics
+} // namespace lumbra::haptics

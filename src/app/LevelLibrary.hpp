@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 struct LevelEntry {
     std::string file;
@@ -33,4 +33,4 @@ private:
     std::vector<LevelEntry> entries_;
 };
 
-} // namespace alba
+} // namespace lumbra

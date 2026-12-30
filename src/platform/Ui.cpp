@@ -9,7 +9,7 @@
 
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -402,4 +402,4 @@ void ButtonList::draw(const Ui& ui, float appear) const {
     }
 }
 
-} // namespace alba
+} // namespace lumbra

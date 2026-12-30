@@ -1,4 +1,4 @@
-# Alba level play order (one file per line, '#' = comment)
+# Lumbra level play order (one file per line, '#' = comment)
 01_first_light.txt
 02_first_stroke.txt
 03_hungry_shadow.txt

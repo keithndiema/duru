@@ -12,7 +12,7 @@ flowchart TB
   end
   subgraph GAME["src/game (rules)"]
     WORLD["World::step()"] --> PHYS["Physics (AABB)"]
-    WORLD --> KIZ["Kizikiza FSM"]
+    WORLD --> KIZ["Umbra FSM"]
     WORLD --> LVL["Level + LevelParser"]
     AUTO["Autopilot + Solutions"] --> WORLD
     SAVE["SaveData"]

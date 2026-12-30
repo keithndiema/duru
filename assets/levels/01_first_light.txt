@@ -1,6 +1,6 @@
 name: First Light
 hint: Walk and jump - hold JUMP to go higher. Gather tubers: Jjajja would love one.
-friend: Kato
+friend: Nakato
 colony: Jjajja
 ink: 0
 par: 10
@@ -13,7 +13,7 @@ par: 10
 #                                #
 #                                #
 #                                #
-#  K                             #
+#  U                             #
 #                     T          #
 #        T           ###         #
 # P      ##          ###   C  F  #

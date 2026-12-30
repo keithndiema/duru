@@ -1,23 +1,23 @@
-# Alba: Design Overview
+# Lumbra: Design Overview
 
 How the game is put together, how it is tested, and what is left to do.
 
 ## 1. Summary
 
-Alba is a 2D puzzle-platformer written in C++17 with the raylib library. It
+Lumbra is a 2D puzzle-platformer written in C++17 with the raylib library. It
 runs on Android, Linux, Windows and in a web browser from a single code base.
-The player controls Nakato, a young naked mole rat who paints blocks to climb
-and cross gaps. A shadow creature, Kizikiza, eats those blocks; when it is
-full, it drags them out of her reach instead. If Nakato feeds it jackfruit it
+The player controls Kato, a young naked mole rat who paints blocks to climb
+and cross gaps. A shadow creature, Umbra, eats those blocks; when it is
+full, it drags them out of her reach instead. If Kato feeds it jackfruit it
 falls asleep and becomes a solid step. Along the way she gathers tubers and
 shares them with the mole-rat colony, who share paint back. The game uses the
 "heavy shadow" as a gentle picture of low mood: rest, kindness, sharing and
 friends make it smaller.
 
-**Characters:** Nakato (the hero) and her twin brother Kato; her friends
+**Characters:** Kato (the hero) and her twin brother Nakato; her friends
 Mukisa, Apio and Wanjala; Jjajja (the colony's grandmother), Opio (a digger)
-and Akello (the youngest) of the colony; and Kizikiza. The names and words
-are Ugandan (Luganda twin names: Nakato is the second-born twin girl, Kato
+and Akello (the youngest) of the colony; and Umbra. The names and words
+are Ugandan (Luganda twin names: Kato is the second-born twin girl, Nakato
 the second-born boy). The colony's painted homes borrow from West African
 earth architecture, and its sounds from the balafon.
 
@@ -43,7 +43,7 @@ The code is split into four layers. Each layer only uses the ones below it.
 ![Architecture](diagrams/architecture.png)
 
 - **core**: maths, timers and the sound synthesiser.
-- **game**: all the rules (physics, painting, Kizikiza). It has no graphics,
+- **game**: all the rules (physics, painting, Umbra). It has no graphics,
   so it can be tested without opening a window.
 - **platform**: drawing, touch input, audio, files, vibration.
 - **app**: the main loop and the screens (title, levels, play, pause, etc.).
@@ -52,13 +52,13 @@ The game updates exactly 60 times a second, whatever the screen's frame rate,
 so the physics behaves the same on every device. Everything is drawn on a
 1280×720 canvas and scaled to fit the phone's screen.
 
-Kizikiza's behaviour is a state machine with five states:
+Umbra's behaviour is a state machine with five states:
 
-![Kizikiza states](diagrams/kizikiza.png)
+![Umbra states](diagrams/umbra.png)
 
-**Follow** Nakato → **Hunt** a painted block → **Eat** it, which leaves it
-*full* for 7 seconds. A full Kizikiza still hunts fresh paint, but **Drags**
-it away from Nakato until it bumps into something (carrying her if she is
+**Follow** Kato → **Hunt** a painted block → **Eat** it, which leaves it
+*full* for 7 seconds. A full Umbra still hunts fresh paint, but **Drags**
+it away from Kato until it bumps into something (carrying her if she is
 standing on it). When fed, it **Sleeps** for 14 seconds as a solid block.
 
 The colony is plain data in the World: each member takes one tuber and gives
@@ -69,13 +69,13 @@ picture speech bubbles, hearts and balafon sounds.
 ## 4. Testing
 
 - **93 automated tests (1,414 checks), all passing.** They cover maths,
-  physics, painting, Kizikiza's states (including dragging), food and the
+  physics, painting, Umbra's states (including dragging), food and the
   colony, level loading, the story and saving.
 - **Playthrough tests:** a scripted "robot player" completes every level,
   **gathers every tuber** and **feeds every colony member**. Each level also
   has a test showing it *cannot* be solved without its key idea (for example,
-  level 3 cannot be finished if Kizikiza is hungry when the slab is painted,
-  and level 7 has no paint unless Nakato shares a tuber with Opio).
+  level 3 cannot be finished if Umbra is hungry when the slab is painted,
+  and level 7 has no paint unless Kato shares a tuber with Opio).
 - **Performance:** about 59–60 FPS on a laptop with Intel HD 520 graphics.
 - **Automatic builds:** every push builds and tests the game on Linux and
   Windows, and builds the Android app and web version.
@@ -84,16 +84,16 @@ picture speech bubbles, hearts and balafon sounds.
 |---|---|
 | 1 First Light | walk and jump (hold for higher); gather tubers; meet Jjajja |
 | 2 First Stroke | paint a step |
-| 3 Hungry Shadow | Kizikiza eats paint, so hurry; then, full, it drags a slab onto an out-of-reach plate and a trapdoor opens |
+| 3 Hungry Shadow | Umbra eats paint, so hurry; then, full, it drags a slab onto an out-of-reach plate and a trapdoor opens |
 | 4 Sweet Ffene | feed it to make a solid step |
 | 5 Rolling Ledges | moving platforms; share food with Akello on the island |
-| 6 Heavy Heart | Kizikiza's weight holds down a plate |
-| 7 Friends Nearby | no paint until Nakato shares a tuber with Opio; a friend's hug shrinks Kizikiza |
+| 6 Heavy Heart | Umbra's weight holds down a plate |
+| 7 Friends Nearby | no paint until Kato shares a tuber with Opio; a friend's hug shrinks Umbra |
 | 8 Night Burrow | darkness; everything combined; the colony waits at the end |
 
 The levels are grouped into four chapters. Each chapter opens with a
 picture-book interlude (three to five painted panels, a line or two each),
-and the burrow gets warmer and lighter as Nakato heals.
+and the burrow gets warmer and lighter as Kato heals.
 
 ## 5. Results
 
@@ -108,11 +108,11 @@ the download is small and there are no copyright issues.
 | Problem | Fix |
 |---|---|
 | Physics changed with frame rate | Fixed 60-updates-per-second loop |
-| A sleeping Kizikiza could appear inside a wall | Push it out towards Nakato, and add a test |
+| A sleeping Umbra could appear inside a wall | Push it out towards Kato, and add a test |
 | Textures showed black on phones | Use texture settings that older phone GPUs support |
 | The Android build failed with an older CMake | Only use the newer option on CMake 3.24 and later |
 | Limited mobile data | Large Android tools run in the cloud (GitHub Actions), not on the laptop |
-| Nakato could paint inside solid soil and reach a plate through a wall | Paint must be in open space; a test checks it |
+| Kato could paint inside solid soil and reach a plate through a wall | Paint must be in open space; a test checks it |
 | Edited level files did not reach the game until a C++ file changed | Assets are now copied on every build |
 
 ## 7. Limitations and next steps
@@ -126,7 +126,7 @@ the download is small and there are no copyright issues.
 
 ## 8. Conclusion
 
-Alba is a real, tested, multi-platform C++ program that is small enough to
+Lumbra is a real, tested, multi-platform C++ program that is small enough to
 read in full, which makes it a good place to learn C++. It plays smoothly on desktop and is ready for
 testing on Android. It also shows that a game about a heavy shadow can be
 warm: kindness, rest and friends are what make the darkness smaller.
@@ -134,13 +134,13 @@ warm: kindness, rest and friends are what make the darkness smaller.
 ## Inspiration and originality
 
 The idea of a companion shadow standing for a heavy feeling was inspired by
-*Duru* by Twisted Ramble Games. Alba is an independent project, not
+*Duru* by Twisted Ramble Games. Lumbra is an independent project, not
 affiliated with Duru or its makers, and it is not a recreation of it:
-Alba's characters, names, story, levels, art, sound and code are its own.
+Lumbra's characters, names, story, levels, art, sound and code are its own.
 
 ## Declaration of AI assistance
 
-Alba was built with an AI coding assistant as a mentor
+Lumbra was built with an AI coding assistant as a mentor
 and pair programmer. It helped with design, code, tests and documentation.
 [LEARNING_GUIDE.md](LEARNING_GUIDE.md) walks through every part of the code so
 you can study and extend it yourself.

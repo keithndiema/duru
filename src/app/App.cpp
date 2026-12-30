@@ -14,7 +14,7 @@
 #include <cstdio>
 #include <type_traits>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -22,7 +22,7 @@ using namespace gfx;
 void AppContext::persist() {
     if (options.capturing()) return; // screenshots must never touch the real save
     if (!files::writeSave(save.serialize()))
-        TraceLog(LOG_WARNING, "ALBA: could not write save file");
+        TraceLog(LOG_WARNING, "LUMBRA: could not write save file");
 }
 
 void AppContext::applySettings() {
@@ -58,9 +58,9 @@ App::App(Options options) : options_(std::move(options)) {
     if (options_.capturing()) SetTraceLogLevel(LOG_WARNING);
 #if defined(PLATFORM_ANDROID)
     // 0 x 0 = "use the phone's full native resolution"; we letterbox ourselves.
-    window_ = std::make_unique<rl::Window>(0, 0, "Alba");
+    window_ = std::make_unique<rl::Window>(0, 0, "Lumbra");
 #else
-    window_ = std::make_unique<rl::Window>(options_.width, options_.height, "Alba");
+    window_ = std::make_unique<rl::Window>(options_.width, options_.height, "Lumbra");
 #endif
     SetExitKey(KEY_NULL); // ESC / Android BACK must pause, never quit
     SetTargetFPS(60);
@@ -311,4 +311,4 @@ bool App::saveCapture() {
     return ok;
 }
 
-} // namespace alba
+} // namespace lumbra

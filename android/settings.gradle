@@ -1,4 +1,4 @@
-// Alba Android project. Built in the cloud by .github/workflows/android.yml,
+// Lumbra Android project. Built in the cloud by .github/workflows/android.yml,
 // so you never need Android Studio or the ~1 GB SDK/NDK on your laptop.
 pluginManagement {
     repositories {
@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Alba"
+rootProject.name = "Lumbra"
 include(":app")

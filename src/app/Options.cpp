@@ -7,7 +7,7 @@
 #include <filesystem>
 #endif
 
-namespace alba {
+namespace lumbra {
 
 Options Options::parse(int argc, char** argv) {
     Options o;
@@ -73,4 +73,4 @@ Options Options::parse(int argc, char** argv) {
     return o;
 }
 
-} // namespace alba
+} // namespace lumbra

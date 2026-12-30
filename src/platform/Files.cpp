@@ -15,7 +15,7 @@
 #include <sstream>
 #endif
 
-namespace alba::files {
+namespace lumbra::files {
 
 namespace {
 
@@ -33,20 +33,20 @@ constexpr const char* kAssetPrefix = "assets/";
 // so the save goes to localStorage instead. It is small, synchronous and
 // kept per site. If storage is blocked (some private modes), the game still
 // runs; it just cannot remember progress.
-EM_JS_DEPS(alba_save, "$stringToNewUTF8");
+EM_JS_DEPS(lumbra_save, "$stringToNewUTF8");
 
-EM_JS(char*, alba_read_save, (), {
+EM_JS(char*, lumbra_read_save, (), {
     try {
-        const text = window.localStorage.getItem("alba.save");
+        const text = window.localStorage.getItem("lumbra.save");
         return text == = null ? 0 : stringToNewUTF8(text);
     } catch (e) {
         return 0;
     }
 });
 
-EM_JS(int, alba_write_save, (const char* text), {
+EM_JS(int, lumbra_write_save, (const char* text), {
     try {
-        window.localStorage.setItem("alba.save", UTF8ToString(text));
+        window.localStorage.setItem("lumbra.save", UTF8ToString(text));
         return 1;
     } catch (e) {
         return 0;
@@ -58,12 +58,12 @@ std::string savePath() {
     namespace fs = std::filesystem;
     fs::path dir;
 #if defined(_WIN32)
-    if (const char* appData = std::getenv("APPDATA")) dir = fs::path(appData) / "Alba";
+    if (const char* appData = std::getenv("APPDATA")) dir = fs::path(appData) / "Lumbra";
 #else
     if (const char* xdg = std::getenv("XDG_DATA_HOME"); xdg && *xdg)
-        dir = fs::path(xdg) / "alba";
+        dir = fs::path(xdg) / "lumbra";
     else if (const char* home = std::getenv("HOME"))
-        dir = fs::path(home) / ".local" / "share" / "alba";
+        dir = fs::path(home) / ".local" / "share" / "lumbra";
 #endif
     if (dir.empty()) dir = fs::current_path();
     std::error_code ec; // never throw: a read-only home just means no saving
@@ -96,7 +96,7 @@ std::optional<std::string> readAsset(const std::string& relativePath) {
 
 std::optional<std::string> readSave() {
 #if defined(__EMSCRIPTEN__)
-    char* text = alba_read_save();
+    char* text = lumbra_read_save();
     if (!text) return std::nullopt;
     std::string out(text);
     std::free(text); // allocated with malloc by stringToNewUTF8
@@ -119,7 +119,7 @@ std::optional<std::string> readSave() {
 
 bool writeSave(const std::string& contents) {
 #if defined(__EMSCRIPTEN__)
-    return alba_write_save(contents.c_str()) != 0;
+    return lumbra_write_save(contents.c_str()) != 0;
 #elif defined(PLATFORM_ANDROID)
     return SaveFileText(savePath().c_str(), const_cast<char*>(contents.c_str()));
 #else
@@ -149,4 +149,4 @@ std::string savePathForDisplay() {
 #endif
 }
 
-} // namespace alba::files
+} // namespace lumbra::files

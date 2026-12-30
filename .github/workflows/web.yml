@@ -26,11 +26,11 @@ jobs:
           version: 3.1.74
       - name: Build
         run: |
-          emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release -DALBA_BUILD_TESTS=OFF
+          emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release -DLUMBRA_BUILD_TESTS=OFF
           cmake --build build-web --parallel
           mkdir -p site
-          cp build-web/alba.html site/index.html
-          cp build-web/alba.js build-web/alba.wasm build-web/alba.data site/
+          cp build-web/lumbra.html site/index.html
+          cp build-web/lumbra.js build-web/lumbra.wasm build-web/lumbra.data site/
           cp web/icon.png site/
       - uses: actions/upload-pages-artifact@v3
         with:

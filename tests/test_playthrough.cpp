@@ -9,9 +9,9 @@
 //
 //  Each level also has a NEGATIVE test: the obvious attempt WITHOUT that
 //  level's new idea must fail. That shows the level really teaches the idea
-//  (for example, level 4 cannot be finished without making Kizikiza sleep).
+//  (for example, level 4 cannot be finished without making Umbra sleep).
 //
-//  Debugging tip:  ALBA_TRACE=1 ./build/alba_tests -tc="*Level 5*"
+//  Debugging tip:  LUMBRA_TRACE=1 ./build/lumbra_tests -tc="*Level 5*"
 // =============================================================================
 #include "TestUtil.hpp"
 
@@ -20,15 +20,15 @@
 #include <cstdlib>
 #include <iostream>
 
-using namespace alba;
-using namespace alba::script;
+using namespace lumbra;
+using namespace lumbra::script;
 
 namespace {
 
 constexpr float T = tuning::kTile;
 
 std::ostream* traceStream() {
-    return std::getenv("ALBA_TRACE") ? &std::cout : nullptr;
+    return std::getenv("LUMBRA_TRACE") ? &std::cout : nullptr;
 }
 
 void requireNoWin(const std::string& file, const Script& s, int maxFrames = 60 * 40) {
@@ -51,7 +51,8 @@ World playOut(const Level& lvl, const Script& script, int maxFrames) {
 } // namespace
 
 TEST_CASE("Every shipped level is solved by its scripted playthrough") {
-    const auto files = parseLevelIndex(test::readFile(std::string(ALBA_LEVEL_DIR) + "/levels.txt"));
+    const auto files =
+        parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
     REQUIRE(files.size() >= 8);
     for (const auto& file : files) {
         SUBCASE(file.c_str()) {
@@ -69,7 +70,8 @@ TEST_CASE("Every shipped level is solved by its scripted playthrough") {
 }
 
 TEST_CASE("Every tuber in every level can be gathered (the solutions collect them all)") {
-    const auto files = parseLevelIndex(test::readFile(std::string(ALBA_LEVEL_DIR) + "/levels.txt"));
+    const auto files =
+        parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
     for (const auto& file : files) {
         SUBCASE(file.c_str()) {
             const Level lvl = test::levelFile(file);
@@ -88,8 +90,9 @@ TEST_CASE("Every tuber in every level can be gathered (the solutions collect the
 }
 
 TEST_CASE("Every colony member who is offered food receives it in the solutions") {
-    // Nakato meets the colony carrying food, so sharing is never a dead end.
-    const auto files = parseLevelIndex(test::readFile(std::string(ALBA_LEVEL_DIR) + "/levels.txt"));
+    // Kato meets the colony carrying food, so sharing is never a dead end.
+    const auto files =
+        parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
     for (const auto& file : files) {
         const Level lvl = test::levelFile(file);
         const World w = playOut(lvl, *solutionFor(file), 60 * 60);
@@ -116,7 +119,7 @@ TEST_CASE("Level 2 negative: the wall is too high to jump without paint") {
                                         });
 }
 
-TEST_CASE("Level 3 negative: the plate is out of brush reach, so Nakato cannot paint it herself") {
+TEST_CASE("Level 3 negative: the plate is out of brush reach, so Kato cannot paint it herself") {
     World w(test::levelFile("03_hungry_shadow.txt"));
     Autopilot pilot({WalkTo{tileX(9)}, Paint{{10 * T, 12 * T, 8 * T, 24}}, WalkTo{tileX(26.0f)}});
     for (int f = 0; f < 60 * 15 && !pilot.finished(); ++f)
@@ -127,7 +130,7 @@ TEST_CASE("Level 3 negative: the plate is out of brush reach, so Nakato cannot p
     CHECK(w.tryPaint({34 * T, 12 * T - 24, T, 24}, false).reason == PaintRejection::OutOfReach);
 }
 
-TEST_CASE("Level 3 negative: wait until Kizikiza is hungry again and it EATS the slab") {
+TEST_CASE("Level 3 negative: wait until Umbra is hungry again and it EATS the slab") {
     requireNoWin("03_hungry_shadow.txt",
                  {
                      WalkTo{tileX(9)},
@@ -140,7 +143,7 @@ TEST_CASE("Level 3 negative: wait until Kizikiza is hungry again and it EATS the
                  });
 }
 
-TEST_CASE("Level 3 negative: dawdle and Kizikiza eats the bridge") {
+TEST_CASE("Level 3 negative: dawdle and Umbra eats the bridge") {
     requireNoWin("03_hungry_shadow.txt", {
                                              WalkTo{tileX(9)},
                                              Paint{{10 * T, 12 * T, 8 * T, 24}},
@@ -149,7 +152,7 @@ TEST_CASE("Level 3 negative: dawdle and Kizikiza eats the bridge") {
                                          });
 }
 
-TEST_CASE("Level 4 negative: without a sleeping Kizikiza the wall cannot be climbed") {
+TEST_CASE("Level 4 negative: without a sleeping Umbra the wall cannot be climbed") {
     requireNoWin("04_sweet_ffene.txt", {
                                            WalkTo{tileX(13)},
                                            JumpTo{tileX(14.5f), 30, {}},
@@ -167,7 +170,7 @@ TEST_CASE("Level 5 negative: the thorn pit is too wide to jump") {
                                           });
 }
 
-TEST_CASE("Level 6 negative: Nakato alone cannot hold the plate and reach the gate") {
+TEST_CASE("Level 6 negative: Kato alone cannot hold the plate and reach the gate") {
     requireNoWin("06_heavy_heart.txt",
                  {
                      WalkTo{tileX(9)},
@@ -203,7 +206,7 @@ TEST_CASE("Level 7 negative: skip Mukisa and the block is eaten before the gate"
                                           });
 }
 
-TEST_CASE("Level 8 negative: without feeding, the last wall stops Nakato") {
+TEST_CASE("Level 8 negative: without feeding, the last wall stops Kato") {
     requireNoWin("08_night_burrow.txt", {
                                             WalkTo{tileX(15)},
                                             Paint{{16 * T, 12 * T, 8 * T, 24}},

@@ -1,6 +1,6 @@
 name: Hungry Shadow
-hint: Cross fast: Kizikiza eats paint! When full, it pushes paint instead. Use that to press the plate.
-friend: Kato
+hint: Cross fast: Umbra eats paint! When full, it pushes paint instead. Use that to press the plate.
+friend: Nakato
 ink: 6
 par: 22
 ---
@@ -12,7 +12,7 @@ par: 22
 #                         ################
 #                         ################
 #                         ################
-#  K                      ################
+#  U                      ################
 #                         ################
 #                         ################
 # P                 T      ^^^^^^^O#######

@@ -30,7 +30,7 @@
 #include <optional>
 #include <string>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -197,18 +197,18 @@ private:
                 break;
             case EventType::FruitCollected:
                 a.play(Sfx::Fruit);
-                if (!toldFeed_) showToast("A ffene! Press FEED near Kizikiza");
+                if (!toldFeed_) showToast("A ffene! Press FEED near Umbra");
                 toldFeed_ = true;
                 break;
             case EventType::Fed:
                 a.play(Sfx::Sleep);
                 ctx.haptic(20);
-                showToast("Kizikiza is asleep - heavy and solid!");
+                showToast("Umbra is asleep - heavy and solid!");
                 break;
             case EventType::FeedFailed:
                 a.play(Sfx::PaintFail, 0.4f);
                 showToast(world_->player().fruit == 0 ? "Find a ffene (jackfruit) first"
-                                                      : "Get closer to Kizikiza");
+                                                      : "Get closer to Umbra");
                 break;
             case EventType::Woke:
                 a.play(Sfx::Wake);
@@ -216,7 +216,7 @@ private:
             case EventType::Shrunk:
                 a.play(Sfx::Shrink);
                 for (const auto& h : world_->helpers())
-                    if (h.hugTime > 1.0f) showToast("A hug from " + h.name + "! Kizikiza shrinks");
+                    if (h.hugTime > 1.0f) showToast("A hug from " + h.name + "! Umbra shrinks");
                 break;
             case EventType::PlatePressed:
                 a.play(Sfx::Plate);
@@ -235,13 +235,13 @@ private:
             case EventType::Full:
                 a.play(Sfx::Full, 0.7f);
                 if (!toldFull_ && !world_->blocks().empty())
-                    showToast("Kizikiza is full - now it pushes paint away");
+                    showToast("Umbra is full - now it pushes paint away");
                 toldFull_ = true;
                 break;
             case EventType::Shove:
                 a.play(Sfx::Shove, 0.5f, rng.range(0.9f, 1.1f));
                 ctx.haptic(6);
-                if (!toldShove_) showToast("Kizikiza is full - it pushes your paint away!");
+                if (!toldShove_) showToast("Umbra is full - it pushes your paint away!");
                 toldShove_ = true;
                 break;
             case EventType::FoodCollected:
@@ -335,18 +335,18 @@ private:
             }
             y += 48;
         }
-        // Kizikiza status chip
-        if (const auto& kz = world_->kizikiza()) {
-            if (kz->state() == KizState::Drag)
-                std::snprintf(buf, sizeof buf, "Kizikiza is pushing your paint");
+        // Umbra status chip
+        if (const auto& kz = world_->umbra()) {
+            if (kz->state() == UmbraState::Drag)
+                std::snprintf(buf, sizeof buf, "Umbra is pushing your paint");
             else if (kz->full() && !kz->asleep())
-                std::snprintf(buf, sizeof buf, "Kizikiza is full  %ds",
+                std::snprintf(buf, sizeof buf, "Umbra is full  %ds",
                               static_cast<int>(std::ceil(kz->fullSecondsLeft())));
             else if (kz->asleep())
-                std::snprintf(buf, sizeof buf, "Kizikiza sleeps  %ds",
+                std::snprintf(buf, sizeof buf, "Umbra sleeps  %ds",
                               static_cast<int>(std::ceil(kz->sleepSecondsLeft())));
             else if (kz->shrunk())
-                std::snprintf(buf, sizeof buf, "Kizikiza is small  %ds",
+                std::snprintf(buf, sizeof buf, "Umbra is small  %ds",
                               static_cast<int>(std::ceil(kz->shrinkSecondsLeft())));
             else
                 buf[0] = '\0';
@@ -448,4 +448,4 @@ std::unique_ptr<Screen> makePlayScreen(AppContext& ctx, int levelIndex) {
     return std::make_unique<PlayScreen>(ctx, levelIndex);
 }
 
-} // namespace alba
+} // namespace lumbra

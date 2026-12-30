@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace alba::script {
+namespace lumbra::script {
 
 namespace {
 constexpr float T = tuning::kTile;
@@ -22,25 +22,25 @@ std::function<bool(const World&)> platformAtRight(int i) {
 bool gateFullyOpen(const World& w) {
     return w.gateOpen() >= 1.0f;
 }
-bool kizFull(const World& w) {
-    return w.kizikiza() && w.kizikiza()->full() && w.kizikiza()->state() == KizState::Follow;
+bool umbraFull(const World& w) {
+    return w.umbra() && w.umbra()->full() && w.umbra()->state() == UmbraState::Follow;
 }
 } // namespace
 
-bool kizSettled(const World& w) {
-    const auto& k = w.kizikiza();
-    if (!k || k->state() != KizState::Follow) return false;
-    const Vec2 nakato = w.player().body.box.center();
-    const float wantX = nakato.x - static_cast<float>(w.player().facing) * tuning::kKizFollowDX;
+bool umbraSettled(const World& w) {
+    const auto& k = w.umbra();
+    if (!k || k->state() != UmbraState::Follow) return false;
+    const Vec2 kato = w.player().body.box.center();
+    const float wantX = kato.x - static_cast<float>(w.player().facing) * tuning::kUmbraFollowDX;
     return std::fabs(k->center().x - wantX) < 6.0f && w.canFeed();
 }
 
-bool kizLanded(const World& w) {
-    return w.kizikiza() && w.kizikiza()->asleep() && w.kizikiza()->body().onGround;
+bool umbraLanded(const World& w) {
+    return w.umbra() && w.umbra()->asleep() && w.umbra()->body().onGround;
 }
 
-float kizX(const World& w) {
-    return w.kizikiza() ? w.kizikiza()->center().x : 0.0f;
+float umbraX(const World& w) {
+    return w.umbra() ? w.umbra()->center().x : 0.0f;
 }
 
 std::optional<Script> solutionFor(const std::string& file) {
@@ -66,20 +66,20 @@ std::optional<Script> solutionFor(const std::string& file) {
             WalkTo{tileX(9)},
             Paint{{10 * T, 12 * T, 8 * T, 24}}, // thin bridge over the thorns
             WalkTo{tileX(24.5f)},               // across (a tuber on the way), onto the trapdoor
-            WaitUntil{kizFull},                 // it ate the bridge: now it is full
+            WaitUntil{umbraFull},               // it ate the bridge: now it is full
             Paint{{27 * T, 12 * T - 24, 2 * T, 24}}, // a slab at the near end of the thorn field
             WaitUntil{gateFullyOpen}, // ...dragged onto the plate: the trapdoor opens
             WaitGrounded{},           // drop into the passage below
-            WalkTo{tileX(38)},        // a tuber, then Kato
+            WalkTo{tileX(38)},        // a tuber, then Nakato
         };
     if (file == "04_sweet_ffene.txt")
         return Script{
-            WalkTo{tileX(13)},     // picks up the ffene on the way
-            Hold{0.1f, false, 1},  // face the wall, so Kizikiza floats behind Nakato
-            WaitUntil{kizSettled}, // Kizikiza catches up
+            WalkTo{tileX(13)},       // picks up the ffene on the way
+            Hold{0.1f, false, 1},    // face the wall, so Umbra floats behind Kato
+            WaitUntil{umbraSettled}, // Umbra catches up
             Feed{},
-            WaitUntil{kizLanded},
-            JumpTo{0, 20, kizX},          // onto the sleeping shadow
+            WaitUntil{umbraLanded},
+            JumpTo{0, 20, umbraX},        // onto the sleeping shadow
             JumpTo{tileX(14.5f), 20, {}}, // and up the wall
             WalkTo{tileX(26)},
         };
@@ -100,10 +100,10 @@ std::optional<Script> solutionFor(const std::string& file) {
     if (file == "06_heavy_heart.txt")
         return Script{
             WalkTo{tileX(9.6f), 3.0f},
-            Hold{0.1f, false, 1}, // face right, so Kizikiza floats over the plate
-            WaitUntil{kizSettled},
+            Hold{0.1f, false, 1}, // face right, so Umbra floats over the plate
+            WaitUntil{umbraSettled},
             Feed{},
-            WaitUntil{kizLanded},
+            WaitUntil{umbraLanded},
             WaitUntil{gateFullyOpen},
             WalkTo{tileX(32)},
         };
@@ -123,14 +123,14 @@ std::optional<Script> solutionFor(const std::string& file) {
             Paint{{16 * T, 12 * T, 8 * T, 24}}, // a glowing bridge in the dark
             WalkTo{tileX(32)},
             Hold{0.1f, false, 1}, // face the wall
-            WaitUntil{kizSettled},
+            WaitUntil{umbraSettled},
             Feed{},
-            WaitUntil{kizLanded},
-            JumpTo{0, 20, kizX},
+            WaitUntil{umbraLanded},
+            JumpTo{0, 20, umbraX},
             JumpTo{tileX(33.5f), 20, {}},
             WalkTo{tileX(44)},
         };
     return std::nullopt;
 }
 
-} // namespace alba::script
+} // namespace lumbra::script

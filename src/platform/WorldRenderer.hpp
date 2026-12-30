@@ -28,7 +28,7 @@
 #include <optional>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 class Art;
 class Ui;
@@ -47,8 +47,8 @@ public:
 
     /// Prepare for a (new or restarted) level: pre-render tiles, snap camera.
     void setLevel(const World& world, float pxScale);
-    /// Nakato's emotional "weather" for this chapter (see game/Story.hpp):
-    /// it tints the burrow and sets how big Kizikiza is drawn.
+    /// Kato's emotional "weather" for this chapter (see game/Story.hpp):
+    /// it tints the burrow and sets how big Umbra is drawn.
     void setMood(const story::Mood& mood) { mood_ = mood; }
     /// React to one simulation step's events (dust, splashes, shake…).
     void onEvents(const World& world);
@@ -116,11 +116,11 @@ private:
     float zedTimer_ = 0.0f;
     float moteTimer_ = 0.0f;
     float deathFlash_ = 0.0f;
-    float upset_ = 0.0f; ///< > 0 while Nakato watches her work being eaten or pushed
+    float upset_ = 0.0f; ///< > 0 while Kato watches her work being eaten or pushed
     float glad_ = 0.0f;  ///< > 0 after something kind happens
     bool paintMode_ = false;
     story::Mood mood_{};
     int lastFruit_ = 0;
 };
 
-} // namespace alba
+} // namespace lumbra

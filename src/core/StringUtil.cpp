@@ -6,7 +6,7 @@
 #include <cmath>
 #include <cstdlib>
 
-namespace alba::str {
+namespace lumbra::str {
 
 std::string_view trim(std::string_view s) {
     const auto isSpace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
@@ -70,4 +70,4 @@ std::string toLower(std::string_view s) {
     return out;
 }
 
-} // namespace alba::str
+} // namespace lumbra::str

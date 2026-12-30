@@ -1,5 +1,5 @@
 name: Friends Nearby
-hint: Share a tuber with Opio for paint. A hug from Mukisa shrinks Kizikiza: small shadows can't eat.
+hint: Share a tuber with Opio for paint. A hug from Mukisa shrinks Umbra: small shadows can't eat.
 friend: Wanjala
 helpers: Mukisa
 colony: Opio
@@ -16,7 +16,7 @@ par: 30
 ##############################################
 #                                    G       #
 #                                    G       #
-#  K                                 G       #
+#  U                                 G       #
 #                             #      G       #
 # PT M C  O                   #  T   G    F  #
 ################^^######^^####################

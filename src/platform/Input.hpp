@@ -18,7 +18,7 @@
 #include <array>
 #include <bitset>
 
-namespace alba {
+namespace lumbra {
 
 struct Pointer {
     int id = -1; ///< raylib touch id; 1000 = left mouse, 1001 = right mouse
@@ -66,4 +66,4 @@ private:
     Vec2 mouse_;
 };
 
-} // namespace alba
+} // namespace lumbra

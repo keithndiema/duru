@@ -7,7 +7,7 @@
 // =============================================================================
 #pragma once
 
-namespace alba {
+namespace lumbra {
 
 class Countdown {
 public:
@@ -43,4 +43,4 @@ private:
     float remaining_ = 0.0f;
 };
 
-} // namespace alba
+} // namespace lumbra

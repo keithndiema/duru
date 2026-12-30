@@ -1,5 +1,5 @@
 // =============================================================================
-//  core/Synth.hpp — tiny software synthesiser for Alba's sounds and music.
+//  core/Synth.hpp — tiny software synthesiser for Lumbra's sounds and music.
 //
 //  Every sound in the game is MADE here from maths: no audio files at all.
 //
@@ -20,7 +20,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace alba::synth {
+namespace lumbra::synth {
 
 inline constexpr int kSampleRate = 22050;
 
@@ -48,8 +48,8 @@ enum class Effect {
     Tuber, ///< picked up food (balafon)
     Share, ///< gave food to the colony (balafon run)
     Greet, ///< a colony member says hello
-    Full,  ///< Kizikiza is full
-    Shove, ///< Kizikiza drags a block
+    Full,  ///< Umbra is full
+    Shove, ///< Umbra drags a block
     Count, ///< number of effects (not a real effect)
 };
 
@@ -71,4 +71,4 @@ void normalize(Buffer& b, float peak);
 /// Convert to 16-bit signed PCM.
 std::vector<std::int16_t> toPcm16(const Buffer& b);
 
-} // namespace alba::synth
+} // namespace lumbra::synth

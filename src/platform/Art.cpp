@@ -11,7 +11,7 @@
 #include <cstring>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -117,7 +117,7 @@ Friend friendFromName(const char* name) {
     if (std::strcmp(name, "Akello") == 0) return Friend::Akello;
     if (std::strcmp(name, "Apio") == 0) return Friend::Apio;
     if (std::strcmp(name, "Wanjala") == 0) return Friend::Wanjala;
-    return Friend::Kato;
+    return Friend::Nakato;
 }
 
 const Texture2D& Art::kitenge(int pattern, int palette) const {
@@ -296,7 +296,7 @@ void Art::build() {
 //  Characters
 // =============================================================================
 void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shade, float time) {
-    const Color line = pal::kNakatoLine;
+    const Color line = pal::kKatoLine;
     rlPushMatrix();
     rlTranslatef(foot.x, foot.y, 0);
     rlRotatef(pose.lean * RAD2DEG, 0, 0, 1);
@@ -386,7 +386,7 @@ void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shad
     ellipse({11 + stepA, -3 - liftA}, 8, 4.5f, line);
     ellipse({11 + stepA, -3.5f - liftA}, 6.5f, 3.2f, mix(skin, shade, 0.4f));
 
-    // Arm (+ brush for Nakato), reaching out when hugging
+    // Arm (+ brush for Kato), reaching out when hugging
     const float hug = pose.hug;
     const Vec2 shoulder{8, -18 + bob};
     const Vec2 hand{shoulder.x + 10 + hug * 8,
@@ -404,10 +404,10 @@ void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shad
     rlPopMatrix();
 }
 
-void Art::drawNakato(Vec2 foot, const CritterPose& pose, float time) {
-    drawCritter(foot, pose, pal::kNakatoSkin, pal::kNakatoShade, time);
+void Art::drawKato(Vec2 foot, const CritterPose& pose, float time) {
+    drawCritter(foot, pose, pal::kKatoSkin, pal::kKatoShade, time);
 
-    // Nakato's kitenge head-wrap and a bead earring. They must move with her
+    // Kato's kitenge head-wrap and a bead earring. They must move with her
     // body, so we repeat drawCritter's transform and bob (the head bobs with
     // her run cycle).
     rlPushMatrix();
@@ -418,7 +418,7 @@ void Art::drawNakato(Vec2 foot, const CritterPose& pose, float time) {
         pose.airborne ? 0.0f : -std::fabs(std::sin(pose.runPhase)) * 3.0f * pose.runAmount;
     const Vec2 head{17, -29 + bob};
     const auto& k = pal::kKitenge[0]; // orange, gold and indigo
-    ellipse({head.x - 2, head.y - 12}, 15, 8, pal::kNakatoLine);
+    ellipse({head.x - 2, head.y - 12}, 15, 8, pal::kKatoLine);
     ellipse({head.x - 2, head.y - 12}, 13, 6.5f, k[0]);
     for (int i = 0; i < 4; ++i)
         DrawCircleV({head.x - 10 + static_cast<float>(i) * 6, head.y - 12}, 1.8f, k[1]);
@@ -430,19 +430,19 @@ void Art::drawNakato(Vec2 foot, const CritterPose& pose, float time) {
     DrawLineEx({head.x - 13, head.y - 13}, {head.x - 21, head.y - 5 + flutter * 0.7f}, 3.0f, k[0]);
     // Earring: two beads hanging under the ear.
     const float sway = std::sin(time * 4.0f) * 1.2f;
-    DrawLineEx({head.x - 8, head.y - 3}, {head.x - 8 + sway, head.y + 3}, 1.0f, pal::kNakatoLine);
+    DrawLineEx({head.x - 8, head.y - 3}, {head.x - 8 + sway, head.y + 3}, 1.0f, pal::kKatoLine);
     DrawCircleV({head.x - 8 + sway, head.y + 3.5f}, 2.0f, pal::kTeal);
     DrawCircleV({head.x - 8 + sway * 1.3f, head.y + 7.0f}, 1.6f, pal::kFfene);
     rlPopMatrix();
 }
 
 void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time) {
-    Color skin = pal::kNakatoSkin;
-    Color shade = pal::kNakatoShade;
+    Color skin = pal::kKatoSkin;
+    Color shade = pal::kKatoShade;
     CritterPose body = pose;
     switch (who) {
-    case Friend::Kato:
-        break;           // Nakato's twin brother: same skin
+    case Friend::Nakato:
+        break;           // Kato's twin brother: same skin
     case Friend::Jjajja: // the colony's grandmother: paler, a little stooped
         skin = rgb(0xE9CBC0);
         shade = rgb(0xC49E92);
@@ -480,12 +480,12 @@ void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time)
             for (int i = 0; i < 3; ++i) // tubers peeping out of the top
                 ellipse({-16.0f + static_cast<float>(i) * 7.0f, -46.0f - (i == 1 ? 3.0f : 0.0f)},
                         4.5f, 6.5f, rgb(0x9C3D54));
-            DrawRectangleRounded({-28, -46, 26, 24}, 0.35f, 6, pal::kNakatoLine);
+            DrawRectangleRounded({-28, -46, 26, 24}, 0.35f, 6, pal::kKatoLine);
             DrawRectangleRounded({-26, -44, 22, 20}, 0.35f, 6, rgb(0xC9A15A));
             for (float y = -40; y < -26; y += 5) // woven bands
                 DrawLineEx({-26, y}, {-4, y}, 1.5f, rgb(0x8A6A32));
         } else {
-            DrawLineEx({34, 0}, {28, -40}, 3.5f, pal::kNakatoLine); // walking stick
+            DrawLineEx({34, 0}, {28, -40}, 3.5f, pal::kKatoLine); // walking stick
             DrawLineEx({34, 0}, {28, -40}, 2.0f, rgb(0x9C6B35));
             ellipse({28, -41}, 4, 3, rgb(0x7A4A24));
         }
@@ -500,9 +500,9 @@ void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time)
     rlScalef(body.facing * body.squashX, body.squashY, 1);
     const Vec2 head{17, -29};
     switch (who) {
-    case Friend::Kato: // a woven satchel on a strap across his body
+    case Friend::Nakato: // a woven satchel on a strap across his body
         DrawLineEx({head.x - 6, head.y + 6}, {-14, -10}, 2.5f, rgb(0x7A4A24));
-        DrawRectangleRounded({-22, -16, 16, 12}, 0.4f, 4, pal::kNakatoLine);
+        DrawRectangleRounded({-22, -16, 16, 12}, 0.4f, 4, pal::kKatoLine);
         DrawRectangleRounded({-21, -15, 14, 10}, 0.4f, 4, rgb(0xC9A15A));
         DrawLineEx({-21, -11}, {-7, -11}, 1.5f, pal::kKitenge[1][2]);
         break;
@@ -516,7 +516,7 @@ void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time)
         break;
     }
     case Friend::Opio: // a calabash cap
-        ellipse({head.x - 2, head.y - 11}, 12, 7, pal::kNakatoLine);
+        ellipse({head.x - 2, head.y - 11}, 12, 7, pal::kKatoLine);
         ellipse({head.x - 2, head.y - 11}, 10.5f, 5.8f, rgb(0xD98E3A));
         ellipse({head.x - 5, head.y - 13}, 4, 2, fade(WHITE, 0.35f));
         break;
@@ -555,7 +555,7 @@ void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time)
     rlPopMatrix();
 }
 
-void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
+void Art::drawUmbra(Vec2 c, const UmbraPose& p, float time) {
     const float s = p.scale;
     const bool asleep = p.mood == 3;
     const float a = p.alpha;
@@ -609,7 +609,7 @@ void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
         for (int e = -1; e <= 1; e += 2)
             DrawRing({static_cast<float>(e) * 8.0f, -4.0f}, 3.5f, 5.2f, 20, 160, 10,
                      fade(rgb(0xB8A6D9), a));
-        // Countdown ring: how long until Kizikiza wakes.
+        // Countdown ring: how long until Umbra wakes.
         DrawRing({0, 0}, 34.0f, 38.0f, -90.0f, -90.0f + 360.0f * p.sleepFraction, 40,
                  fade(pal::kFfene, 0.85f * a));
         DrawRing({0, 0}, 34.0f, 38.0f, -90.0f + 360.0f * p.sleepFraction, 270.0f, 40,
@@ -650,7 +650,7 @@ void Art::drawKizikiza(Vec2 c, const KizPose& p, float time) {
 }
 
 void Art::drawTether(Vec2 from, Vec2 to, float time, float alpha) {
-    // A drooping, rippling thread of shadow between Nakato and Kizikiza.
+    // A drooping, rippling thread of shadow between Kato and Umbra.
     constexpr int kSegs = 14;
     Vec2 prev = from;
     for (int i = 1; i <= kSegs; ++i) {
@@ -866,4 +866,4 @@ void Art::drawBananaLeaf(Vec2 base, float length, float angle, Color c) {
     }
 }
 
-} // namespace alba
+} // namespace lumbra

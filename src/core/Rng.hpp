@@ -11,7 +11,7 @@
 
 #include <cstdint>
 
-namespace alba {
+namespace lumbra {
 
 class Rng {
 public:
@@ -56,4 +56,4 @@ constexpr float hash01(int a, int b, int salt = 0) {
     return static_cast<float>(h >> 8) * (1.0f / 16777216.0f);
 }
 
-} // namespace alba
+} // namespace lumbra

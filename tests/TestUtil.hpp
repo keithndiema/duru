@@ -9,7 +9,7 @@
 #include <sstream>
 #include <string>
 
-namespace alba::test {
+namespace lumbra::test {
 
 /// Parse a level from an inline string; fails the current test on error.
 inline Level level(const std::string& text) {
@@ -30,7 +30,7 @@ inline std::string readFile(const std::string& path) {
 
 /// Load assets/levels/<file> through the real parser.
 inline Level levelFile(const std::string& file) {
-    return level(readFile(std::string(ALBA_LEVEL_DIR) + "/" + file));
+    return level(readFile(std::string(LUMBRA_LEVEL_DIR) + "/" + file));
 }
 
 /// Step the world `n` times with the same input.
@@ -43,7 +43,7 @@ inline void stepN(World& w, int n, InputFrame in = {}) {
     }
 }
 
-/// Flat floor with Nakato on the left, the friend far right, Kizikiza above.
+/// Flat floor with Kato on the left, the friend far right, Umbra above.
 inline const char* kFlatLevel = R"(name: Flat
 ink: 10
 ---
@@ -51,10 +51,10 @@ ink: 10
 
 
 
-  K
+  U
 
  P  J                       F
 ##############################
 )";
 
-} // namespace alba::test
+} // namespace lumbra::test

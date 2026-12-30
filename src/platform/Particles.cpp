@@ -6,7 +6,7 @@
 
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -192,4 +192,4 @@ void Particles::motes(Vec2 at, float spread) {
     p.additive = true;
 }
 
-} // namespace alba
+} // namespace lumbra

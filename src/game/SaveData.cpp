@@ -7,7 +7,7 @@
 #include <sstream>
 #include <type_traits>
 
-namespace alba {
+namespace lumbra {
 
 std::string SaveData::serialize() const {
     std::ostringstream os;
@@ -121,4 +121,4 @@ int computeStars(int deaths, float seconds, float parSeconds) {
     return s;
 }
 
-} // namespace alba
+} // namespace lumbra

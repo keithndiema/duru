@@ -3,7 +3,7 @@
 
 #include "game/SaveData.hpp"
 
-using namespace alba;
+using namespace lumbra;
 
 TEST_CASE("Save data survives a serialize/parse round trip") {
     SaveData d;

@@ -15,7 +15,7 @@
 
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 struct Vec2 {
     float x = 0.0f;
@@ -73,4 +73,4 @@ inline float distance(Vec2 a, Vec2 b) {
     return (b - a).length();
 }
 
-} // namespace alba
+} // namespace lumbra

@@ -1,13 +1,13 @@
 // =============================================================================
-//  game/Story.hpp — Alba's story arc: chapters and the picture-book
+//  game/Story.hpp — Lumbra's story arc: chapters and the picture-book
 //  interludes shown between them.
 //
 //  The story is told in few words: each interlude is a handful of painted
 //  "panels" (drawn in code by the platform layer) with a line or two under
-//  each. The shadow grows when Nakato hides how she feels ("I'm fine") and
-//  shrinks when someone sits with her; in the end she does the same for Kato.
-// Nakato's mood shows in the presentation: early on Kizikiza looks big
-//  and the burrow is grey and cold; as Nakato finds rest and friends, the
+//  each. The shadow grows when Kato hides how she feels ("I'm fine") and
+//  shrinks when someone sits with her; in the end she does the same for Nakato.
+// Kato's mood shows in the presentation: early on Umbra looks big
+//  and the burrow is grey and cold; as Kato finds rest and friends, the
 //  shadow is drawn smaller and the colours warm towards dawn.
 //
 //  Everything here is plain data + lookup functions (no raylib), so the
@@ -18,32 +18,32 @@
 #include <array>
 #include <optional>
 
-namespace alba::story {
+namespace lumbra::story {
 
 /// What a panel shows. The platform layer knows how to paint each one.
 enum class Scene {
-    WakingHeavy,     ///< Nakato curled up in her nest, morning light grey
-    TakingTheBrush,  ///< Nakato picks up her brush and looks down the tunnel
-    EatenWork,       ///< Nakato paints; the shadow eats it
+    WakingHeavy,     ///< Kato curled up in her nest, morning light grey
+    TakingTheBrush,  ///< Kato picks up her brush and looks down the tunnel
+    EatenWork,       ///< Kato paints; the shadow eats it
     SweetRest,       ///< a jackfruit, and a shadow dozing after something sweet
     PushedAway,      ///< a round, full shadow shoving a painted block out of reach
     FriendWaves,     ///< Mukisa waving from down the tunnel
     HugShrinks,      ///< a hug, and the shadow drawn smaller
     ColonyShares,    ///< the colony's gathering place: tubers passed from paw to paw
-    DeepDark,        ///< the darkest tunnel; only Nakato's paint glows
+    DeepDark,        ///< the darkest tunnel; only Kato's paint glows
     GlowingPath,     ///< a trail of glowing blocks leading upwards
     DawnTogether,    ///< everyone on the surface at sunrise, a small shadow too
-    StillHere,       ///< Nakato and the little shadow, side by side, looking at the sun
-    TwinsPainting,   ///< before: Nakato and Kato painting a wall together
-    SmallShadow,     ///< a tiny, almost friendly Kizikiza beside the nest
-    SayingFine,      ///< "I'm fine", and the shadow behind Nakato grows
-    WrongWords,      ///< Kato bouncing with cheerful advice; Nakato looks down
+    StillHere,       ///< Kato and the little shadow, side by side, looking at the sun
+    TwinsPainting,   ///< before: Kato and Nakato painting a wall together
+    SmallShadow,     ///< a tiny, almost friendly Umbra beside the nest
+    SayingFine,      ///< "I'm fine", and the shadow behind Kato grows
+    WrongWords,      ///< Nakato bouncing with cheerful advice; Kato looks down
     SittingTogether, ///< the twins side by side, saying nothing
     JjajjasShadow,   ///< Jjajja with her own old, small shadow beside her
-    NamingIt,        ///< by the fire, Nakato says the shadow's name aloud
-    KatoAlone,       ///< Kato in the dark tunnel with a shadow of his own
+    NamingIt,        ///< by the fire, Kato says the shadow's name aloud
+    NakatoAlone,     ///< Nakato in the dark tunnel with a shadow of his own
     TwoShadows,      ///< the twins together, two small shadows behind them
-    PaintingAgain,   ///< after: Nakato painting, the small shadow watching
+    PaintingAgain,   ///< after: Kato painting, the small shadow watching
 };
 
 /// The most panels one interlude can have.
@@ -56,7 +56,7 @@ struct Panel {
 
 /// The emotional "weather" of a chapter, used by the renderer.
 struct Mood {
-    float shadowScale = 1.0f; ///< how big Kizikiza is drawn (gameplay unchanged)
+    float shadowScale = 1.0f; ///< how big Umbra is drawn (gameplay unchanged)
     float warmth = 1.0f;      ///< 0 = grey and cold … 1 = full murram warmth
     float light = 1.0f;       ///< overall brightness of the burrow
 };
@@ -95,4 +95,4 @@ inline constexpr int kEpilogue = kChapterCount;
 int panelCount(int interlude);
 Panel panel(int interlude, int index);
 
-} // namespace alba::story
+} // namespace lumbra::story

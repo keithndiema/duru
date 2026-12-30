@@ -5,8 +5,8 @@
 //  File format (see docs/LEVEL_FORMAT.md):
 //
 //      name: First Light            <- header: "key: value" lines
-//      hint: Hop the gap to Kato.
-//      friend: Kato
+//      hint: Hop the gap to Nakato.
+//      friend: Nakato
 //      ink: 0
 //      par: 15
 //      ---                          <- separator
@@ -15,7 +15,7 @@
 //
 //  Grid characters:
 //      ' ' or '.'  empty          #  murram soil       ^  thorns (amaggwa)
-//      P  Nakato's start            K  Kizikiza's start  F  goal friend (hug!)
+//      P  Kato's start            U  Umbra's start  F  goal friend (hug!)
 //      J  jackfruit (ffene)       =  moving platform   M  helper friend
 //      O  pressure plate          G  gate (opens while a plate is pressed)
 //      T  tuber (food to gather)  C  colony member (accepts food, may share paint)
@@ -34,7 +34,7 @@
 #include <string>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 /// `enum class` = a scoped, strongly typed enum: you must write TileType::Soil,
 /// and it never silently converts to int. Safer than the old C `enum`.
@@ -52,7 +52,7 @@ struct HelperSpec {
 };
 
 /// A member of the mole-rat colony. They are not the goal: they are people
-/// Nakato meets on the way, who are glad of food and may share paint back.
+/// Kato meets on the way, who are glad of food and may share paint back.
 struct ColonySpec {
     Vec2 foot;
     std::string name;
@@ -62,7 +62,7 @@ struct Level {
     // --- header -----------------------------------------------------------
     std::string name;
     std::string hint;
-    std::string friendName = "Kato";
+    std::string friendName = "Nakato";
     float ink = 0.0f;         ///< budget in tile-areas
     float parSeconds = 30.0f; ///< finish faster than this for the time star
     int darkFromCol = -1;     ///< columns >= this are in darkness (-1 = none)
@@ -74,8 +74,8 @@ struct Level {
     std::vector<TileType> tiles; ///< row-major, size cols*rows
 
     // --- objects (world pixel positions) -------------------------------------
-    Vec2 playerFoot;              ///< bottom-centre of Nakato at spawn
-    std::optional<Vec2> kizSpawn; ///< centre; nullopt = no Kizikiza in level
+    Vec2 playerFoot;                ///< bottom-centre of Kato at spawn
+    std::optional<Vec2> umbraSpawn; ///< centre; nullopt = no Umbra in level
     Vec2 friendFoot;
     std::vector<Vec2> fruits; ///< centres
     std::vector<PlatformSpec> platforms;
@@ -83,7 +83,7 @@ struct Level {
     std::vector<Vec2> food; ///< tuber centres (food for the colony)
     std::vector<ColonySpec> colony;
 
-    /// Can Nakato ever paint here? Either the level gives ink up front, or a
+    /// Can Kato ever paint here? Either the level gives ink up front, or a
     /// colony member will share some in return for food.
     [[nodiscard]] bool hasPaint() const {
         return ink > 0.0f || (shareInk > 0.0f && !colony.empty());
@@ -101,4 +101,4 @@ struct Level {
     }
 };
 
-} // namespace alba
+} // namespace lumbra

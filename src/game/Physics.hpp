@@ -15,7 +15,7 @@
 //  direction of travel.
 //
 //  We remember WHAT we landed on (a tile, a painted block, a platform or
-//  the sleeping Kizikiza), so a moving platform can carry Nakato, and a block
+//  the sleeping Umbra), so a moving platform can carry Kato, and a block
 //  being eaten can drop her.
 // =============================================================================
 #pragma once
@@ -25,9 +25,9 @@
 
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
-enum class SolidKind : unsigned char { Tile, Block, Platform, Kizikiza, Gate };
+enum class SolidKind : unsigned char { Tile, Block, Platform, Umbra, Gate };
 
 struct Solid {
     Rect rect;
@@ -53,7 +53,7 @@ struct MoveResult {
 /// Move `body` by `delta`, resolving against `solids`, axis by axis.
 /// Solids that ALREADY overlap the body before it moves are ignored. That
 /// way a body can never get "stuck" inside something that appeared on top of
-/// it (for example Kizikiza falling asleep right on Nakato); it simply walks out.
+/// it (for example Umbra falling asleep right on Kato); it simply walks out.
 MoveResult moveAndCollide(Body& body, Vec2 delta, const std::vector<Solid>& solids);
 
-} // namespace alba
+} // namespace lumbra

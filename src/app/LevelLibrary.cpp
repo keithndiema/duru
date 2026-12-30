@@ -5,13 +5,13 @@
 
 #include <raylib.h>
 
-namespace alba {
+namespace lumbra {
 
 void LevelLibrary::load() {
     entries_.clear();
     const auto index = files::readAsset("levels/levels.txt");
     if (!index) {
-        TraceLog(LOG_ERROR, "ALBA: levels/levels.txt not found");
+        TraceLog(LOG_ERROR, "LUMBRA: levels/levels.txt not found");
         return;
     }
     for (const auto& file : parseLevelIndex(*index)) {
@@ -26,10 +26,10 @@ void LevelLibrary::load() {
         } else {
             e.error = file + ": file not found";
         }
-        if (!e.error.empty()) TraceLog(LOG_ERROR, "ALBA: %s", e.error.c_str());
+        if (!e.error.empty()) TraceLog(LOG_ERROR, "LUMBRA: %s", e.error.c_str());
         entries_.push_back(std::move(e));
     }
-    TraceLog(LOG_INFO, "ALBA: loaded %d levels", count());
+    TraceLog(LOG_INFO, "LUMBRA: loaded %d levels", count());
 }
 
-} // namespace alba
+} // namespace lumbra

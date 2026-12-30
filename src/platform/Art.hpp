@@ -18,13 +18,13 @@
 
 #include <array>
 
-namespace alba {
+namespace lumbra {
 
 /// A face. Mole rats have tiny eyes, so feelings are drawn mostly with the
 /// brow line, the eye shape and a small mouth under the snout.
 enum class Expression { Neutral, Sad, Happy, Determined, Surprised };
 
-/// Everything needed to draw Nakato (or a friend) in one pose.
+/// Everything needed to draw Kato (or a friend) in one pose.
 struct CritterPose {
     float facing = 1.0f;  ///< +1 right, -1 left
     float squashX = 1.0f; ///< squash & stretch (1 = neutral)
@@ -35,13 +35,13 @@ struct CritterPose {
     float blink = 0.0f; ///< 1 = eyes shut
     float hug = 0.0f;   ///< 0..1 arms out for a hug
     float lean = 0.0f;  ///< radians, tilt into the run
-    Color brush{};      ///< paint colour on Nakato's brush tip (alpha 0 = no brush)
+    Color brush{};      ///< paint colour on Kato's brush tip (alpha 0 = no brush)
     Expression expression = Expression::Neutral;
 };
 
-/// Everyone Nakato meets. Kato (her twin brother) and her friends wait at the
+/// Everyone Kato meets. Nakato (her twin brother) and her friends wait at the
 /// ends of levels; Jjajja, Opio and Akello live in the colony along the way.
-enum class Friend { Kato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello };
+enum class Friend { Nakato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello };
 Friend friendFromName(const char* name);
 
 /// What a speech bubble shows. The colony talks in pictures, not words.
@@ -52,7 +52,7 @@ enum class Bubble {
     Thanks,    ///< a heart
 };
 
-struct KizPose {
+struct UmbraPose {
     float scale = 1.0f;
     int mood = 0;               ///< 0 follow, 1 hunt, 2 eat, 3 sleep, 4 drag
     bool full = false;          ///< round-bellied and drowsy-eyed after a meal
@@ -77,9 +77,9 @@ public:
     // ---- characters (all static: they only need the pose) ----------------------
     static void drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shade,
                             float time);
-    static void drawNakato(Vec2 foot, const CritterPose& pose, float time);
+    static void drawKato(Vec2 foot, const CritterPose& pose, float time);
     static void drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time);
-    static void drawKizikiza(Vec2 center, const KizPose& pose, float time);
+    static void drawUmbra(Vec2 center, const UmbraPose& pose, float time);
     static void drawTether(Vec2 from, Vec2 to, float time, float alpha);
     static void drawFfene(Vec2 center, float time, float scale = 1.0f);
     static void drawBananaLeaf(Vec2 base, float length, float angle, Color c);
@@ -103,4 +103,4 @@ private:
     rl::Texture soilNoise_;
 };
 
-} // namespace alba
+} // namespace lumbra

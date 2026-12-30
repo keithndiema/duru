@@ -1,6 +1,6 @@
 #include "game/Physics.hpp"
 
-namespace alba {
+namespace lumbra {
 
 namespace {
 
@@ -58,4 +58,4 @@ MoveResult moveAndCollide(Body& body, Vec2 delta, const std::vector<Solid>& soli
     return result;
 }
 
-} // namespace alba
+} // namespace lumbra

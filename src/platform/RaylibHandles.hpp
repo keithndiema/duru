@@ -23,7 +23,7 @@
 
 #include <utility>
 
-namespace alba::rl {
+namespace lumbra::rl {
 
 template <typename T, void (*Unload)(T)> class Handle {
 public:
@@ -94,4 +94,4 @@ public:
     [[nodiscard]] bool ready() const { return IsAudioDeviceReady(); }
 };
 
-} // namespace alba::rl
+} // namespace lumbra::rl

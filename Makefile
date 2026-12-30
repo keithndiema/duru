@@ -1,4 +1,4 @@
-# Convenience targets for Alba. The real build system is CMake; this just
+# Convenience targets for Lumbra. The real build system is CMake; this just
 # saves typing.   make | make test | make run | make shots
 
 BUILD ?= build
@@ -12,13 +12,13 @@ build:
 	cmake --build $(BUILD) -j
 
 test: build
-	./$(BUILD)/alba_tests
+	./$(BUILD)/lumbra_tests
 
 run: build
-	./$(BUILD)/alba
+	./$(BUILD)/lumbra
 
 preview: build
-	./$(BUILD)/alba --mobile-preview
+	./$(BUILD)/lumbra --mobile-preview
 
 shots: build
 	tools/capture_screenshots.sh

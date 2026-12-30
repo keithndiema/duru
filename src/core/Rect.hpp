@@ -1,8 +1,8 @@
 // =============================================================================
 //  core/Rect.hpp — axis-aligned rectangle (AABB = "axis-aligned bounding box").
 //
-//  Every collider in Alba is a Rect: Nakato, tiles, painted blocks, the sleeping
-//  Kizikiza, moving platforms. Keeping one simple shape makes the physics easy
+//  Every collider in Lumbra is a Rect: Kato, tiles, painted blocks, the sleeping
+//  Umbra, moving platforms. Keeping one simple shape makes the physics easy
 //  to reason about and cheap enough for a budget phone.
 //
 //  Convention: (x, y) is the TOP-LEFT corner, y grows DOWNWARDS (screen style).
@@ -13,7 +13,7 @@
 
 #include <algorithm>
 
-namespace alba {
+namespace lumbra {
 
 struct Rect {
     float x = 0.0f;
@@ -47,7 +47,7 @@ struct Rect {
     [[nodiscard]] constexpr Vec2 position() const { return {x, y}; }
 
     /// Strict overlap: rectangles that only *touch* edges do NOT overlap.
-    /// This matters: Nakato standing exactly on top of a tile must not count
+    /// This matters: Kato standing exactly on top of a tile must not count
     /// as "inside" it, or she would be pushed out every frame.
     [[nodiscard]] constexpr bool overlaps(const Rect& o) const {
         return x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h;
@@ -75,4 +75,4 @@ constexpr Rect lerp(const Rect& a, const Rect& b, float t) {
             a.h + (b.h - a.h) * t};
 }
 
-} // namespace alba
+} // namespace lumbra

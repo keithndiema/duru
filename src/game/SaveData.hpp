@@ -21,7 +21,7 @@
 #include <string>
 #include <string_view>
 
-namespace alba {
+namespace lumbra {
 
 inline constexpr int kMaxLevels = 12;
 
@@ -54,4 +54,4 @@ struct SaveData {
 /// +1 for beating the par time.
 int computeStars(int deaths, float seconds, float parSeconds);
 
-} // namespace alba
+} // namespace lumbra

@@ -1,7 +1,7 @@
 // tests/test_colony.cpp — gathering food and sharing it with the colony.
 //
 // Tubers ('T') are picked up by walking into them. A colony member ('C')
-// accepts ONE tuber; in return they share `share:` ink with Nakato. A level
+// accepts ONE tuber; in return they share `share:` ink with Kato. A level
 // can start with no ink at all and still be paintable, if someone will share.
 #include "TestUtil.hpp"
 
@@ -9,15 +9,15 @@
 
 #include <string>
 
-using namespace alba;
-using namespace alba::tuning;
-using alba::test::stepN;
+using namespace lumbra;
+using namespace lumbra::tuning;
+using lumbra::test::stepN;
 
 namespace {
 
 constexpr float T = kTile;
 
-// Nakato, two tubers, then Opio, then the friend. No ink until Opio shares.
+// Kato, two tubers, then Opio, then the friend. No ink until Opio shares.
 const char* kSharing = R"(name: Sharing
 colony: Opio
 share: 1.5
@@ -34,7 +34,7 @@ InputFrame run(float dir) {
     return in;
 }
 
-/// Walk right until Nakato's centre passes x.
+/// Walk right until Kato's centre passes x.
 void walkTo(World& w, float x) {
     for (int i = 0; i < 60 * 10 && w.player().body.box.center().x < x; ++i)
         w.step(run(1.0f));
@@ -105,7 +105,7 @@ TEST_CASE("Picking up a tuber reports FoodCollected with the count carried") {
     CHECK(carried == doctest::Approx(1.0f));
 }
 
-TEST_CASE("Sharing a tuber with a colony member gives Nakato ink") {
+TEST_CASE("Sharing a tuber with a colony member gives Kato ink") {
     World w(test::level(kSharing));
     CHECK(w.inkLeft() == 0.0f);
     bool shared = false;
