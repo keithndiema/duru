@@ -228,7 +228,7 @@ ink: 30
     right.moveX = 1.0f;
     stepN(w, 12, right);
     stepN(w, 30);
-    REQUIRE(w.umbra()->shrunk());
+    REQUIRE(w.umbra()->isSmall());
     w.step(paintAt({5 * T, 5 * T, 2 * T, T}));
     stepN(w, 60 * 3);
     CHECK(w.umbra()->state() == UmbraState::Follow);

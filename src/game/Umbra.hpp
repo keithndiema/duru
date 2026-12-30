@@ -25,8 +25,14 @@
 //  reach. Clever players use it: let the shadow push a block where Kato
 //  cannot reach.
 //
-//  Extra: shrink() (a friend's kindness) makes Umbra small for 16 s.
-//  While small it is too weak to hunt or drag, so painted blocks are safe.
+//  SIZE: small, medium or large. Someone who listens makes it one size
+//  smaller; scolding, pressure and "just cheer up" make it one size bigger.
+//    small   too weak to hunt, so paint is safe; asleep, too light for a plate
+//    medium  hunts, eats and drags; asleep, a step that holds a plate down
+//    large   notices sooner, flies and eats faster; asleep, a tall step that
+//            holds down even a heavy plate
+//
+//  BARRIERS are blocks nobody painted: only a hungry Umbra can clear them.
 //
 //  C++ concepts: `enum class` for the states, a `switch` per state, and a
 //  class that keeps its data private and exposes read-only accessors
@@ -39,6 +45,7 @@
 #include "core/Vec2.hpp"
 #include "game/Events.hpp"
 #include "game/Physics.hpp"
+#include "game/Tuning.hpp"
 
 #include <functional>
 #include <optional>
@@ -58,6 +65,8 @@ struct PaintBlock {
     int palette = 0; ///< which colour set
 
     bool eatFromLeft = true; ///< Umbra chews from the end nearest to it
+    bool barrier = false;    ///< part of the level: Umbra can eat it, never drag it
+    bool onPlate = false;    ///< resting on a plate: Umbra goes for these first
     bool dragged = false;    ///< already dragged once while Umbra was full
     Vec2 delta{};            ///< movement during the last step (to carry Kato)
 
@@ -71,13 +80,15 @@ struct PaintBlock {
     }
 };
 
+enum class UmbraSize { Small, Medium, Large };
+
 enum class UmbraState { Follow, Hunt, Eat, Sleep, Drag };
 
 const char* stateName(UmbraState s);
 
 class Umbra {
 public:
-    explicit Umbra(Vec2 spawnCenter);
+    explicit Umbra(Vec2 spawnCenter, UmbraSize size = UmbraSize::Medium);
 
     /// Everything Umbra needs to know about the world for one step.
     struct View {
@@ -97,7 +108,10 @@ public:
 
     /// Kato offers a ffene. Returns true if Umbra fell asleep.
     bool feed();
-    void shrink();
+    /// One size smaller / bigger. Returns false if nothing changed (it is
+    /// already at the limit, or asleep: a sleeping shadow hears nothing).
+    bool shrink();
+    bool grow();
     /// Move the sleeping body (used to push it out of walls when it falls asleep).
     void placeBody(Vec2 center);
 
@@ -106,13 +120,16 @@ public:
     [[nodiscard]] Vec2 center() const { return pos_; }
     [[nodiscard]] Vec2 prevCenter() const { return prevPos_; }
     [[nodiscard]] bool asleep() const { return state_ == UmbraState::Sleep; }
-    [[nodiscard]] bool shrunk() const { return shrink_.running(); }
+    [[nodiscard]] UmbraSize size() const { return size_; }
+    [[nodiscard]] const tuning::UmbraBuild& build() const {
+        return tuning::kUmbraBuilds[static_cast<std::size_t>(size_)];
+    }
+    [[nodiscard]] bool isSmall() const { return size_ == UmbraSize::Small; }
     [[nodiscard]] bool full() const { return full_.running(); }
     [[nodiscard]] float fullSecondsLeft() const { return full_.remaining(); }
     [[nodiscard]] int dragDir() const { return dragDir_; }
     [[nodiscard]] float sleepFractionLeft() const { return sleep_.fractionLeft(); }
     [[nodiscard]] float sleepSecondsLeft() const { return sleep_.remaining(); }
-    [[nodiscard]] float shrinkSecondsLeft() const { return shrink_.remaining(); }
     [[nodiscard]] float scale() const { return scale_; }
     [[nodiscard]] int targetBlockId() const { return targetId_; }
     [[nodiscard]] const Body& body() const { return body_; }
@@ -132,6 +149,7 @@ private:
     void releaseTarget(std::vector<PaintBlock>* blocks);
 
     UmbraState state_ = UmbraState::Follow;
+    UmbraSize size_ = UmbraSize::Medium;
     Vec2 pos_;
     Vec2 prevPos_;
     float bobPhase_ = 0.0f;
@@ -139,7 +157,6 @@ private:
     float scale_ = 1.0f;
     int targetId_ = -1;
     Countdown sleep_;
-    Countdown shrink_;
     Countdown full_;
     int dragDir_ = 1; ///< +1 drags right, -1 left (always away from Kato)
     float dragDistance_ = 0.0f;

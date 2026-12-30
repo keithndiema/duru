@@ -278,14 +278,10 @@ ink: 6
             shrunkEvent = shrunkEvent || e.type == EventType::Shrunk;
     }
     CHECK(shrunkEvent);
-    CHECK(w.umbra()->shrunk());
+    CHECK(w.umbra()->isSmall());
     w.step(paintAt({9 * 48, 5 * 48, 48, 48}));
     stepN(w, 60 * 5);
     CHECK(w.blocks().size() == 1); // safe while Umbra is small
-    stepN(w, 60 * 14);             // shrink wears off after 16 s
-    CHECK_FALSE(w.umbra()->shrunk());
-    stepN(w, 60 * 4);
-    CHECK(w.blocks().empty());
 }
 
 TEST_CASE("Pressure plate: Kato holds the gate open; it closes when she leaves") {

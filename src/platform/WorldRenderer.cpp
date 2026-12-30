@@ -572,8 +572,8 @@ void WorldRenderer::drawBlocks(const World& world) const {
                             fade(pal::kNight, 0.85f));
         }
         // Fresh paint shows how long until Umbra notices it.
-        if (b.age < tuning::kUmbraHuntDelay && kz && !kz->asleep() && !kz->shrunk()) {
-            const float f = 1.0f - b.age / tuning::kUmbraHuntDelay;
+        if (!b.barrier && kz && b.age < kz->build().huntDelay && !kz->asleep() && !kz->isSmall()) {
+            const float f = 1.0f - b.age / kz->build().huntDelay;
             DrawRing({s.right() - 9, s.y + 9}, 4.0f, 7.0f, -90, -90 + 360 * f, 16,
                      fade(WHITE, 0.85f));
         }
@@ -644,7 +644,7 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
         if (!kz->asleep())
             Art::drawTether(
                 {kbox.center().x - static_cast<float>(p.facing) * 10.0f, kbox.center().y - 4}, kc,
-                time_, kz->shrunk() ? 0.5f : 1.0f);
+                time_, kz->isSmall() ? 0.5f : 1.0f);
         UmbraPose kp;
         kp.scale = kz->scale() * mood_.shadowScale; // drawn bigger when Kato feels heavier
         kp.mood = static_cast<int>(kz->state());    // the enum order matches UmbraPose::mood

@@ -1,9 +1,10 @@
-name: First Stroke
-hint: Too high to jump? Tap PAINT and drag a block, then climb it.
-friend: Nakato
-colony: Opio
+; This level is yours. Replace the grid with your own idea, then write its
+; solution in src/game/Solutions.cpp. docs/LEARNING_GUIDE.md shows how.
+name: Yours to Build
+friend: Apio
+need: 1
 ink: 3
-par: 12
+par: 30
 ---
 ##############################
 #                            #
@@ -13,10 +14,10 @@ par: 12
 #                            #
 #                            #
 #                            #
-#  U         T               #
-#            ##              #
-#            ##              #
-# P          ##     C     F  #
+#  U                         #
+#                            #
+#                            #
+# P           T           F  #
 ##############################
 ##############################
 ##############################

@@ -87,6 +87,7 @@ struct Fruit {
 struct Helper {
     Vec2 foot;
     std::string name;
+    Visit visit = Visit::Listens;
     float cooldown = 0.0f;
     float hugTime = 0.0f; ///< > 0 while the visit animation plays
 };
@@ -130,6 +131,8 @@ public:
     [[nodiscard]] const std::vector<Helper>& helpers() const { return helpers_; }
     [[nodiscard]] const std::vector<Food>& food() const { return food_; }
     [[nodiscard]] const std::vector<ColonyMember>& colony() const { return colony_; }
+    /// Has Kato gathered enough food for the exit to count?
+    [[nodiscard]] bool hasEnoughFood() const { return player_.foodGathered >= level_.need; }
     [[nodiscard]] int foodTotal() const { return static_cast<int>(food_.size()); }
     /// Total ink this level has handed out so far (start + shared): the ink meter's full length.
     [[nodiscard]] float inkCapacity() const { return inkCapacity_; }
@@ -181,6 +184,7 @@ private:
     float gateOpen_ = 0.0f;
     bool platePressed_ = false;
     int nextBlockId_ = 1;
+    float needFoodCooldown_ = 0.0f;
     Vec2 umbraCarry_{};
 };
 

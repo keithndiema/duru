@@ -18,10 +18,15 @@
 //      P  Kato's start            U  Umbra's start  F  goal friend (hug!)
 //      J  jackfruit (ffene)       =  moving platform   M  helper friend
 //      O  pressure plate          G  gate (opens while a plate is pressed)
+//      M  a friend who listens (Umbra shrinks)   W  someone who presses (it grows)
+//      H  heavy plate (only a large, sleeping Umbra)  B  barrier (only Umbra eats it)
 //      T  tuber (food to gather)  C  colony member (accepts food, may share paint)
 //
 //  Optional header keys:  helpers: Mukisa     colony: Jjajja, Opio
 //                         share: 1    (ink a colony member gives for one tuber)
+//                         need: 3     (food to gather before the exit counts)
+//                         umbra: small | medium | large   (its size at the start)
+//                         pressers: Okello   (names for W tiles, left to right)
 //                         dark: 12    (columns from 12 on are in darkness)
 // =============================================================================
 #pragma once
@@ -38,7 +43,7 @@ namespace lumbra {
 
 /// `enum class` = a scoped, strongly typed enum: you must write TileType::Soil,
 /// and it never silently converts to int. Safer than the old C `enum`.
-enum class TileType : unsigned char { Empty, Soil, Thorns, Gate, Plate };
+enum class TileType : unsigned char { Empty, Soil, Thorns, Gate, Plate, HeavyPlate };
 
 struct PlatformSpec {
     Rect rect;      ///< starting rectangle (world px)
@@ -46,9 +51,14 @@ struct PlatformSpec {
     float maxX = 0;
 };
 
+/// What a visit does to Umbra. Company that listens makes it smaller. Scolding,
+/// pressure and "just cheer up" make it bigger, even when they are meant kindly.
+enum class Visit : unsigned char { Listens, Presses };
+
 struct HelperSpec {
     Vec2 foot; ///< bottom-centre where the friend stands
     std::string name;
+    Visit visit = Visit::Listens;
 };
 
 /// A member of the mole-rat colony. They are not the goal: they are people
@@ -64,6 +74,7 @@ struct Level {
     std::string hint;
     std::string friendName = "Nakato";
     float ink = 0.0f;         ///< budget in tile-areas
+    int need = 0;             ///< food to gather before the exit counts
     float parSeconds = 30.0f; ///< finish faster than this for the time star
     int darkFromCol = -1;     ///< columns >= this are in darkness (-1 = none)
     float shareInk = 0.0f;    ///< ink each colony member gives in return for a tuber
@@ -75,6 +86,8 @@ struct Level {
 
     // --- objects (world pixel positions) -------------------------------------
     Vec2 playerFoot;                ///< bottom-centre of Kato at spawn
+    int umbraSize = 1;              ///< 0 small, 1 medium, 2 large at the start
+    std::vector<Rect> barriers;     ///< only a hungry Umbra can clear these
     std::optional<Vec2> umbraSpawn; ///< centre; nullopt = no Umbra in level
     Vec2 friendFoot;
     std::vector<Vec2> fruits; ///< centres

@@ -41,7 +41,8 @@ World::World(Level level) : level_(std::move(level)) {
     player_.prevBox = player_.body.box;
     ink_ = level_.ink;
     inkCapacity_ = level_.ink;
-    if (level_.umbraSpawn) umbra_.emplace(*level_.umbraSpawn);
+    if (level_.umbraSpawn)
+        umbra_.emplace(*level_.umbraSpawn, static_cast<UmbraSize>(level_.umbraSize));
 
     for (const auto& spec : level_.platforms) {
         MovingPlatform p;
@@ -54,7 +55,7 @@ World::World(Level level) : level_(std::move(level)) {
     for (const auto& f : level_.fruits)
         fruits_.push_back({f, false});
     for (const auto& h : level_.helpers)
-        helpers_.push_back({h.foot, h.name, 0.0f, 0.0f});
+        helpers_.push_back({h.foot, h.name, h.visit, 0.0f, 0.0f});
     for (const auto& f : level_.food)
         food_.push_back({f, false});
     for (const auto& c : level_.colony)
@@ -64,7 +65,14 @@ World::World(Level level) : level_(std::move(level)) {
     events_.reserve(64);
     scratchSolids_.reserve(128);
     fitScratch_.reserve(64);
-    blocks_.reserve(static_cast<std::size_t>(kMaxBlocks));
+    blocks_.reserve(static_cast<std::size_t>(kMaxBlocks) + level_.barriers.size());
+    for (const Rect& rect : level_.barriers) {
+        PaintBlock b; // a barrier is a block nobody painted, so every block rule applies
+        b.id = nextBlockId_++;
+        b.rect = rect;
+        b.barrier = true;
+        blocks_.push_back(b);
+    }
 }
 
 Rect World::friendRect() const {
@@ -159,7 +167,9 @@ PaintOutcome World::tryPaint(const Rect& raw, bool commit) {
                     return reject(PaintRejection::InsideWall);
             }
     }
-    if (static_cast<int>(blocks_.size()) >= kMaxBlocks) return reject(PaintRejection::TooMany);
+    const auto painted = std::count_if(blocks_.begin(), blocks_.end(),
+                                       [](const PaintBlock& b) { return !b.barrier; });
+    if (painted >= kMaxBlocks) return reject(PaintRejection::TooMany);
     for (const auto& b : blocks_)
         if (r.overlaps(b.rect)) return reject(PaintRejection::Blocked);
     for (const auto& p : platforms_)
@@ -420,17 +430,24 @@ void World::updateGates(float dt) {
     bool pressed = false;
     const Rect katoBox = player_.body.box;
     const std::optional<Rect> umbraBox = umbra_ ? umbra_->solidBox() : std::nullopt;
-    for (int r = 0; r < level_.rows && !pressed; ++r)
-        for (int c = 0; c < level_.cols && !pressed; ++c) {
-            if (level_.at(c, r) != TileType::Plate) continue;
+    for (auto& b : blocks_)
+        b.onPlate = false;
+    for (int r = 0; r < level_.rows; ++r)
+        for (int c = 0; c < level_.cols; ++c) {
+            const TileType plate = level_.at(c, r);
+            if (plate != TileType::Plate && plate != TileType::HeavyPlate) continue;
             const Rect cell = Level::tileRect(c, r);
             const Rect sensor{cell.x + 4.0f, cell.y + kTile * 0.6f, kTile - 8.0f,
                               kTile * 0.4f + 1.0f};
-            if (katoBox.overlaps(sensor) || (umbraBox && umbraBox->overlaps(sensor)))
-                pressed = true;
+            const bool umbraOn = umbraBox && umbraBox->overlaps(sensor);
+            if (plate == TileType::HeavyPlate) { // only the full weight of a large Umbra
+                pressed = pressed || (umbraOn && umbra_->size() == UmbraSize::Large);
+                continue;
+            }
+            if (katoBox.overlaps(sensor) || (umbraOn && !umbra_->isSmall())) pressed = true;
             // Painted blocks are solid paint: they can hold a plate down too.
-            for (const auto& b : blocks_)
-                if (b.eaten < 1.0f && b.solidRect().overlaps(sensor)) pressed = true;
+            for (auto& b : blocks_)
+                if (b.eaten < 1.0f && b.solidRect().overlaps(sensor)) pressed = b.onPlate = true;
         }
     if (pressed != platePressed_)
         events_.push_back(
@@ -504,17 +521,20 @@ void World::updateInteractions(float dt) {
     }
     updateColony(dt);
 
-    // Helper friends: a visit (a hug) shrinks Umbra for a while.
+    // Visits: someone who listens shrinks Umbra, someone who presses makes it grow.
+    // Each visit counts once: Kato has to walk away before the next one counts.
     for (auto& h : helpers_) {
         h.cooldown = std::max(0.0f, h.cooldown - dt);
         h.hugTime = std::max(0.0f, h.hugTime - dt);
         const Rect hr = Rect::fromBottomCenter(h.foot, 40.0f, 44.0f);
-        if (h.cooldown <= 0.0f && hr.overlaps(box)) {
-            h.cooldown = kHelperCooldown;
+        if (!hr.overlaps(box)) continue;
+        if (h.cooldown <= 0.0f) {
+            const bool listens = h.visit == Visit::Listens;
             h.hugTime = 1.2f;
-            if (umbra_) umbra_->shrink();
-            events_.push_back({EventType::Shrunk, h.foot, 0.0f});
+            if (umbra_) listens ? umbra_->shrink() : umbra_->grow();
+            events_.push_back({listens ? EventType::Shrunk : EventType::Grew, h.foot, 0.0f});
         }
+        h.cooldown = kHelperCooldown;
     }
 
     // Thorns (amaggwa): the hurt zone is the lower part of the tile.
@@ -540,8 +560,15 @@ void World::updateInteractions(float dt) {
         return;
     }
 
-    // The goal: a hug from a friend.
-    if (box.overlaps(friendRect())) {
+    // The exit: a friend waits there with a basket that must have enough food.
+    needFoodCooldown_ = std::max(0.0f, needFoodCooldown_ - dt);
+    if (!box.overlaps(friendRect())) return;
+    if (!hasEnoughFood()) {
+        if (needFoodCooldown_ <= 0.0f)
+            events_.push_back({EventType::NeedFood, level_.friendFoot,
+                               static_cast<float>(level_.need - player_.foodGathered)});
+        needFoodCooldown_ = 1.0f; // stays quiet while Kato keeps standing there
+    } else {
         status_ = WorldStatus::Won;
         statusTime_ = 0.0f;
         events_.push_back({EventType::Hug, level_.friendFoot, 0.0f});

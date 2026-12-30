@@ -1,9 +1,8 @@
-name: Rolling Ledges
-hint: Wait for the ledge, hop on, and ride it over the thorns. Akello is waiting on the island.
-friend: Mukisa
-colony: Akello
-ink: 0
-par: 22
+name: The Smoke
+friend: Apio
+need: 2
+ink: 7
+par: 20
 ---
 ##########################################
 #                                        #
@@ -15,8 +14,8 @@ par: 22
 #                                        #
 #  U                                     #
 #                                        #
-#      T             C             T     #
-# P   ####===       ###       ===####  F #
-##########^^^^^^^^^^###^^^^^^^^^^#########
+#                                        #
+# P                  T             T  F  #
+###########^^^^^^^########^^^^^^##########
 ##########################################
 ##########################################

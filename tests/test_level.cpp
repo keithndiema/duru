@@ -83,6 +83,7 @@ TEST_CASE("Every shipped level parses") {
         auto r = parseLevel(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/" + f));
         if (auto* e = std::get_if<LevelError>(&r)) FAIL(f << ": " << e->toString());
         const Level& l = std::get<Level>(r);
-        CHECK_FALSE(l.hint.empty()); // every level teaches with a one-line hint
+        CHECK(l.need >=
+              1); // every level asks for some food // every level teaches with a one-line hint
     }
 }

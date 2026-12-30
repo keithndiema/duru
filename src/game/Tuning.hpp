@@ -58,14 +58,25 @@ inline constexpr float kInkPerPixelArea = 1.0f / (kTile * kTile);
 inline constexpr float kUmbraHuntDelay = 0.7f; ///< a block must exist this long before it is hunted
 inline constexpr float kUmbraEatTime = 1.6f;
 inline constexpr float kUmbraSleepTime = 14.0f;
-inline constexpr float kUmbraShrinkTime = 16.0f;
 inline constexpr float kUmbraFeedRange = 180.0f;
 inline constexpr float kUmbraFollowDX = 54.0f;  ///< floats behind Kato…
 inline constexpr float kUmbraFollowDY = -74.0f; ///< …and above her
 inline constexpr float kUmbraFollowRate = 4.5f;
 inline constexpr float kUmbraHuntSpeed = 420.0f;
-inline constexpr float kUmbraBodyW = 64.0f; ///< solid size while asleep
-inline constexpr float kUmbraBodyH = 40.0f;
+// Size changes everything about it. Index with UmbraSize: small, medium, large.
+struct UmbraBuild {
+    float bodyW, bodyH; ///< solid size while asleep
+    float drawScale;
+    float huntDelay; ///< a block must exist this long before it is noticed
+    float huntSpeed;
+    float eatTime;
+    float barrierReach; ///< how far away it can smell a barrier (0 = never)
+};
+inline constexpr UmbraBuild kUmbraBuilds[3] = {
+    {40.0f, 28.0f, 0.55f, kUmbraHuntDelay, kUmbraHuntSpeed, kUmbraEatTime, 0.0f},
+    {64.0f, 40.0f, 1.0f, kUmbraHuntDelay, kUmbraHuntSpeed, kUmbraEatTime, 3.0f * kTile},
+    {96.0f, 64.0f, 1.5f, 0.45f, 1.3f * kUmbraHuntSpeed, 0.5f * kUmbraEatTime, 5.0f * kTile},
+};
 inline constexpr float kUmbraChompInterval = 0.22f;
 // After eating a whole block Umbra is FULL for a while. A full shadow does
 // not eat: it drags fresh paint away from Kato instead (see Umbra.hpp).

@@ -57,6 +57,7 @@ LevelParseResult parseLevel(std::string_view text) {
     Level level;
     std::vector<std::string> helperNames;
     std::vector<std::string> colonyNames;
+    std::vector<std::string> presserNames;
 
     // ---- 1. Header --------------------------------------------------------
     std::size_t i = 0;
@@ -86,6 +87,22 @@ LevelParseResult parseLevel(std::string_view text) {
             level.friendName = std::string(value);
         } else if (key == "helpers") {
             helperNames = splitNames(value);
+        } else if (key == "pressers") {
+            presserNames = splitNames(value);
+        } else if (key == "need") {
+            const auto v = str::parseInt(value);
+            if (!v || *v < 0) return makeError(lineNo, 0, "need must be a whole number >= 0");
+            level.need = *v;
+        } else if (key == "umbra") {
+            const std::string size = str::toLower(value);
+            if (size == "small")
+                level.umbraSize = 0;
+            else if (size == "medium")
+                level.umbraSize = 1;
+            else if (size == "large")
+                level.umbraSize = 2;
+            else
+                return makeError(lineNo, 0, "umbra must be small, medium or large");
         } else if (key == "colony") {
             colonyNames = splitNames(value);
         } else if (key == "share") {
@@ -167,6 +184,28 @@ LevelParseResult parseLevel(std::string_view text) {
             case 'O':
                 tile = TileType::Plate;
                 break;
+            case 'H':
+                tile = TileType::HeavyPlate;
+                break;
+            case 'B': {
+                // A vertical run of 'B' is ONE barrier; only its top tile starts it.
+                const auto isB = [&](int r) {
+                    if (r < 0 || r >= rows) return false;
+                    const auto l = lines[gridStart + static_cast<std::size_t>(r)];
+                    return col < static_cast<int>(l.size()) &&
+                           l[static_cast<std::size_t>(col)] == 'B';
+                };
+                if (isB(row - 1)) break;
+                int len = 1;
+                while (isB(row + len))
+                    ++len;
+                level.barriers.push_back({static_cast<float>(col) * T, static_cast<float>(row) * T,
+                                          T, static_cast<float>(len) * T});
+                break;
+            }
+            case 'W':
+                level.helpers.push_back({{cx, bottom}, "", Visit::Presses});
+                break;
             case 'P':
                 ++players;
                 level.playerFoot = {cx, bottom};
@@ -242,8 +281,21 @@ LevelParseResult parseLevel(std::string_view text) {
     // ---- 5. Helper friend names (left-to-right order) -------------------------
     std::sort(level.helpers.begin(), level.helpers.end(),
               [](const HelperSpec& a, const HelperSpec& b) { return a.foot.x < b.foot.x; });
-    for (std::size_t h = 0; h < level.helpers.size(); ++h)
-        level.helpers[h].name = h < helperNames.size() ? helperNames[h] : "Mukisa";
+    std::size_t listeners = 0;
+    std::size_t pressers = 0;
+    for (auto& h : level.helpers) {
+        if (h.visit == Visit::Listens) {
+            h.name = listeners < helperNames.size() ? helperNames[listeners] : "Mukisa";
+            ++listeners;
+        } else {
+            h.name = pressers < presserNames.size() ? presserNames[pressers] : "Okello";
+            ++pressers;
+        }
+    }
+    if (level.need > static_cast<int>(level.food.size()))
+        return makeError(0, 0, "'need' asks for more food than the grid has 'T' tiles");
+    if (!level.barriers.empty() && !level.umbraSpawn)
+        return makeError(0, 0, "the grid has a 'B' (barrier) but no 'U' to eat it");
 
     // ---- 6. Colony member names (left-to-right order, like helpers) -------------
     std::sort(level.colony.begin(), level.colony.end(),

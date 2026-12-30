@@ -1,9 +1,8 @@
-name: Sweet Ffene
-hint: Pick up the ffene and press FEED near Umbra. Even a heavy shadow can rest, and then it is a step.
-friend: Nakato
-colony: Akello
-ink: 0
-par: 16
+name: First Colours
+friend: Mukisa
+need: 2
+ink: 3
+par: 14
 ---
 ##############################
 #                            #
@@ -13,10 +12,10 @@ par: 16
 #                            #
 #                            #
 #                            #
-#  U          T              #
-#             ##             #
-#             ##             #
-# P    J      ##    C     F  #
+#            T               #
+#            ##              #
+#            ##              #
+# P  T       ##           F  #
 ##############################
 ##############################
 ##############################

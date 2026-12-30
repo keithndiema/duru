@@ -218,6 +218,13 @@ private:
                 for (const auto& h : world_->helpers())
                     if (h.hugTime > 1.0f) showToast("A hug from " + h.name + "! Umbra shrinks");
                 break;
+            case EventType::Grew:
+                a.play(Sfx::Wake, 0.8f, 0.7f);
+                ctx.haptic(30);
+                break;
+            case EventType::NeedFood:
+                a.play(Sfx::Greet, 0.6f, 0.8f);
+                break;
             case EventType::PlatePressed:
                 a.play(Sfx::Plate);
                 break;
@@ -345,9 +352,6 @@ private:
             else if (kz->asleep())
                 std::snprintf(buf, sizeof buf, "Umbra sleeps  %ds",
                               static_cast<int>(std::ceil(kz->sleepSecondsLeft())));
-            else if (kz->shrunk())
-                std::snprintf(buf, sizeof buf, "Umbra is small  %ds",
-                              static_cast<int>(std::ceil(kz->shrinkSecondsLeft())));
             else
                 buf[0] = '\0';
             if (buf[0]) {

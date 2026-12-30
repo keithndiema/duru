@@ -27,7 +27,8 @@ const char* stateName(UmbraState s) {
     return "?";
 }
 
-Umbra::Umbra(Vec2 spawnCenter) : pos_(spawnCenter), prevPos_(spawnCenter) {}
+Umbra::Umbra(Vec2 spawnCenter, UmbraSize size)
+    : size_(size), pos_(spawnCenter), prevPos_(spawnCenter), scale_(build().drawScale) {}
 
 void Umbra::enter(UmbraState s) {
     state_ = s;
@@ -46,14 +47,22 @@ bool Umbra::feed() {
     enter(UmbraState::Sleep);
     sleep_.start(kUmbraSleepTime);
     body_ = Body{};
-    body_.box =
-        Rect{pos_.x - kUmbraBodyW * 0.5f, pos_.y - kUmbraBodyH * 0.5f, kUmbraBodyW, kUmbraBodyH};
+    body_.box = Rect{pos_.x - build().bodyW * 0.5f, pos_.y - build().bodyH * 0.5f, build().bodyW,
+                     build().bodyH};
     body_.vel = {0.0f, 0.0f};
     return true;
 }
 
-void Umbra::shrink() {
-    shrink_.start(kUmbraShrinkTime);
+bool Umbra::shrink() {
+    if (asleep() || size_ == UmbraSize::Small) return false;
+    size_ = size_ == UmbraSize::Large ? UmbraSize::Medium : UmbraSize::Small;
+    return true;
+}
+
+bool Umbra::grow() {
+    if (asleep() || size_ == UmbraSize::Large) return false;
+    size_ = size_ == UmbraSize::Small ? UmbraSize::Medium : UmbraSize::Large;
+    return true;
 }
 
 PaintBlock* Umbra::findBlock(std::vector<PaintBlock>& blocks, int id) const {
@@ -67,11 +76,21 @@ PaintBlock* Umbra::nearestHuntable(std::vector<PaintBlock>& blocks) const {
     PaintBlock* best = nullptr;
     float bestD = std::numeric_limits<float>::max();
     for (auto& b : blocks) {
-        if (b.age < kUmbraHuntDelay || b.eaten >= 1.0f) continue;
+        if (b.age < build().huntDelay || b.eaten >= 1.0f) continue;
+        float d = 0.0f;
+        if (b.barrier) {
+            // Part of the level: only a hungry shadow close enough goes for it.
+            const Vec2 nearest{clampv(pos_.x, b.rect.left(), b.rect.right()),
+                               clampv(pos_.y, b.rect.top(), b.rect.bottom())};
+            if (full() || distance(nearest, pos_) > build().barrierReach) continue;
+            d = (nearest - pos_).lengthSq();
+        } else {
+            d = (b.rect.center() - pos_).lengthSq();
+            if (b.onPlate) d *= 0.1f; // it cannot leave things on switches alone
+        }
         // A full shadow only cares about paint it has not pushed away yet,
         // and it leaves half-eaten blocks alone until it is hungry again.
         if (full() && (b.dragged || b.eaten > 0.0f)) continue;
-        const float d = (b.rect.center() - pos_).lengthSq();
         if (d < bestD) {
             bestD = d;
             best = &b;
@@ -94,12 +113,8 @@ void Umbra::update(float dt, const View& view, std::vector<GameEvent>& events) {
         releasePending_ = false;
     }
 
-    if (shrink_.tick(dt)) { /* grew back: nothing else to do */
-    }
     full_.tick(dt);
-    // Ease the visual size towards its goal (small when shrunk, smaller asleep).
-    const float targetScale = shrink_.running() ? 0.5f : 1.0f;
-    scale_ = damp(scale_, targetScale, 6.0f, dt);
+    scale_ = damp(scale_, build().drawScale, 6.0f, dt); // ease the drawn size to its goal
 
     switch (state_) {
     case UmbraState::Follow:
@@ -128,8 +143,8 @@ void Umbra::updateFollow(float dt, const View& view) {
     pos_.x = damp(pos_.x, target.x, kUmbraFollowRate, dt);
     pos_.y = damp(pos_.y, target.y, kUmbraFollowRate, dt);
 
-    // Hungry? Only when full-size: a shrunken Umbra is too weak to hunt.
-    if (!shrunk() && view.blocks) {
+    // Hungry? Only when full-size: a small Umbra is too weak to hunt.
+    if (!isSmall() && view.blocks) {
         if (PaintBlock* b = nearestHuntable(*view.blocks)) {
             targetId_ = b->id;
             enter(UmbraState::Hunt);
@@ -139,7 +154,7 @@ void Umbra::updateFollow(float dt, const View& view) {
 
 void Umbra::updateHunt(float dt, const View& view) {
     PaintBlock* b = view.blocks ? findBlock(*view.blocks, targetId_) : nullptr;
-    if (!b || shrunk()) {
+    if (!b || isSmall()) {
         releaseTarget(view.blocks);
         enter(UmbraState::Follow);
         return;
@@ -150,7 +165,7 @@ void Umbra::updateHunt(float dt, const View& view) {
     const Vec2 goal{endX, b->rect.top() - 18.0f};
     const Vec2 to = goal - pos_;
     const float dist = to.length();
-    const float stepLen = kUmbraHuntSpeed * dt;
+    const float stepLen = build().huntSpeed * dt;
     if (dist <= stepLen + 2.0f) {
         pos_ = goal;
         if (full() && !b->dragged && b->eaten <= 0.0f) {
@@ -170,18 +185,18 @@ void Umbra::updateHunt(float dt, const View& view) {
         enter(UmbraState::Eat);
         return;
     }
-    pos_ += to * (kUmbraHuntSpeed / dist) * dt;
+    pos_ += to * (build().huntSpeed / dist) * dt;
 }
 
 void Umbra::updateEat(float dt, const View& view, std::vector<GameEvent>& events) {
     PaintBlock* b = view.blocks ? findBlock(*view.blocks, targetId_) : nullptr;
-    if (!b || shrunk()) {
+    if (!b || isSmall()) {
         releaseTarget(view.blocks);
         enter(UmbraState::Follow);
         return;
     }
     b->beingEaten = true;
-    b->eaten = std::min(1.0f, b->eaten + dt / kUmbraEatTime);
+    b->eaten = std::min(1.0f, b->eaten + dt / build().eatTime);
     // Hover over the bitten edge as it moves along the block.
     const Rect solid = b->solidRect();
     const float edgeX = b->eatFromLeft ? solid.left() + 10.0f : solid.right() - 10.0f;
@@ -205,7 +220,7 @@ void Umbra::updateEat(float dt, const View& view, std::vector<GameEvent>& events
 
 void Umbra::updateDrag(float dt, const View& view, std::vector<GameEvent>& events) {
     PaintBlock* b = view.blocks ? findBlock(*view.blocks, targetId_) : nullptr;
-    if (!b || shrunk() || b->beingEaten) {
+    if (!b || isSmall() || b->beingEaten) {
         releaseTarget(view.blocks);
         enter(UmbraState::Follow);
         return;

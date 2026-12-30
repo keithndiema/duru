@@ -24,7 +24,9 @@ enum class EventType {
     Fed,        ///< Umbra falls asleep
     FeedFailed, ///< too far away / no fruit
     Woke,
-    Shrunk, ///< a helper friend shrank Umbra
+    Grew,     ///< someone's pressure made Umbra bigger
+    NeedFood, ///< at the exit without enough food (strength = how many are missing)
+    Shrunk,   ///< a helper friend shrank Umbra
     PlatePressed,
     PlateReleased,
     Hug, ///< level complete
