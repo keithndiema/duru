@@ -118,7 +118,6 @@ def main():
         save(fg, os.path.join(res, f"mipmap-{name}", "ic_launcher_foreground.png"), px * 108 // 48)
     save(legacy, os.path.join(ROOT, "assets", "icon.png"), 256)
     save(legacy, os.path.join(ROOT, "web", "icon.png"), 192)
-    save(legacy, os.path.join(ROOT, "docs", "screenshots", "icon.png"), 512)
 
 
 if __name__ == "__main__":
