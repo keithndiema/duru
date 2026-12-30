@@ -18,8 +18,8 @@ void Controls::configure(bool touchVisible, bool hasInk, bool hasFeed) {
     // PlayScreen calls this every frame. Only a real change of layout may drop
     // finger ownership; otherwise a held ◀ ▶, JUMP or paint drag would be
     // forgotten one frame after it started.
-    const bool changed = !configured_ || touchVisible != touchVisible_ || hasInk != hasInk_ ||
-                         hasFeed != hasFeed_;
+    const bool changed =
+        !configured_ || touchVisible != touchVisible_ || hasInk != hasInk_ || hasFeed != hasFeed_;
     configured_ = true;
     touchVisible_ = touchVisible;
     hasInk_ = hasInk;

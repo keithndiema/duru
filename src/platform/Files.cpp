@@ -38,7 +38,7 @@ EM_JS_DEPS(alba_save, "$stringToNewUTF8");
 EM_JS(char*, alba_read_save, (), {
     try {
         const text = window.localStorage.getItem("alba.save");
-        return text === null ? 0 : stringToNewUTF8(text);
+        return text == = null ? 0 : stringToNewUTF8(text);
     } catch (e) {
         return 0;
     }
