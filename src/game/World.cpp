@@ -373,11 +373,40 @@ void World::updatePlayer(const InputFrame& in, float dt) {
     }
 }
 
+bool World::hasCompany() const {
+    const Vec2 nakato = player_.body.box.center();
+    const auto near = [&](Vec2 foot) { return distance(nakato, foot) <= kCompanyRange; };
+    return near(level_.friendFoot) ||
+           std::any_of(helpers_.begin(), helpers_.end(),
+                       [&](const Helper& h) { return near(h.foot); }) ||
+           std::any_of(colony_.begin(), colony_.end(),
+                       [&](const ColonyMember& m) { return near(m.foot); });
+}
+
+KizMood World::shadowMood(float dt) {
+    if (!level_.moods) return KizMood::Steady;
+    const Body& b = player_.body;
+    const float speed = std::fabs(b.vel.x);
+    restTime_ = b.onGround && speed < 1.0f ? restTime_ + dt : 0.0f;
+    // Rushing builds up while she runs and drains twice as fast when she slows,
+    // so a short stop to paint does not wipe it out at once.
+    rushTime_ = speed > 0.8f * kRunSpeed ? std::min(rushTime_ + dt, kRushTime)
+                                         : std::max(0.0f, rushTime_ - 2.0f * dt);
+    if (restTime_ >= kRestTime || hasCompany()) {
+        rushTime_ = 0.0f;
+        return KizMood::Calm;
+    }
+    // Once stirred up it stays restless until half of the rush has drained.
+    const bool was = kiz_->mood() == KizMood::Restless;
+    return rushTime_ >= (was ? 0.5f * kRushTime : kRushTime) ? KizMood::Restless : KizMood::Steady;
+}
+
 void World::updateKizikiza(float dt) {
     if (!kiz_) return;
     Kizikiza::View view;
     view.nakatoCenter = player_.body.box.center();
     view.nakatoFacing = player_.facing;
+    view.mood = shadowMood(dt);
     view.blocks = &blocks_;
     view.levelBottom = level_.heightPx() + kFallDeathMargin;
     // A lambda that captures `this`: Kizikiza can ask "does a block fit

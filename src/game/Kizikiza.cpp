@@ -34,6 +34,18 @@ void Kizikiza::enter(KizState s) {
     chompTimer_ = 0.0f;
 }
 
+float Kizikiza::huntDelay() const {
+    switch (mood_) {
+    case KizMood::Calm:
+        return kCalmHuntDelay;
+    case KizMood::Restless:
+        return kRestlessHuntDelay;
+    case KizMood::Steady:
+        break;
+    }
+    return kKizHuntDelay;
+}
+
 std::optional<Rect> Kizikiza::solidBox() const {
     if (state_ != KizState::Sleep) return std::nullopt;
     return body_.box;
@@ -66,7 +78,7 @@ PaintBlock* Kizikiza::nearestHuntable(std::vector<PaintBlock>& blocks) const {
     PaintBlock* best = nullptr;
     float bestD = std::numeric_limits<float>::max();
     for (auto& b : blocks) {
-        if (b.age < kKizHuntDelay || b.eaten >= 1.0f) continue;
+        if (b.age < huntDelay() || b.eaten >= 1.0f) continue;
         // A full shadow only cares about paint it has not pushed away yet,
         // and it leaves half-eaten blocks alone until it is hungry again.
         if (full() && (b.dragged || b.eaten > 0.0f)) continue;
@@ -87,6 +99,7 @@ void Kizikiza::releaseTarget(std::vector<PaintBlock>* blocks) {
 
 void Kizikiza::update(float dt, const View& view, std::vector<GameEvent>& events) {
     prevPos_ = pos_;
+    mood_ = view.mood;
     bobPhase_ += dt;
     if (releasePending_) {
         releaseTarget(view.blocks);
@@ -149,7 +162,8 @@ void Kizikiza::updateHunt(float dt, const View& view) {
     const Vec2 goal{endX, b->rect.top() - 18.0f};
     const Vec2 to = goal - pos_;
     const float dist = to.length();
-    const float stepLen = kKizHuntSpeed * dt;
+    const float speed = mood_ == KizMood::Restless ? kRestlessHuntSpeed : kKizHuntSpeed;
+    const float stepLen = speed * dt;
     if (dist <= stepLen + 2.0f) {
         pos_ = goal;
         if (full() && !b->dragged && b->eaten <= 0.0f) {
@@ -169,7 +183,7 @@ void Kizikiza::updateHunt(float dt, const View& view) {
         enter(KizState::Eat);
         return;
     }
-    pos_ += to * (kKizHuntSpeed / dist) * dt;
+    pos_ += to * (speed / dist) * dt;
 }
 
 void Kizikiza::updateEat(float dt, const View& view, std::vector<GameEvent>& events) {
@@ -180,7 +194,8 @@ void Kizikiza::updateEat(float dt, const View& view, std::vector<GameEvent>& eve
         return;
     }
     b->beingEaten = true;
-    b->eaten = std::min(1.0f, b->eaten + dt / kKizEatTime);
+    const float eatTime = mood_ == KizMood::Calm ? kCalmEatTime : kKizEatTime;
+    b->eaten = std::min(1.0f, b->eaten + dt / eatTime);
     // Hover over the bitten edge as it moves along the block.
     const Rect solid = b->solidRect();
     const float edgeX = b->eatFromLeft ? solid.left() + 10.0f : solid.right() - 10.0f;

@@ -74,6 +74,7 @@ share: 1                <- optional: ink each colony member gives for one tuber
 ink: 3                  <- paint budget in tile-areas (0 = no painting)
 par: 15                 <- seconds for the time star
 dark: 20                <- optional: columns >= 20 are dark
+moods: on               <- optional: rest calms Kizikiza, rushing stirs it up
 ---
 ##########
 #P  J   F#

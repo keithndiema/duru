@@ -105,6 +105,10 @@ LevelParseResult parseLevel(std::string_view text) {
             const auto v = str::parseInt(value);
             if (!v || *v < 0) return makeError(lineNo, 0, "dark must be a column number >= 0");
             level.darkFromCol = *v;
+        } else if (key == "moods") {
+            if (value != "on" && value != "off")
+                return makeError(lineNo, 0, "moods must be 'on' or 'off'");
+            level.moods = value == "on";
         } else {
             return makeError(lineNo, 0, "unknown header key '" + key + "'");
         }

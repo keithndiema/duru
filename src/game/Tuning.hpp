@@ -74,6 +74,16 @@ inline constexpr float kKizDragSpeed = 150.0f;     ///< how fast it drags a bloc
 inline constexpr float kKizDragMax = 8.0f * kTile; ///< it gives up after this far
 inline constexpr float kKizShoveInterval = 0.25f;  ///< scraping sound/particles rate
 
+// Moods (only in levels with `moods: on`). Rest and company calm the shadow;
+// rushing stirs it up.
+inline constexpr float kRestTime = 1.5f;                  ///< standing still this long calms it
+inline constexpr float kRushTime = 3.0f;                  ///< running this long makes it restless
+inline constexpr float kCompanyRange = 4.0f * kTile;      ///< a friend this close calms it
+inline constexpr float kCalmHuntDelay = 2.1f;             ///< calm: slower to notice paint...
+inline constexpr float kCalmEatTime = 2.0f * kKizEatTime; ///< ...and slower to eat it
+inline constexpr float kRestlessHuntDelay = 0.35f;        ///< restless: quicker to notice...
+inline constexpr float kRestlessHuntSpeed = 1.4f * kKizHuntSpeed; ///< ...and quicker to arrive
+
 // ---- Level objects ----------------------------------------------------------------
 inline constexpr float kPlatformSpeed = 100.0f;
 inline constexpr float kPlatformDwell = 0.7f; ///< pause at each end so stepping on/off is fair

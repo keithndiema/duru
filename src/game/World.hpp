@@ -151,6 +151,8 @@ private:
     void updatePlatforms(float dt);
     void updatePlayer(const InputFrame& in, float dt);
     void updateKizikiza(float dt);
+    [[nodiscard]] KizMood shadowMood(float dt);
+    [[nodiscard]] bool hasCompany() const;
     void updateGates(float dt);
     void updateInteractions(float dt);
     void tryFeed();
@@ -182,6 +184,8 @@ private:
     bool platePressed_ = false;
     int nextBlockId_ = 1;
     Vec2 kizCarry_{};
+    float restTime_ = 0.0f; ///< seconds Nakato has stood still
+    float rushTime_ = 0.0f; ///< seconds she has been running, with little pause
 };
 
 } // namespace alba

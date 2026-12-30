@@ -572,8 +572,8 @@ void WorldRenderer::drawBlocks(const World& world) const {
                             fade(pal::kNight, 0.85f));
         }
         // Fresh paint shows how long until Kizikiza notices it.
-        if (b.age < tuning::kKizHuntDelay && kz && !kz->asleep() && !kz->shrunk()) {
-            const float f = 1.0f - b.age / tuning::kKizHuntDelay;
+        if (kz && b.age < kz->huntDelay() && !kz->asleep() && !kz->shrunk()) {
+            const float f = 1.0f - b.age / kz->huntDelay();
             DrawRing({s.right() - 9, s.y + 9}, 4.0f, 7.0f, -90, -90 + 360 * f, 16,
                      fade(WHITE, 0.85f));
         }
@@ -640,7 +640,12 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
 
     // Kizikiza and its tether
     if (const auto& kz = world.kizikiza()) {
-        const Vec2 kc = lerp(kz->prevCenter(), kz->center(), alpha);
+        Vec2 kc = lerp(kz->prevCenter(), kz->center(), alpha);
+        if (!kz->asleep() && kz->mood() == KizMood::Restless) // a nervous tremble
+            kc += Vec2{std::sin(time_ * 47.0f), std::cos(time_ * 41.0f)} * 1.8f;
+        if (!kz->asleep() && kz->mood() == KizMood::Calm) // a faint warm glow
+            DrawCircleGradient(static_cast<int>(kc.x), static_cast<int>(kc.y), 58.0f * kz->scale(),
+                               fade(pal::kDawn, 0.22f), fade(pal::kDawn, 0.0f));
         if (!kz->asleep())
             Art::drawTether(
                 {kbox.center().x - static_cast<float>(p.facing) * 10.0f, kbox.center().y - 4}, kc,

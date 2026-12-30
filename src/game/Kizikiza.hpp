@@ -75,6 +75,14 @@ enum class KizState { Follow, Hunt, Eat, Sleep, Drag };
 
 const char* stateName(KizState s);
 
+/// How Kizikiza feels, which follows how Nakato moves. The state says what it
+/// is doing; the mood says how eagerly it does it.
+enum class KizMood {
+    Steady,  ///< the usual shadow
+    Calm,    ///< Nakato rests, or a friend is near: slow to notice, slow to eat
+    Restless ///< Nakato has been rushing: quick to notice, quick to arrive
+};
+
 class Kizikiza {
 public:
     explicit Kizikiza(Vec2 spawnCenter);
@@ -86,6 +94,7 @@ public:
         std::vector<PaintBlock>* blocks = nullptr;
         const std::vector<Solid>* solids = nullptr; ///< for falling while asleep
         float levelBottom = 0.0f;
+        KizMood mood = KizMood::Steady;
         Vec2 groundCarry{}; ///< platform movement under the sleeping body
         /// Would a dragged block fit at this rectangle? The World answers
         /// (walls, gates, other objects, Nakato). std::function holds any
@@ -103,6 +112,9 @@ public:
 
     // ---- read-only accessors (const member functions) ------------------------
     [[nodiscard]] KizState state() const { return state_; }
+    [[nodiscard]] KizMood mood() const { return mood_; }
+    /// How old a block must be before Kizikiza notices it, in its current mood.
+    [[nodiscard]] float huntDelay() const;
     [[nodiscard]] Vec2 center() const { return pos_; }
     [[nodiscard]] Vec2 prevCenter() const { return prevPos_; }
     [[nodiscard]] bool asleep() const { return state_ == KizState::Sleep; }
@@ -132,6 +144,7 @@ private:
     void releaseTarget(std::vector<PaintBlock>* blocks);
 
     KizState state_ = KizState::Follow;
+    KizMood mood_ = KizMood::Steady;
     Vec2 pos_;
     Vec2 prevPos_;
     float bobPhase_ = 0.0f;

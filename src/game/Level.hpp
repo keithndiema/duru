@@ -23,6 +23,7 @@
 //  Optional header keys:  helpers: Mukisa     colony: Jjajja, Opio
 //                         share: 1    (ink a colony member gives for one tuber)
 //                         dark: 12    (columns from 12 on are in darkness)
+//                         moods: on   (rest calms Kizikiza, rushing stirs it up)
 // =============================================================================
 #pragma once
 
@@ -66,6 +67,7 @@ struct Level {
     float ink = 0.0f;         ///< budget in tile-areas
     float parSeconds = 30.0f; ///< finish faster than this for the time star
     int darkFromCol = -1;     ///< columns >= this are in darkness (-1 = none)
+    bool moods = false;       ///< does how Nakato moves change Kizikiza's mood?
     float shareInk = 0.0f;    ///< ink each colony member gives in return for a tuber
 
     // --- grid ---------------------------------------------------------------
