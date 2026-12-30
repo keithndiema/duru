@@ -522,14 +522,14 @@ public:
 
         // Caption, fading in after the picture.
         const float ca = clampv((pageTime_ - 0.6f) / 0.8f, 0.0f, 1.0f);
-        ctx.ui.paragraph(story::panel(interlude_, page_).caption, {190, 612, 900, 60}, 30,
+        ctx.ui.paragraph(story::panel(interlude_, page_).caption, {100, 602, 1080, 60}, 30,
                          fade(pal::kCream, ca), Align::Center);
 
         // Page dots
         const int n = story::panelCount(interlude_);
         for (int i = 0; i < n; ++i)
             DrawCircleV(
-                {640 + (static_cast<float>(i) - (static_cast<float>(n) - 1) * 0.5f) * 26, 694},
+                {640 + (static_cast<float>(i) - (static_cast<float>(n) - 1) * 0.5f) * 26, 700},
                 i == page_ ? 7.0f : 5.0f, fade(pal::kCream, i == page_ ? 0.9f : 0.35f));
         buttons_.draw(ctx.ui);
     }

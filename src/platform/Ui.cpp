@@ -379,7 +379,9 @@ void ButtonList::draw(const Ui& ui, float appear) const {
             Ui::icon(b.icon, r.center(), rad * 0.95f, fade(fg, alpha));
             continue;
         }
-        Ui::panel(r, fade(fill, alpha), std::min(r.h * 0.5f, 26.0f), alpha > 0.5f);
+        // No shine on see-through buttons: on a dark screen only the shine would show.
+        const bool shine = alpha > 0.5f && b.style != ButtonStyle::Ghost;
+        Ui::panel(r, fade(fill, alpha), std::min(r.h * 0.5f, 26.0f), shine);
         const float fontSize = std::min(34.0f, r.h * 0.42f) * s;
         if (b.icon != Icon::None && !b.label.empty()) {
             const float iconSize = r.h * 0.42f;
