@@ -92,7 +92,7 @@ picture speech bubbles, hearts and balafon sounds.
 | 8 Night Burrow | darkness; everything combined; the colony waits at the end |
 
 The levels are grouped into four chapters. Each chapter opens with a
-picture-book interlude (two or three painted panels, one short line each),
+picture-book interlude (three to five painted panels, a line or two each),
 and the burrow gets warmer and lighter as Nakato heals.
 
 ## 5. Results

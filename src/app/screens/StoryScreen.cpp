@@ -23,6 +23,7 @@
 
 #include <rlgl.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -305,6 +306,153 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         k.scale = 0.75f;
         k.lookX = 1.0f;
         Art::drawKizikiza({300, 400 + 3 * std::sin(t * 1.5f)}, k, t);
+        break;
+    }
+    case Scene::TwinsPainting: {
+        burrow(0.95f, 1.0f);
+        glow(ctx, {500, 200}, 300, pal::kDawn, 0.45f);
+        for (int i = 0; i < 4; ++i) // the mural they are working on
+            block(ctx,
+                  {290 + 110.0f * static_cast<float>(i), 150 + 14.0f * static_cast<float>(i % 2),
+                   96, 96},
+                  i % 3, i % 5, false, t);
+        CritterPose n = pose(1, 1.9f, t);
+        n.brush = pal::kKitenge[0][0];
+        n.expression = Expression::Happy;
+        n.hug = 0.35f + 0.25f * std::sin(t * 4); // brush strokes
+        Art::drawNakato({330, kFloor}, n, t);
+        CritterPose k = pose(-1, 1.9f, t + 1);
+        k.expression = Expression::Happy;
+        k.hug = 0.35f + 0.25f * std::sin(t * 4 + 2);
+        Art::drawFriend({680, kFloor}, Friend::Kato, k, t);
+        break;
+    }
+    case Scene::SmallShadow: {
+        burrow(0.22f, 0.78f);
+        glow(ctx, {300, 40}, 260, rgb(0xA8B4D8), 0.45f);
+        ellipse({430, kFloor + 6}, 170, 34, rgb(0x6E5A3A));
+        CritterPose p = pose(1, 1.9f, t);
+        p.squashX = 2.05f; // sitting up in the nest
+        p.squashY = 1.7f;
+        Art::drawNakato({420, kFloor}, p, t);
+        shadow({660, kFloor - 26 + 4 * std::sin(t * 2)}, 0.7f, 0, t,
+               -0.9f); // small, looking up at her
+        break;
+    }
+    case Scene::SayingFine: {
+        burrow(0.28f, 0.8f);
+        glow(ctx, {860, 300}, 200, pal::kDawn, 0.6f); // Kato's lamplight at the door
+        const float grow = ease::outCubic(clampv((std::fmod(t, 7.0f) - 1.2f) / 2.5f, 0.0f, 1.0f));
+        shadow({250, 300 - 70 * grow}, 0.8f + 2.0f * grow, 0, t, 0.7f); // grows behind her back
+        CritterPose n = pose(1, 1.9f, t);
+        n.expression = Expression::Happy; // a brave face
+        Art::drawNakato({440, kFloor}, n, t);
+        CritterPose k = pose(-1, 1.9f, t + 1);
+        k.expression = Expression::Surprised;
+        Art::drawFriend({760, kFloor}, Friend::Kato, k, t);
+        break;
+    }
+    case Scene::WrongWords: {
+        burrow(0.5f, 0.88f);
+        shadow({200, 230 + 6 * std::sin(t * 1.4f)}, 2.3f, 0, t, 0.6f);
+        CritterPose n = pose(-1, 1.9f, t); // turned away
+        n.expression = Expression::Sad;
+        Art::drawNakato({400, kFloor}, n, t);
+        CritterPose k = pose(-1, 1.9f, t + 1);
+        k.expression = Expression::Happy;
+        k.hug = 0.8f;
+        Art::drawFriend({680, kFloor - 34 * std::fabs(std::sin(t * 4))}, Friend::Kato, k, t);
+        break;
+    }
+    case Scene::SittingTogether: {
+        burrow(0.65f, 0.92f);
+        glow(ctx, {500, 340}, 230, pal::kDawn, 0.45f);
+        CritterPose n = pose(1, 1.9f, t);
+        n.squashX = 2.05f; // both sitting low, shoulder to shoulder
+        n.squashY = 1.65f;
+        Art::drawNakato({430, kFloor}, n, t);
+        CritterPose k = pose(1, 1.9f, t + 1);
+        k.squashX = 2.05f;
+        k.squashY = 1.65f;
+        Art::drawFriend({580, kFloor}, Friend::Kato, k, t);
+        shadow({210, 300 + 4 * std::sin(t * 1.2f)}, 1.5f, 0, t, 0.6f);
+        break;
+    }
+    case Scene::JjajjasShadow: {
+        burrow(0.85f, 1.0f);
+        Art::drawColonyHome({780, kFloor}, 1);
+        glow(ctx, {600, kFloor - 40}, 220, pal::kDawn, 0.5f);
+        CritterPose j = pose(-1, 1.9f, t);
+        j.expression = Expression::Happy;
+        Art::drawFriend({590, kFloor}, Friend::Jjajja, j, t);
+        shadow({700, kFloor - 22 + 2 * std::sin(t * 1.1f)}, 0.5f, 3, t); // old, small and dozing
+        CritterPose n = pose(1, 1.9f, t + 1);
+        n.expression = Expression::Surprised;
+        Art::drawNakato({380, kFloor}, n, t);
+        shadow({190, 280 + 5 * std::sin(t * 1.5f)}, 1.35f, 0, t, 0.9f); // hers peers over at it
+        break;
+    }
+    case Scene::NamingIt: {
+        burrow(0.75f, 0.7f); // night
+        glow(ctx, {500, kFloor - 30}, 260, pal::kDawn, 0.75f);
+        for (int i = 0; i < 3; ++i) { // the colony's fire
+            const float f = std::sin(t * 7.0f + static_cast<float>(i) * 2.0f);
+            const float x = 470.0f + static_cast<float>(i) * 20.0f;
+            DrawTriangle({x, kFloor - 2}, {x + 22, kFloor - 2}, {x + 11, kFloor - 44 - 10 * f},
+                         i == 1 ? pal::kFfene : pal::kDawn);
+        }
+        Art::drawFriend({640, kFloor}, Friend::Jjajja, pose(-1, 1.6f, t), t);
+        Art::drawFriend({770, kFloor}, Friend::Mukisa, pose(-1, 1.6f, t + 1), t);
+        Art::drawFriend({880, kFloor + 4}, Friend::Akello, pose(-1, 1.6f, t + 2), t);
+        CritterPose n = pose(1, 1.8f, t + 3);
+        n.expression = Expression::Determined;
+        Art::drawNakato({360, kFloor}, n, t);
+        shadow({190, 270 + 5 * std::sin(t * 1.3f)}, 1.3f, 0, t, 0.9f);
+        break;
+    }
+    case Scene::KatoAlone: {
+        DrawRectangle(0, 0, static_cast<int>(W), static_cast<int>(H), rgb(0x0C080E));
+        glow(ctx, {520, 340}, 230, rgb(0x8A93B8), 0.6f);
+        shadow({690, 270 + 6 * std::sin(t * 1.2f)}, 1.9f, 0, t, -0.8f); // a shadow of his own
+        CritterPose k = pose(-1, 1.9f, t);
+        k.expression = Expression::Sad;
+        k.squashX = 2.05f;
+        k.squashY = 1.6f;
+        Art::drawFriend({500, kFloor}, Friend::Kato, k, t);
+        break;
+    }
+    case Scene::TwoShadows: {
+        burrow(0.8f, 0.85f);
+        glow(ctx, {500, 340}, 260, pal::kDawnPink, 0.55f);
+        shadow({220, 320 + 4 * std::sin(t * 1.5f)}, 0.75f, 0, t, 0.8f);
+        shadow({790, 320 + 4 * std::sin(t * 1.5f + 2)}, 0.95f, 0, t, -0.8f);
+        CritterPose n = pose(1, 1.95f, t);
+        n.squashX = 2.1f;
+        n.squashY = 1.7f;
+        n.hug = 0.8f; // an arm around him
+        Art::drawNakato({440, kFloor}, n, t);
+        CritterPose k = pose(-1, 1.95f, t + 1);
+        k.squashX = 2.1f;
+        k.squashY = 1.7f;
+        k.expression = Expression::Sad;
+        Art::drawFriend({560, kFloor}, Friend::Kato, k, t);
+        break;
+    }
+    case Scene::PaintingAgain: {
+        burrow(1.0f, 1.0f);
+        glow(ctx, {560, 200}, 320, pal::kDawn, 0.55f);
+        const int shown = 1 + static_cast<int>(std::fmod(t * 0.9f, 5.0f)); // the wall fills up
+        for (int i = 0; i < std::min(shown, 5); ++i)
+            block(ctx,
+                  {330 + 110.0f * static_cast<float>(i), 150 + 14.0f * static_cast<float>(i % 2),
+                   96, 96},
+                  (i + 1) % 3, i % 5, true, t + static_cast<float>(i));
+        CritterPose n = pose(1, 2.0f, t);
+        n.brush = pal::kKitenge[1][0];
+        n.expression = Expression::Happy;
+        n.hug = 0.35f + 0.25f * std::sin(t * 4);
+        Art::drawNakato({430, kFloor}, n, t);
+        shadow({250, kFloor - 28 + 3 * std::sin(t * 1.5f)}, 0.6f, 0, t, 0.9f); // watching
         break;
     }
     }

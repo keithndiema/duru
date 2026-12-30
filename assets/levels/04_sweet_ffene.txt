@@ -1,5 +1,5 @@
 name: Sweet Ffene
-hint: Pick up the ffene and press FEED near Kizikiza. A sleeping shadow is a step.
+hint: Pick up the ffene and press FEED near Kizikiza. Even a heavy shadow can rest, and then it is a step.
 friend: Kato
 colony: Akello
 ink: 0

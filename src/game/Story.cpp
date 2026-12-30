@@ -5,42 +5,68 @@
 namespace alba::story {
 
 namespace {
-// The arc: heaviness arrives -> what Nakato makes is taken -> rest helps ->
-// friends help -> the darkest part -> dawn, with the shadow still there but
-// smaller. The shadow is never defeated; Nakato learns to live alongside it.
+// The arc: the shadow starts small and grows each time Nakato hides how she
+// feels -> it takes what she makes, and kind advice does not help -> someone
+// sitting with her does, and she learns she is not the only one -> in the
+// darkest part it is Kato who needs her, and she knows what to do. The shadow
+// is never defeated; Nakato learns to live alongside it.
 const std::array<Chapter, kChapterCount> kChapters = {{
     {"The Heavy Morning",
      0,
      1,
      {1.35f, 0.35f, 0.82f},
-     {{Panel{Scene::WakingHeavy, "One morning, Nakato woke up heavy."},
-       Panel{Scene::ShadowArrives, "Something had followed her out of sleep."},
-       Panel{Scene::TakingTheBrush, "Kato would know what to do. She picked up her brush."}}}},
+     {{Panel{Scene::TwinsPainting,
+             "Nakato and her twin Kato used to paint the tunnels all day long."},
+       Panel{Scene::WakingHeavy,
+             "Then one morning, Nakato woke up heavy. Nothing had happened. That was the strange "
+             "part."},
+       Panel{Scene::SmallShadow,
+             "Something small sat beside her nest. It only seemed to want company."},
+       Panel{Scene::SayingFine,
+             "\"Are you all right?\" asked Kato. \"I'm fine,\" she said. The shadow grew."},
+       Panel{Scene::TakingTheBrush,
+             "She did not feel like painting. She picked up her brush anyway."}}}},
     {"Hungry Days",
      2,
      3,
      {1.2f, 0.55f, 0.88f},
      {{Panel{Scene::EatenWork, "Whatever Nakato made, the shadow ate."},
        Panel{Scene::PushedAway, "When it was full, it pushed her work out of reach instead."},
-       Panel{Scene::SweetRest, "But even shadows grow sleepy after something sweet."}}}},
+       Panel{Scene::WrongWords,
+             "\"Just cheer up!\" said Kato. He meant it kindly. It did not help."},
+       Panel{Scene::SweetRest, "But even shadows grow sleepy after something sweet."},
+       Panel{Scene::SittingTogether,
+             "Kato came back with no advice at all. He just sat with her. That helped."}}}},
     {"Friends Along the Way",
      4,
      6,
      {1.0f, 0.85f, 0.95f},
-     {{Panel{Scene::FriendWaves, "Nakato's friends had been wondering where she was."},
+     {{Panel{Scene::FriendWaves, "\"You don't have to talk,\" called Mukisa. \"Just come.\""},
+       Panel{Scene::JjajjasShadow,
+             "\"I have one too,\" said Jjajja. Hers was old, and small enough to sit beside."},
        Panel{Scene::ColonyShares, "The colony had little, and shared it. So did Nakato."},
+       Panel{Scene::NamingIt,
+             "That night she told them its name. \"Kizikiza.\" Darkness. Nobody ran away."},
        Panel{Scene::HugShrinks, "A hug did not make the shadow go away. It made it smaller."}}}},
     {"Toward Dawn",
      7,
      7,
      {0.85f, 1.0f, 1.0f},
-     {{Panel{Scene::DeepDark, "The last tunnel was the darkest of all."},
-       Panel{Scene::GlowingPath, "But her colours still glowed."}, std::nullopt}}},
+     {{Panel{Scene::DeepDark, "Then came a bad day. The last tunnel was the darkest of all."},
+       Panel{Scene::KatoAlone, "Kato was somewhere in it. Kato, who always said that he was fine."},
+       Panel{Scene::GlowingPath,
+             "Nakato knew that dark. Her colours still glowed, so she painted a way to him."},
+       std::nullopt, std::nullopt}}},
 }};
 
-const std::array<Panel, 2> kEnding = {{
-    {Scene::DawnTogether, "At the top, the morning was waiting. So were her friends."},
-    {Scene::StillHere, "The shadow was still there. Smaller now. And that was okay."},
+const std::array<Panel, 4> kEnding = {{
+    {Scene::TwoShadows,
+     "\"Are you all right?\" she asked. \"No,\" said Kato. So she sat with him."},
+    {Scene::DawnTogether,
+     "Then they climbed up together. The morning was waiting. So were their friends."},
+    {Scene::StillHere,
+     "Some mornings are still heavy. Kizikiza still comes along. It is small enough to sit with."},
+    {Scene::PaintingAgain, "And Nakato paints. Not to chase it away. She just likes the colours."},
 }};
 } // namespace
 
@@ -64,7 +90,7 @@ bool startsChapter(int levelIndex) {
     return false;
 }
 
-const std::array<Panel, 2>& epilogue() {
+const std::array<Panel, 4>& epilogue() {
     return kEnding;
 }
 

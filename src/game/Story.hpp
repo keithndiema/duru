@@ -2,9 +2,11 @@
 //  game/Story.hpp — Alba's story arc: chapters and the picture-book
 //  interludes shown between them.
 //
-//  The story is told almost without words: each interlude is 2–3 painted
-//  "panels" (drawn in code by the platform layer) with one short line under
-//  each. Nakato's mood shows in the presentation: early on Kizikiza looks big
+//  The story is told in few words: each interlude is a handful of painted
+//  "panels" (drawn in code by the platform layer) with a line or two under
+//  each. The shadow grows when Nakato hides how she feels ("I'm fine") and
+//  shrinks when someone sits with her; in the end she does the same for Kato.
+// Nakato's mood shows in the presentation: early on Kizikiza looks big
 //  and the burrow is grey and cold; as Nakato finds rest and friends, the
 //  shadow is drawn smaller and the colours warm towards dawn.
 //
@@ -20,20 +22,33 @@ namespace alba::story {
 
 /// What a panel shows. The platform layer knows how to paint each one.
 enum class Scene {
-    WakingHeavy,    ///< Nakato curled up in her nest, morning light grey
-    ShadowArrives,  ///< a big Kizikiza looming at the foot of the nest
-    TakingTheBrush, ///< Nakato picks up her brush and looks down the tunnel
-    EatenWork,      ///< Nakato paints; the shadow eats it
-    SweetRest,      ///< a jackfruit, and a shadow dozing after something sweet
-    PushedAway,     ///< a round, full shadow shoving a painted block out of reach
-    FriendWaves,    ///< Mukisa waving from down the tunnel
-    HugShrinks,     ///< a hug, and the shadow drawn smaller
-    ColonyShares,   ///< the colony's gathering place: tubers passed from paw to paw
-    DeepDark,       ///< the darkest tunnel; only Nakato's paint glows
-    GlowingPath,    ///< a trail of glowing blocks leading upwards
-    DawnTogether,   ///< everyone on the surface at sunrise, a small shadow too
-    StillHere,      ///< Nakato and the little shadow, side by side, looking at the sun
+    WakingHeavy,     ///< Nakato curled up in her nest, morning light grey
+    ShadowArrives,   ///< a big Kizikiza looming at the foot of the nest
+    TakingTheBrush,  ///< Nakato picks up her brush and looks down the tunnel
+    EatenWork,       ///< Nakato paints; the shadow eats it
+    SweetRest,       ///< a jackfruit, and a shadow dozing after something sweet
+    PushedAway,      ///< a round, full shadow shoving a painted block out of reach
+    FriendWaves,     ///< Mukisa waving from down the tunnel
+    HugShrinks,      ///< a hug, and the shadow drawn smaller
+    ColonyShares,    ///< the colony's gathering place: tubers passed from paw to paw
+    DeepDark,        ///< the darkest tunnel; only Nakato's paint glows
+    GlowingPath,     ///< a trail of glowing blocks leading upwards
+    DawnTogether,    ///< everyone on the surface at sunrise, a small shadow too
+    StillHere,       ///< Nakato and the little shadow, side by side, looking at the sun
+    TwinsPainting,   ///< before: Nakato and Kato painting a wall together
+    SmallShadow,     ///< a tiny, almost friendly Kizikiza beside the nest
+    SayingFine,      ///< "I'm fine", and the shadow behind Nakato grows
+    WrongWords,      ///< Kato bouncing with cheerful advice; Nakato looks down
+    SittingTogether, ///< the twins side by side, saying nothing
+    JjajjasShadow,   ///< Jjajja with her own old, small shadow beside her
+    NamingIt,        ///< by the fire, Nakato says the shadow's name aloud
+    KatoAlone,       ///< Kato in the dark tunnel with a shadow of his own
+    TwoShadows,      ///< the twins together, two small shadows behind them
+    PaintingAgain,   ///< after: Nakato painting, the small shadow watching
 };
+
+/// The most panels one interlude can have.
+inline constexpr int kMaxPanels = 5;
 
 struct Panel {
     Scene scene;
@@ -52,7 +67,7 @@ struct Chapter {
     int firstLevel; ///< 0-based level index
     int lastLevel;  ///< inclusive
     Mood mood;
-    std::array<std::optional<Panel>, 3> opening; ///< interlude before the first level
+    std::array<std::optional<Panel>, kMaxPanels> opening; ///< interlude before the first level
 };
 
 inline constexpr int kChapterCount = 4;
@@ -71,7 +86,7 @@ Mood moodForLevel(int levelIndex);
 bool startsChapter(int levelIndex);
 
 /// The epilogue, shown after the final level.
-const std::array<Panel, 2>& epilogue();
+const std::array<Panel, 4>& epilogue();
 
 /// Interlude ids for the Story screen: 0..kChapterCount-1 are chapter
 /// openings; kEpilogue is the ending.

@@ -4,6 +4,8 @@
 #include "game/SaveData.hpp"
 #include "game/Story.hpp"
 
+#include <string>
+
 using namespace alba;
 
 TEST_CASE("Chapters cover levels 1-8 in order, without gaps or overlaps") {
@@ -28,6 +30,7 @@ TEST_CASE("Every interlude has panels with captions") {
             const char* caption = story::panel(i, p).caption;
             REQUIRE(caption != nullptr);
             CHECK(caption[0] != '\0');
+            CHECK(std::string(caption).size() <= 100); // two lines at most under the picture
         }
     }
     CHECK(story::panelCount(-1) == 0);
@@ -61,6 +64,22 @@ TEST_CASE("The story shows each new idea before the levels that need it") {
     };
     CHECK(has(1, story::Scene::PushedAway));
     CHECK(has(2, story::Scene::ColonyShares));
-    CHECK(story::panelCount(1) == 3);
-    CHECK(story::panelCount(2) == 3);
+    CHECK(story::panelCount(1) == story::kMaxPanels);
+    CHECK(story::panelCount(2) == story::kMaxPanels);
+}
+
+TEST_CASE("Nakato does for Kato what he learned to do for her") {
+    const auto at = [](int interlude, story::Scene s) {
+        for (int p = 0; p < story::panelCount(interlude); ++p)
+            if (story::panel(interlude, p).scene == s) return p;
+        return -1;
+    };
+    // Advice first, company second: the order is the point.
+    REQUIRE(at(1, story::Scene::WrongWords) >= 0);
+    CHECK(at(1, story::Scene::SittingTogether) > at(1, story::Scene::WrongWords));
+    // Kato is alone in the dark before the last level; the ending answers it.
+    CHECK(at(3, story::Scene::KatoAlone) >= 0);
+    CHECK(at(story::kEpilogue, story::Scene::TwoShadows) == 0);
+    // The shadow is never beaten: it is still there near the end.
+    CHECK(at(story::kEpilogue, story::Scene::StillHere) >= 0);
 }

@@ -1,5 +1,5 @@
 name: Night Burrow
-hint: In the dark, your paint glows. The colony is waiting with Kato at the end.
+hint: In the dark, your paint glows. Kato is at the far end.
 friend: Kato
 colony: Akello, Jjajja
 ink: 5
