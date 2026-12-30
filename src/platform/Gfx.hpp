@@ -67,12 +67,9 @@ inline void ellipse(Vec2 c, float rx, float ry, Color col, int segments = 28) {
 // ---- The Alba palette: warm murram earth, dawn light, kitenge brights --------
 namespace pal {
 inline constexpr Color kNight = rgb(0x1A1016);     // deepest shadow
-inline constexpr Color kSoilDeep = rgb(0x4A1E14);  // far burrow wall
 inline constexpr Color kSoil = rgb(0x9A4426);      // murram
 inline constexpr Color kSoilLight = rgb(0xC0663A); // sunlit murram crust
 inline constexpr Color kSoilDark = rgb(0x6B2A18);
-inline constexpr Color kRoot = rgb(0x5A3A22);
-inline constexpr Color kLeaf = rgb(0x2F5A2A);
 inline constexpr Color kLeafDark = rgb(0x1C3A1E);
 inline constexpr Color kDawn = rgb(0xFFB35C); // dawn orange
 inline constexpr Color kDawnPink = rgb(0xF27B6B);

@@ -66,7 +66,6 @@ public:
     [[nodiscard]] Vec2 worldToScreen(Vec2 world) const;
     void addShake(float amount);
     Particles& particles() { return particles_; }
-    [[nodiscard]] Vec2 cameraCenter() const { return cam_; }
 
 private:
     void prerenderTiles(const World& world, float pxScale);

@@ -105,7 +105,6 @@ public:
     [[nodiscard]] KizState state() const { return state_; }
     [[nodiscard]] Vec2 center() const { return pos_; }
     [[nodiscard]] Vec2 prevCenter() const { return prevPos_; }
-    [[nodiscard]] float stateTime() const { return stateTime_; }
     [[nodiscard]] bool asleep() const { return state_ == KizState::Sleep; }
     [[nodiscard]] bool shrunk() const { return shrink_.running(); }
     [[nodiscard]] bool full() const { return full_.running(); }
@@ -116,7 +115,6 @@ public:
     [[nodiscard]] float shrinkSecondsLeft() const { return shrink_.remaining(); }
     [[nodiscard]] float scale() const { return scale_; }
     [[nodiscard]] int targetBlockId() const { return targetId_; }
-    [[nodiscard]] Vec2 velocity() const { return vel_; }
     [[nodiscard]] const Body& body() const { return body_; }
 
     /// The solid rectangle while asleep, std::nullopt otherwise.
@@ -136,8 +134,6 @@ private:
     KizState state_ = KizState::Follow;
     Vec2 pos_;
     Vec2 prevPos_;
-    Vec2 vel_;
-    float stateTime_ = 0.0f;
     float bobPhase_ = 0.0f;
     float chompTimer_ = 0.0f;
     float scale_ = 1.0f;

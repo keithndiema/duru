@@ -31,7 +31,6 @@ Kizikiza::Kizikiza(Vec2 spawnCenter) : pos_(spawnCenter), prevPos_(spawnCenter) 
 
 void Kizikiza::enter(KizState s) {
     state_ = s;
-    stateTime_ = 0.0f;
     chompTimer_ = 0.0f;
 }
 
@@ -49,7 +48,6 @@ bool Kizikiza::feed() {
     body_ = Body{};
     body_.box = Rect{pos_.x - kKizBodyW * 0.5f, pos_.y - kKizBodyH * 0.5f, kKizBodyW, kKizBodyH};
     body_.vel = {0.0f, 0.0f};
-    vel_ = {};
     return true;
 }
 
@@ -89,7 +87,6 @@ void Kizikiza::releaseTarget(std::vector<PaintBlock>* blocks) {
 
 void Kizikiza::update(float dt, const View& view, std::vector<GameEvent>& events) {
     prevPos_ = pos_;
-    stateTime_ += dt;
     bobPhase_ += dt;
     if (releasePending_) {
         releaseTarget(view.blocks);
@@ -127,10 +124,8 @@ void Kizikiza::updateFollow(float dt, const View& view) {
     // side when she turns around.
     const Vec2 target{view.nakatoCenter.x - static_cast<float>(view.nakatoFacing) * kKizFollowDX,
                       view.nakatoCenter.y + kKizFollowDY + std::sin(bobPhase_ * 2.2f) * 6.0f};
-    const Vec2 before = pos_;
     pos_.x = damp(pos_.x, target.x, kKizFollowRate, dt);
     pos_.y = damp(pos_.y, target.y, kKizFollowRate, dt);
-    vel_ = (pos_ - before) / dt;
 
     // Hungry? Only when full-size: a shrunken Kizikiza is too weak to hunt.
     if (!shrunk() && view.blocks) {
@@ -157,7 +152,6 @@ void Kizikiza::updateHunt(float dt, const View& view) {
     const float stepLen = kKizHuntSpeed * dt;
     if (dist <= stepLen + 2.0f) {
         pos_ = goal;
-        vel_ = {};
         if (full() && !b->dragged && b->eaten <= 0.0f) {
             // Not hungry: grab the block and pull it AWAY from Nakato.
             dragDir_ = b->rect.center().x >= view.nakatoCenter.x ? 1 : -1;
@@ -175,8 +169,7 @@ void Kizikiza::updateHunt(float dt, const View& view) {
         enter(KizState::Eat);
         return;
     }
-    vel_ = to * (kKizHuntSpeed / dist);
-    pos_ += vel_ * dt;
+    pos_ += to * (kKizHuntSpeed / dist) * dt;
 }
 
 void Kizikiza::updateEat(float dt, const View& view, std::vector<GameEvent>& events) {
@@ -237,7 +230,6 @@ void Kizikiza::updateDrag(float dt, const View& view, std::vector<GameEvent>& ev
     const Vec2 goal{endX, b->rect.center().y - 10.0f};
     pos_.x = damp(pos_.x, goal.x, 16.0f, dt);
     pos_.y = damp(pos_.y, goal.y, 16.0f, dt);
-    vel_ = {static_cast<float>(dragDir_) * kKizDragSpeed, 0.0f};
 
     chompTimer_ -= dt;
     if (chompTimer_ <= 0.0f) {
@@ -256,7 +248,6 @@ void Kizikiza::updateSleep(float dt, const View& view, std::vector<GameEvent>& e
         moveAndCollide(body_, delta, *view.solids);
     }
     pos_ = body_.box.center();
-    vel_ = body_.vel;
 
     const bool fellOut = body_.box.top() > view.levelBottom;
     if (sleep_.tick(dt) || fellOut) {

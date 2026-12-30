@@ -40,11 +40,6 @@ inline float damp(float current, float target, float rate, float dt) {
     return lerpf(current, target, 1.0f - std::exp(-rate * dt));
 }
 
-/// Remap v from [a0,a1] to [b0,b1] (no clamping).
-constexpr float remap(float v, float a0, float a1, float b0, float b1) {
-    return b0 + (v - a0) * (b1 - b0) / (a1 - a0);
-}
-
 /// 0..1 smooth step (Hermite), handy for fades.
 constexpr float smoothstep(float e0, float e1, float x) {
     const float t = clampv((x - e0) / (e1 - e0), 0.0f, 1.0f);

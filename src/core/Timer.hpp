@@ -32,7 +32,6 @@ public:
 
     [[nodiscard]] constexpr bool running() const { return remaining_ > 0.0f; }
     [[nodiscard]] constexpr float remaining() const { return remaining_; }
-    [[nodiscard]] constexpr float duration() const { return duration_; }
 
     /// 1 when just started, 0 when finished (good for countdown rings).
     [[nodiscard]] constexpr float fractionLeft() const {
