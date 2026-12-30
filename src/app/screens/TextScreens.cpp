@@ -102,7 +102,7 @@ const char* const kCredits =
     "Inspiration\nDuru, by Twisted Ramble Games, inspired the idea of a companion shadow. "
     "Alba is not affiliated with Duru or its makers; Alba's characters, art, levels, "
     "story and code are its own.\n\n"
-    "Development assistance\nAI pair-programming with Claude (Anthropic) as a coding mentor\n\n"
+    "Development assistance\nAI pair-programming, as a coding mentor\n\n"
     "Thank you for playing.\nWebale nnyo!";
 
 const char* const kAbout =

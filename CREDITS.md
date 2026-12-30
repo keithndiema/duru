@@ -5,7 +5,7 @@
 | Role | Who |
 |---|---|
 | Design, code, levels | The Alba authors |
-| Development assistance | AI pair-programming with Claude (Anthropic), used as a coding mentor |
+| Development assistance | AI pair-programming, used as a coding mentor |
 
 ## Third-party software and assets
 
