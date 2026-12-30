@@ -33,4 +33,4 @@ format:
 	clang-format -i src/*/*.cpp src/*/*.hpp src/app/screens/*.cpp src/app/screens/*.hpp tests/*.cpp tests/*.hpp
 
 clean:
-	rm -rf $(BUILD) build-logic
+	rm -rf $(BUILD)

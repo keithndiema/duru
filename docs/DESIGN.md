@@ -68,7 +68,7 @@ picture speech bubbles, hearts and balafon sounds.
 
 ## 4. Testing
 
-- **92 automated tests (1,369 checks), all passing.** They cover maths,
+- **93 automated tests (1,414 checks), all passing.** They cover maths,
   physics, painting, Kizikiza's states (including dragging), food and the
   colony, level loading, the story and saving.
 - **Playthrough tests:** a scripted "robot player" completes every level,
@@ -99,7 +99,7 @@ and the burrow gets warmer and lighter as Nakato heals.
 
 ![Level 4: standing on the sleeping shadow](screenshots/level_4.jpg)
 
-The finished game has 8 levels, 9 screens, 9 original characters, 22 sound
+The finished game has 8 levels, 10 screens, 9 original characters, 22 sound
 effects and a looping harp tune. All art and sound are generated in code, so
 the download is small and there are no copyright issues.
 
@@ -140,7 +140,7 @@ Alba's characters, names, story, levels, art, sound and code are its own.
 
 ## Declaration of AI assistance
 
-Alba was built with an AI coding assistant (Claude, by Anthropic) as a mentor
+Alba was built with an AI coding assistant as a mentor
 and pair programmer. It helped with design, code, tests and documentation.
 [LEARNING_GUIDE.md](LEARNING_GUIDE.md) walks through every part of the code so
 you can study and extend it yourself.

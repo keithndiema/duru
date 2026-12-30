@@ -30,6 +30,10 @@ the tests still pass, you didn't break the game.
 * **Member order matters:** in `App.hpp` the window is declared first and
   the screens last, so the screens are destroyed first and the window last.
 
+![The game loop](diagrams/gameloop.png)
+
+![The main classes](diagrams/classes.png)
+
 **Exercises**
 
 1. Add a `--fps` style flag, `--slowmo`, that makes `App::run` pass
@@ -158,6 +162,8 @@ rows stay clear for the touch buttons.
   `std::visit` and `if constexpr`.
 * Platform-specific code behind `#if defined(PLATFORM_ANDROID)`.
 * Safe saving: write to a `.tmp` file, then rename.
+
+![The screens](diagrams/screens.png)
 
 **Exercises**
 

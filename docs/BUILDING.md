@@ -29,7 +29,6 @@ Useful flags:
 ./build/alba --level 3 --frames 120 --screenshot out.png   # headless screenshot
 ./build/alba_tests                       # all unit + playthrough tests
 ALBA_TRACE=1 ./build/alba_tests -tc="Every shipped*" -sc="03*"   # watch the robot play level 3
-make report                              # PDF + DOCX report (needs: sudo dnf install pandoc texlive-xetex)
 ```
 
 ## Windows
@@ -52,7 +51,7 @@ You do **not** need Android Studio or the ~1 GB SDK/NDK. GitHub Actions
 ## Web
 
 `.github/workflows/web.yml` builds with Emscripten and publishes to GitHub
-Pages: `https://keithndiema.github.io/alba/` (once Pages is enabled; see
+Pages: `https://keithndiema.github.io/duru/` (once Pages is enabled; see
 below).
 
 ## Install on your phone
