@@ -23,7 +23,6 @@ namespace alba::story {
 /// What a panel shows. The platform layer knows how to paint each one.
 enum class Scene {
     WakingHeavy,     ///< Nakato curled up in her nest, morning light grey
-    ShadowArrives,   ///< a big Kizikiza looming at the foot of the nest
     TakingTheBrush,  ///< Nakato picks up her brush and looks down the tunnel
     EatenWork,       ///< Nakato paints; the shadow eats it
     SweetRest,       ///< a jackfruit, and a shadow dozing after something sweet

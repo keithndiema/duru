@@ -128,13 +128,6 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         Art::drawNakato({500, kFloor + 2}, p, t);
         break;
     }
-    case Scene::ShadowArrives: {
-        burrow(0.15f, 0.7f);
-        ellipse({420, kFloor + 6}, 170, 34, rgb(0x5E4A30));
-        Art::drawNakato({400, kFloor}, pose(1, 1.9f, t), t);
-        shadow({720, 230 + 8 * std::sin(t * 1.5f)}, 3.2f, 0, t, -0.8f); // looming, huge
-        break;
-    }
     case Scene::TakingTheBrush: {
         burrow(0.3f, 0.85f);
         glow(ctx, {960, 330}, 160, pal::kDawn, 0.8f); // Kato's warm burrow, far away
