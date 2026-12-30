@@ -95,8 +95,10 @@ void Ui::panel(const Rect& r, Color fill, float radius, bool shadow) {
     }
     DrawRectangleRounded(rr(r), round, 12, fill);
     // A soft top highlight gives the panel a hand-made, slightly raised feel.
+    // It fades with the fill, or a see-through panel would show only the highlight.
+    const float shine = 0.10f * static_cast<float>(fill.a) / 255.0f;
     DrawRectangleRounded({r.x + 6, r.y + 4, r.w - 12, std::min(18.0f, r.h * 0.3f)}, 1.0f, 8,
-                         fade(WHITE, 0.10f));
+                         fade(WHITE, shine));
 }
 
 void Ui::kitengeBand(const Rect& r, int palette, float t) {
@@ -379,9 +381,7 @@ void ButtonList::draw(const Ui& ui, float appear) const {
             Ui::icon(b.icon, r.center(), rad * 0.95f, fade(fg, alpha));
             continue;
         }
-        // No shine on see-through buttons: on a dark screen only the shine would show.
-        const bool shine = alpha > 0.5f && b.style != ButtonStyle::Ghost;
-        Ui::panel(r, fade(fill, alpha), std::min(r.h * 0.5f, 26.0f), shine);
+        Ui::panel(r, fade(fill, alpha), std::min(r.h * 0.5f, 26.0f), alpha > 0.5f);
         const float fontSize = std::min(34.0f, r.h * 0.42f) * s;
         if (b.icon != Icon::None && !b.label.empty()) {
             const float iconSize = r.h * 0.42f;
