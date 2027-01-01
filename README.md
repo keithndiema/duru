@@ -64,8 +64,9 @@ Windows, Android, web and release signing: **[docs/BUILDING.md](docs/BUILDING.md
 
 ## On an Android phone
 
-GitHub builds the app on every push. Open **Actions → android → latest green
-run**, download **lumbra-debug-apk**, unzip it and install `lumbra-debug.apk`.
+Download **[lumbra.apk](https://github.com/keithndiema/lumbra/releases/latest/download/lumbra.apk)**
+on the phone and open it. (GitHub also builds the newest version on every push:
+**Actions → android → latest green run → lumbra-apk**.)
 Then work through **[docs/A05_CHECKLIST.md](docs/A05_CHECKLIST.md)**. The game
 has not been confirmed on a real phone yet.
 

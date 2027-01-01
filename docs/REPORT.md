@@ -8,7 +8,7 @@ Kato, a young pangolin who gathers food and paints solid blocks. Umbra, a cloak
 of smoke only Kato can see, follows and eats the paint.
 
 The project has one main aim: to learn C++ by building something complete. It
-was refactored from an earlier game of mine called Alba. The engine, the level
+was refactored from an earlier game of mine. The engine, the level
 loader, the save system and the test approach were kept. The characters, story,
 art, levels and many of the rules are new.
 
