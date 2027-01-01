@@ -1,5 +1,5 @@
 # Build the Android APK in the cloud (no SDK/NDK download on your laptop).
-#  - every push:        debug APK, uploaded as the "lumbra-debug-apk" artifact
+#  - every push:        debug APK, uploaded as the "lumbra-apk" artifact
 #  - tag "v*" pushes:   signed release APK attached to a GitHub Release
 #                       (needs the 4 LUMBRA_* secrets, see README "Release signing")
 name: android
@@ -43,12 +43,12 @@ jobs:
         run: gradle --no-daemon assembleDebug
 
       - name: Rename debug APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk lumbra-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk lumbra.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lumbra-debug-apk
-          path: lumbra-debug.apk
+          name: lumbra-apk
+          path: lumbra.apk
 
       # ---- Release (tags only) --------------------------------------------------
       - name: Decode release keystore
@@ -77,5 +77,5 @@ jobs:
         with:
           files: |
             lumbra-${{ github.ref_name }}.apk
-            lumbra-debug.apk
+            lumbra.apk
           generate_release_notes: true

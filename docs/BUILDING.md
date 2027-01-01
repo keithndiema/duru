@@ -56,15 +56,15 @@ Pages: `https://keithndiema.github.io/lumbra/` (see below).
 ## Install on your phone
 
 1. On GitHub, open **Actions → android → the latest green run**, and
-   download the **lumbra-debug-apk** artifact (a zip of a few MB). Unzip it
-   to get `lumbra-debug.apk`.
+   download the **lumbra-apk** artifact (a zip of a few MB). Unzip it
+   to get `lumbra.apk`.
 2. **Option A: with a USB cable (adb).** One-time setup on the phone:
    *Settings → About phone → Software information*, tap **Build number** 7
    times; then *Settings → Developer options →* **USB debugging** on. Then:
    ```bash
    sudo dnf install android-tools        # provides adb (~5 MB)
    adb devices                           # accept the prompt on the phone
-   adb install -r lumbra-debug.apk
+   adb install -r lumbra.apk
    ```
 3. **Option B: no cable.** Download the APK on the phone (from the GitHub
    Release, or send it to yourself), open it, and allow **Install unknown

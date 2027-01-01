@@ -87,7 +87,7 @@ private:
 };
 
 const char* const kCredits =
-    "LUMBRA\n"
+    "Lumbra\n"
     "a puzzle-platformer about painting your way through heavy days\n\n"
     "An open project for anyone learning C++\n\n"
     "Characters\nKato and Nakato, Mukisa, Apio, Wanjala, Mzee Okello, and Umbra\n\n"
