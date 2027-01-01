@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Ui.cpp — text, panels, icons and buttons for the menus.
+//
+//  paragraph() is a nice small algorithm to read: it adds words to a line for as
+//  long as they fit, then starts a new one.
+// =============================================================================
 #include "platform/Ui.hpp"
 
 #include "core/Easing.hpp"

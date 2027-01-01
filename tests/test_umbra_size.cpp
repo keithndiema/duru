@@ -1,5 +1,24 @@
-// tests/test_umbra_size.cpp — small, medium, large: what changes Umbra's size
-// and what its size changes. Also the barriers only Umbra can clear.
+// =============================================================================
+//  tests/test_umbra_size.cpp — small, medium, large: what changes Umbra's size
+//  and what its size changes. Also the barriers only Umbra can clear.
+//
+//  STOP 12 of 15 on the C++ trail. Next: src/platform/RaylibHandles.hpp
+//
+//  A TEST is a tiny program that checks one promise:
+//
+//      make a world          World w = room("", "# P M ...");
+//      do something to it    stepN(w, 25, go(1));
+//      check the result      CHECK(w.umbra()->size() == UmbraSize::Small);
+//
+//  CHECK notes a failure and carries on. REQUIRE stops that test at once: use it
+//  when the rest would make no sense. Run them all with `make test`, or one with
+//      ./build/lumbra_tests -tc="One long visit*"
+//
+//  TRY: change a number in a CHECK so that it is wrong, and run it. Reading a
+//  failure message calmly is a skill, and this is a safe place to practise.
+//
+//  The last two tests are waiting for you.
+// =============================================================================
 #include "TestUtil.hpp"
 
 #include "game/Tuning.hpp"

@@ -10,11 +10,14 @@ the tests still pass, you didn't break the game.
 
 ---
 
-## New to C++?
+## New to C++? Read the code
 
-Start with **[Learn C++ from this game](CPP_COURSE.md)**. It begins from zero,
-with ten small exercises that check themselves. This guide is the next step:
-it goes through the whole program, and its exercises are bigger.
+The code itself is the course. Open **`src/app/main.cpp`** and follow the trail:
+15 files, in order, each explaining the C++ it uses where the game first needs
+it, and naming the next one. `TRY` marks small changes to make as you go.
+
+This guide is for afterwards. It covers the whole program, phase by phase, with
+bigger exercises.
 
 ## Your two parts
 

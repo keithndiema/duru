@@ -1,3 +1,10 @@
+// =============================================================================
+//  platform/Art.cpp — every texture and character, drawn by code.
+//
+//  Find drawKato or drawUmbra: a character is a list of ellipses, circles and lines
+//  around the point (0, 0), which is then moved, flipped and stretched into place.
+//  Change one number and look: this is the friendliest file to play with.
+// =============================================================================
 #include "platform/Art.hpp"
 
 #include "core/MathUtil.hpp"

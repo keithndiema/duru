@@ -1,3 +1,10 @@
+// =============================================================================
+//  platform/Particles.cpp — dust, sparks, smoke and hearts.
+//
+//  A fixed array of particles is used again and again in a circle: when it is full,
+//  the newest replaces the oldest. No memory is requested while playing, which
+//  keeps the game smooth on a cheap phone.
+// =============================================================================
 #include "platform/Particles.hpp"
 
 #include "core/MathUtil.hpp"

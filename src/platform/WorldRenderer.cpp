@@ -1,3 +1,10 @@
+// =============================================================================
+//  platform/WorldRenderer.cpp — draws the level, from the back to the front.
+//
+//  It may look at the World but never change it (everything is const). The ground
+//  is drawn once into a texture when the level starts, because drawing one picture
+//  is far cheaper than drawing hundreds of tiles sixty times a second.
+// =============================================================================
 #include "platform/WorldRenderer.hpp"
 
 #include "core/Easing.hpp"

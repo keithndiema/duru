@@ -1,3 +1,10 @@
+// =============================================================================
+//  app/screens/Common.cpp — pieces that several screens share: the factory that
+//  makes a screen from its id, the logo and the dawn backdrop.
+//
+//  A FACTORY is a function that decides which class to create. Read after
+//  Screen.hpp (stop 14).
+// =============================================================================
 #include "app/screens/Common.hpp"
 
 #include "core/MathUtil.hpp"

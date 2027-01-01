@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Haptics.cpp — short vibrations on Android, and nothing elsewhere.
+//
+//  Android's vibrator can only be reached through Java, so this file calls Java from
+//  C++ (JNI). It is the most specialised file here. Skip it on a first read.
+// =============================================================================
 #include "platform/Haptics.hpp"
 
 #if defined(PLATFORM_ANDROID)

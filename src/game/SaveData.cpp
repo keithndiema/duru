@@ -1,3 +1,19 @@
+// =============================================================================
+//  game/SaveData.cpp — turning progress into text, and text back into progress.
+//
+//  STOP 6 of 15 on the C++ trail. Next: src/game/Level.hpp
+//
+//  START AT THE BOTTOM of this file, with computeStars: six lines, and the whole
+//  of decision-making is in them. Then read upwards: recordResult, serialize, and
+//  parse last.
+//
+//      int s = 1;                 a variable: it can change later
+//      if (deaths == 0) ++s;      == asks "equal?", ++ adds one
+//      for (int i = 0; i < n; ++i)   start at 0; while i < n; then add one
+//
+//  Counting starts at 0 in C++: a list of 12 things has places 0 to 11.
+//  `SaveData::` before a name means "this is the one that belongs to SaveData".
+// =============================================================================
 #include "game/SaveData.hpp"
 
 #include "core/MathUtil.hpp"
@@ -10,8 +26,9 @@
 namespace lumbra {
 
 std::string SaveData::serialize() const {
+    // An ostringstream is a text you build piece by piece: << adds to the end.
     std::ostringstream os;
-    os << "version=1\n";
+    os << "version=1\n"; // \n is "new line"
     os << "unlocked=" << unlocked << "\n";
     os << "stars=";
     for (int i = 0; i < kMaxLevels; ++i)
@@ -34,7 +51,7 @@ std::string SaveData::serialize() const {
 }
 
 SaveData SaveData::parse(std::string_view text) {
-    SaveData d;
+    SaveData d; // starts with every default, so a damaged file still gives a playable game
     const auto parseList = [](std::string_view v, auto& arr, auto lo, auto hi) {
         std::size_t i = 0;
         std::size_t start = 0;
@@ -114,10 +131,12 @@ bool SaveData::recordResult(int levelIndex, int starCount, float seconds, int le
     return improved;
 }
 
+// TRY: give a star for two restarts or fewer. Which test in tests/test_save.cpp
+// notices? Should the test change, or your idea?
 int computeStars(int deaths, float seconds, float parSeconds) {
-    int s = 1;
-    if (deaths == 0) ++s;
-    if (seconds <= parSeconds) ++s;
+    int s = 1;                      // one star for finishing
+    if (deaths == 0) ++s;           // one more for no restarts
+    if (seconds <= parSeconds) ++s; // one more for being quick
     return s;
 }
 

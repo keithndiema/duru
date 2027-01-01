@@ -1,3 +1,9 @@
+// =============================================================================
+//  game/Story.cpp — the order of the story, as data.
+//
+//  No clever code: a table. When something can be a table instead of a pile of
+//  ifs, it is easier to read, to change and to test.
+// =============================================================================
 #include "game/Story.hpp"
 
 #include "core/MathUtil.hpp"

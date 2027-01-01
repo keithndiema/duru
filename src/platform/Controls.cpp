@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Controls.cpp — turns keys, mouse and fingers into what Kato should do.
+//
+//  Each finger has an id, and a button remembers which finger pressed it. That is
+//  how you can run with one thumb and jump with the other.
+// =============================================================================
 #include "platform/Controls.hpp"
 
 #include "core/MathUtil.hpp"

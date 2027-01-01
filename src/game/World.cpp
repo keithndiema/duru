@@ -1,3 +1,19 @@
+// =============================================================================
+//  game/World.cpp — one level, alive: everything that happens in 1/60 second.
+//
+//  STOP 11 of 15 on the C++ trail. Next: tests/test_umbra_size.cpp
+//
+//  A long file, so do not read it from the top. Find World::step and read it like
+//  a table of contents: platforms move, Kato moves, Umbra thinks, eaten blocks go
+//  away, gates open. Then follow the one call you are most curious about.
+//
+//  What to notice:
+//   * World::tryPaint asks one question at a time and leaves early with the
+//     reason. Early returns keep code flat and easy to read.
+//   * std::remove_if with a lambda is "throw out every block that...".
+//   * Nothing here draws or plays a sound. It only writes down what happened, as
+//     events. That is why the tests can run the whole game without a window.
+// =============================================================================
 #include "game/World.hpp"
 
 #include "core/MathUtil.hpp"
@@ -123,6 +139,7 @@ Rect World::snapPaintRect(const Rect& raw) {
 }
 
 float World::paintCost(const Rect& r) {
+    // TRY: make paint cost twice as much. Which levels can still be finished?
     return r.area() * kInkPerPixelArea;
 }
 

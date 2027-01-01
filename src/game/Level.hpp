@@ -29,6 +29,21 @@
 //                         pressers: Okello   (names for W tiles, left to right)
 //                         dark: 12    (columns from 12 on are in darkness)
 // =============================================================================
+//
+//  STOP 7 of 15 on the C++ trail. Next: src/game/LevelParser.cpp
+//
+//  Open assets/levels/03_the_smoke.txt beside this file: this is what that text
+//  becomes. There is almost no code here, only a careful description of a level.
+//  Choosing good types is half of programming.
+//
+//      enum class TileType { Empty, Soil, ... }   exactly one of these, by name
+//      std::vector<Vec2> food                     a list that can grow
+//      std::optional<Vec2> umbraSpawn             a place, or nothing at all
+//      std::string name                           text
+//
+//  <Vec2> says what is inside: a list OF positions. These come from the standard
+//  library, and every C++ program uses them.
+// =============================================================================
 #pragma once
 
 #include "core/Rect.hpp"

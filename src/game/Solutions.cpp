@@ -1,3 +1,9 @@
+// =============================================================================
+//  game/Solutions.cpp — how the robot player finishes each level.
+//
+//  Read one beside its level file: it is a list of steps in plain words. The same
+//  scripts prove in the tests that no level is impossible. Your level needs one.
+// =============================================================================
 #include "game/Solutions.hpp"
 
 #include <cmath>

@@ -6,6 +6,24 @@
 //      "line 9, col 14: unknown tile character 'x'"
 //  rather than a mysteriously broken level.
 // =============================================================================
+//
+//  STOP 8 of 15 on the C++ trail. Next: src/game/Physics.cpp
+//
+//  The longest function so far, but it is only six steps, numbered below. Read
+//  the numbers first, then one step at a time.
+//
+//      switch (c) { case '#': ... break; }   jump to the line that matches
+//      const auto x = ...                    let the compiler work out the type
+//      [&](int c) { ... }                    a LAMBDA: a small function without a
+//                                            name, made on the spot. [&] lets it
+//                                            use the variables around it.
+//
+//  It answers with a std::variant: EITHER a Level OR a LevelError. The caller has
+//  to look which one came back, so a mistake cannot be ignored by accident.
+//
+//  TRY: put a letter Z in a level file and start the game. Who noticed, and did
+//  the message tell you where to look? Then find the line below that wrote it.
+// =============================================================================
 #include "game/LevelParser.hpp"
 
 #include "core/StringUtil.hpp"

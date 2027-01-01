@@ -1,3 +1,11 @@
+// =============================================================================
+//  core/Synth.cpp — every sound in the game, worked out as numbers.
+//
+//  A sound is a long list of numbers, 22,050 of them for each second: the position of
+//  the loudspeaker over time. The plucked strings use Karplus-Strong: a burst of
+//  noise goes round a short loop and is averaged a little each time, like a real
+//  string losing its brightness.
+// =============================================================================
 #include "core/Synth.hpp"
 
 #include "core/MathUtil.hpp"

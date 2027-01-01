@@ -7,6 +7,21 @@
 //
 //  Convention: (x, y) is the TOP-LEFT corner, y grows DOWNWARDS (screen style).
 // =============================================================================
+//
+//  STOP 4 of 15 on the C++ trail. Next: src/core/Timer.hpp
+//
+//  Types can use other types: a Rect speaks in Vec2. Two new ideas:
+//
+//      const Rect& o     a REFERENCE: borrow the caller's Rect, do not copy it.
+//                        const: and promise not to change it.
+//      static            belongs to the type, not to one object, so you call it
+//                        as Rect::fromCorners(a, b).
+//
+//  Read `overlaps` slowly. That one line decides whether Kato is standing on
+//  something, touching thorns, or picking up food. && means "and".
+//  TRY: draw two rectangles on paper that do NOT overlap. Which of the four parts
+//  of the condition is false? Is there always at least one?
+// =============================================================================
 #pragma once
 
 #include "core/Vec2.hpp"

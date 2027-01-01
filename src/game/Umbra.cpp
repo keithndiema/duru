@@ -1,3 +1,24 @@
+// =============================================================================
+//  game/Umbra.cpp — what Umbra does, one small function per state.
+//
+//  STOP 10 of 15 on the C++ trail. Next: src/game/World.cpp
+//
+//  Read the drawing at the top of Umbra.hpp first. Then start at Umbra::update:
+//  it looks at the state and calls the one function that handles it. That is a
+//  STATE MACHINE, and it is how most game characters think.
+//
+//  POINTERS. findBlock answers with `PaintBlock*`, the ADDRESS of a block:
+//
+//      PaintBlock* b = findBlock(...);
+//      if (!b) ...        nullptr means "there is none", so always check first
+//      b->age             follow the address, then reach inside
+//
+//  Why does Umbra remember a block's `id` and not its address? Because the list
+//  of blocks moves things around when one is removed, and an old address would
+//  then point at the wrong block. That bug is hard to find, so we avoid it.
+//
+//  One function here is left empty for you: Umbra::landedOn.
+// =============================================================================
 #include "game/Umbra.hpp"
 
 #include "core/MathUtil.hpp"
@@ -95,6 +116,8 @@ PaintBlock* Umbra::nearestHuntable(std::vector<PaintBlock>& blocks) const {
         // A full shadow only cares about paint it has not pushed away yet,
         // and it leaves half-eaten blocks alone until it is hungry again.
         if (full() && (b.dragged || b.eaten > 0.0f)) continue;
+        // TRY: make Umbra want the FARTHEST block. You need two changes: this
+        // comparison, and the value bestD starts with. Why both?
         if (d < bestD) {
             bestD = d;
             best = &b;
@@ -109,6 +132,8 @@ void Umbra::releaseTarget(std::vector<PaintBlock>* blocks) {
     targetId_ = -1;
 }
 
+// `dt` is the time since the last step, in seconds (1/60). Everything that moves
+// or counts down is multiplied by it.
 void Umbra::update(float dt, const View& view, std::vector<GameEvent>& events) {
     prevPos_ = pos_;
     bobPhase_ += dt;

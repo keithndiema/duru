@@ -1,3 +1,9 @@
+// =============================================================================
+//  app/LevelLibrary.cpp — loads every level file at start-up.
+//
+//  A broken level does not stop the game: its error message is kept, and shown on
+//  its card in the level menu. Read after LevelParser.cpp (stop 8).
+// =============================================================================
 #include "app/LevelLibrary.hpp"
 
 #include "game/LevelParser.hpp"

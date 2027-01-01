@@ -11,6 +11,19 @@
 //  Vec2 and stay testable without a window. The platform layer converts
 //  Vec2 <-> raylib's Vector2 in one place (platform/RaylibConvert.hpp).
 // =============================================================================
+//
+//  STOP 3 of 15 on the C++ trail. Next: src/core/Rect.hpp
+//
+//  A `struct` glues values together into a NEW TYPE. A position is two numbers
+//  that belong together, so we make them one thing:
+//
+//      Vec2 kato{100, 556};      // make one
+//      kato.x = 120;             // reach inside with a dot
+//
+//  A function inside a struct is a MEMBER FUNCTION. It already knows its own x
+//  and y:  kato.length().  The word `const` after its brackets is a promise:
+//  "calling me does not change this object". The compiler holds us to it.
+// =============================================================================
 #pragma once
 
 #include <cmath>
@@ -21,15 +34,20 @@ struct Vec2 {
     float x = 0.0f;
     float y = 0.0f;
 
+    // CONSTRUCTORS run when one is made. The first makes (0, 0). The second fills
+    // in x and y; the part after the colon sets the members directly.
     constexpr Vec2() = default;
     constexpr Vec2(float xIn, float yIn) : x(xIn), y(yIn) {}
 
+    // Teach + what it means for a Vec2. Now `position + step` simply works.
     constexpr Vec2 operator+(Vec2 o) const { return {x + o.x, y + o.y}; }
     constexpr Vec2 operator-(Vec2 o) const { return {x - o.x, y - o.y}; }
     constexpr Vec2 operator*(float s) const { return {x * s, y * s}; }
     constexpr Vec2 operator/(float s) const { return {x / s, y / s}; }
     constexpr Vec2 operator-() const { return {-x, -y}; }
 
+    // += changes this object itself, so there is no `const` after the brackets.
+    // `*this` means "this very object"; returning it allows a += b += c.
     constexpr Vec2& operator+=(Vec2 o) {
         x += o.x;
         y += o.y;

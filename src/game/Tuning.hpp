@@ -23,6 +23,8 @@ inline constexpr float kPlayerW = 30.0f;
 inline constexpr float kPlayerH = 40.0f;
 
 // ---- Kato: running ------------------------------------------------------------
+// TRY: change a number here, build and play. This is how the game was made to
+// feel right. Then run `make test`: the robot player is less forgiving than you.
 inline constexpr float kRunSpeed = 290.0f;
 inline constexpr float kGroundAccel = 3000.0f;
 inline constexpr float kGroundDecel = 3600.0f;

@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Audio.cpp — plays the sounds that core/Synth.cpp worked out.
+//
+//  Each sound has a few "voices", so that two quick footsteps can overlap instead
+//  of cutting each other off.
+// =============================================================================
 #include "platform/Audio.hpp"
 
 #include "core/MathUtil.hpp"

@@ -79,9 +79,16 @@ has not been confirmed on a real phone yet.
 | `src/app` | the main loop and the screens |
 | `tests` | unit tests and level playthroughs |
 
-## Learning C++ with it
+## Learn C++ by reading it
 
-- **[docs/CPP_COURSE.md](docs/CPP_COURSE.md)**: start here. Eleven lessons from zero, each with an exercise that checks itself.
+The code is written to teach. Open **[src/app/main.cpp](src/app/main.cpp)** and
+follow the trail of 15 files. Each one explains the C++ it uses where the game
+first needs it, suggests a small change to `TRY`, and names the next file. You
+can start without knowing any C++.
+
+More, when you want it:
+
+- **[exercises/](exercises/README.md)**: ten tiny programs to practise on, which check themselves.
 - **[docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md)**: a tour of the code, with exercises.
 - **[docs/REPORT.md](docs/REPORT.md)**: the design, the algorithms, the tests and the limits.
 - **[docs/DEMO_NOTES.md](docs/DEMO_NOTES.md)**: a five-minute demonstration.

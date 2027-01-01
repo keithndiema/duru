@@ -1,3 +1,10 @@
+// =============================================================================
+//  core/StringUtil.cpp — small helpers for text: trim, split into lines, read a
+//  number.
+//
+//  parseInt and parseFloat answer with std::optional: a number, or nothing when the
+//  text was not one. A std::string_view looks at text without copying it.
+// =============================================================================
 #include "core/StringUtil.hpp"
 
 #include <cctype>

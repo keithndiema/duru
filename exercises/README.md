@@ -23,7 +23,8 @@ says `TODO` until every line says `ok`.
 | 8 | templates | `clampv` in `src/core/MathUtil.hpp` |
 | 9 | finding bugs | `tests/test_physics.cpp` |
 
-New to C++? Follow [the course](../docs/CPP_COURSE.md): it says which to do when.
+These are extra practice. The real course is the code: start at
+[src/app/main.cpp](../src/app/main.cpp) and follow its trail.
 
 **How to get the most from them**
 

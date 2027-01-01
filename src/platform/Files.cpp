@@ -1,3 +1,10 @@
+// =============================================================================
+//  platform/Files.cpp — reading levels, and saving progress, on every system.
+//
+//  #if defined(...) chooses code while COMPILING: the phone, the browser and the
+//  desktop each get only their own version. Saving writes a second file first and
+//  then renames it, so a crash half-way cannot destroy your progress.
+// =============================================================================
 #include "platform/Files.hpp"
 
 #include <raylib.h>
@@ -33,12 +40,16 @@ constexpr const char* kAssetPrefix = "assets/";
 // so the save goes to localStorage instead. It is small, synchronous and
 // kept per site. If storage is blocked (some private modes), the game still
 // runs; it just cannot remember progress.
+//
+// This part is JavaScript inside C++. clang-format does not know that and would
+// break it (it once turned === into == =), so it is switched off here.
+// clang-format off
 EM_JS_DEPS(lumbra_save, "$stringToNewUTF8");
 
 EM_JS(char*, lumbra_read_save, (), {
     try {
         const text = window.localStorage.getItem("lumbra.save");
-        return text == = null ? 0 : stringToNewUTF8(text);
+        return text === null ? 0 : stringToNewUTF8(text);
     } catch (e) {
         return 0;
     }
@@ -52,6 +63,7 @@ EM_JS(int, lumbra_write_save, (const char* text), {
         return 0;
     }
 });
+// clang-format on
 #else
 constexpr const char* kAssetPrefix = "assets/";
 std::string savePath() {

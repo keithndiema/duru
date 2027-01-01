@@ -16,6 +16,24 @@
 //  structs. The App applies commands between frames, so a screen never
 //  deletes itself while its own code is still running.
 // =============================================================================
+//
+//  STOP 14 of 15 on the C++ trail. Next: src/app/App.cpp
+//
+//  Find `class Screen` near the bottom. The title, the level and the pause menu
+//  are all different, yet the main loop treats them alike. How?
+//
+//      virtual void update(...) = 0;     every screen MUST write its own
+//      class TitleScreen final : public Screen     "a TitleScreen IS a Screen"
+//      void update(...) override         "this is my version of it"
+//
+//  Calling screen->update(...) then runs the right one. `override` makes the
+//  compiler check that you really matched the original.
+//
+//  A std::unique_ptr<Screen> OWNS a screen and deletes it when it goes away: the
+//  idea from stop 13, ready-made. You will not find `delete` anywhere in our code.
+//
+//  TRY: open src/app/screens/TextScreens.cpp, and add a line to the About text.
+// =============================================================================
 #pragma once
 
 #include "core/Letterbox.hpp"

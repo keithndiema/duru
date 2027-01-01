@@ -1,3 +1,9 @@
+// =============================================================================
+//  game/Autopilot.cpp — plays a level from a script, like a robot with a gamepad.
+//
+//  std::visit looks at which kind of action comes next, and runs the lambda written
+//  for that kind. If you add an action and forget its lambda, it will not compile.
+// =============================================================================
 #include "game/Autopilot.hpp"
 
 #include <algorithm>
