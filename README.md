@@ -81,7 +81,7 @@ has not been confirmed on a real phone yet.
 
 ## Learning C++ with it
 
-- **[exercises/](exercises/README.md)**: seven small exercises that check themselves (`make exercise N=1`).
+- **[docs/CPP_COURSE.md](docs/CPP_COURSE.md)**: start here. Eleven lessons from zero, each with an exercise that checks itself.
 - **[docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md)**: a tour of the code, with exercises.
 - **[docs/REPORT.md](docs/REPORT.md)**: the design, the algorithms, the tests and the limits.
 - **[docs/DEMO_NOTES.md](docs/DEMO_NOTES.md)**: a five-minute demonstration.

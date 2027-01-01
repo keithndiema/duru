@@ -1,10 +1,10 @@
 # C++ exercises
 
-Seven small files, each about one idea that Lumbra really uses. They do not
+Ten small files, each about one idea that Lumbra really uses. They do not
 need the game or raylib, so each one builds in a second or two.
 
 ```bash
-make exercise N=1      # build and run exercise 1
+make exercise N=0      # build and run exercise 0
 ```
 
 A new exercise prints `TODO` next to what is missing. Write the code where it
@@ -12,6 +12,7 @@ says `TODO` until every line says `ok`.
 
 | N | Idea | Then read, in the game |
 |---|---|---|
+| 0 | variables, `if`, loops, text | `computeStars` in `src/game/SaveData.cpp` |
 | 1 | functions, references, `const` | `World::paintCost` in `src/game/World.cpp` |
 | 2 | classes and private data | `Countdown` in `src/core/Timer.hpp` |
 | 3 | `enum class` and `switch` | `Umbra::update` in `src/game/Umbra.cpp` |
@@ -19,6 +20,10 @@ says `TODO` until every line says `ok`.
 | 5 | RAII, destructors, moving | `src/platform/RaylibHandles.hpp` |
 | 6 | virtual functions, `std::unique_ptr` | `src/app/Screen.hpp` |
 | 7 | `std::optional`, `std::variant` | `parseLevel` in `src/game/LevelParser.cpp` |
+| 8 | templates | `clampv` in `src/core/MathUtil.hpp` |
+| 9 | finding bugs | `tests/test_physics.cpp` |
+
+New to C++? Follow [the course](../docs/CPP_COURSE.md): it says which to do when.
 
 **How to get the most from them**
 
@@ -27,7 +32,7 @@ says `TODO` until every line says `ok`.
 3. Answer the questions in the comments out loud, as if Mr. Buri had asked.
 4. Write the code yourself. An AI assistant can explain an error or review your attempt, but if it writes the answer, you have practised nothing.
 
-When all seven are done, you are ready for the two real parts in
+When all ten are done, you are ready for the two real parts in
 [the learning guide](../docs/LEARNING_GUIDE.md): Startle and level 8.
 
 ## Can you explain it?

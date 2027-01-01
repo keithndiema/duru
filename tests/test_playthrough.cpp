@@ -53,7 +53,7 @@ World playOut(const Level& lvl, const Script& script, int maxFrames) {
 TEST_CASE("Every shipped level is solved by its scripted playthrough") {
     const auto files =
         parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
-    REQUIRE(files.size() == 10);
+    REQUIRE(files.size() >= 10);
     for (const auto& file : files) {
         SUBCASE(file.c_str()) {
             const auto solution = solutionFor(file);

@@ -10,11 +10,11 @@ the tests still pass, you didn't break the game.
 
 ---
 
-## Warm up first
+## New to C++?
 
-[exercises/](../exercises/README.md) has seven small C++ exercises taken from
-this game. Each builds in a second or two and tells you when it is right:
-`make exercise N=1`.
+Start with **[Learn C++ from this game](CPP_COURSE.md)**. It begins from zero,
+with ten small exercises that check themselves. This guide is the next step:
+it goes through the whole program, and its exercises are bigger.
 
 ## Your two parts
 
@@ -128,10 +128,10 @@ rows stay clear for the touch buttons.
 **Exercises**
 
 1. **Add a level.** Copy `assets/levels/01_first_harvest.txt` to
-   `09_my_level.txt`, change it, and add it to `levels.txt`. The test
+   `11_my_level.txt`, change it, and add it to the end of `levels.txt`. The test
    "Every shipped level is solved…" will now **fail**: add a solution
    script for it in `src/game/Solutions.cpp` until it passes. (Use
-   `LUMBRA_TRACE=1 ./build/lumbra_tests -tc="Every*" -sc="09*"` to watch your
+   `LUMBRA_TRACE=1 ./build/lumbra_tests -tc="Every*" -sc="11*"` to watch your
    robot.)
 2. **Add a tile type:** springy mushrooms `S` that bounce Kato up. Add
    `TileType::Spring`, parse `'S'`, and in `World::updatePlayer`, if Kato
@@ -175,11 +175,10 @@ rows stay clear for the touch buttons.
    Add `UmbraState::Sulk`, update `stateName`, the renderer's `UmbraPose::mood`
    and the diagram in `docs/diagrams/umbra.mmd`, and add a test to
    `tests/test_drag.cpp` that it does not move during that second.
-2. Read `Umbra::updateDrag`. Change `kUmbraDragMax` to 3 tiles and run the
-   tests. Which ones fail? Why does level 3 still need at least 6 tiles?
-3. Make **ink refill slowly** (0.1 ink per second, up to the budget). Which
-   negative test should now fail, and is that a problem for the level's
-   lesson?
+2. Read `Umbra::updateDrag`. Change `kUmbraDragMax` to 1 tile and run the
+   tests. Which ones fail, and what does each one expect?
+3. Make **ink refill slowly** (0.1 ink per second, up to the budget). Do all
+   the levels still pass? Which level becomes too easy if the player waits?
 4. Painted blocks currently cost area. Try "cost = perimeter / 4". Which
    levels still pass their tests?
 

@@ -77,7 +77,7 @@ TEST_CASE("The level index lists files in order, skipping comments") {
 TEST_CASE("Every shipped level parses") {
     const auto files =
         parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
-    CHECK(files.size() == 10);
+    CHECK(files.size() >= 10);
     for (const auto& f : files) {
         CAPTURE(f);
         auto r = parseLevel(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/" + f));
