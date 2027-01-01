@@ -212,8 +212,14 @@ void WorldRenderer::prerenderTiles(const World& world, float pxScale) {
                                 const float len = 7.0f + 7.0f * hash01(c * 3 + k, r, 97);
                                 DrawLineEx({x0 + static_cast<float>(k) * 2.0f, t.y},
                                            {x0 + static_cast<float>(k) * 2.0f + lean, t.y - len},
-                                           1.6f, k % 2 ? rgb(0x5E7F2E) : rgb(0x7C9A3A));
+                                           1.6f, k % 2 ? rgb(0x5E9A34) : rgb(0x84B53C));
                             }
+                        } else if (pick < 0.34f) { // a young matooke plant
+                            for (int k = 0; k < 5; ++k)
+                                Art::drawBananaLeaf({t.x + 24, t.y - 4},
+                                                    34.0f + 8.0f * hash01(c, k, 9),
+                                                    -kPi * (0.15f + 0.175f * static_cast<float>(k)),
+                                                    k % 2 ? pal::kMatooke : pal::kLeafDark);
                         } else if (pick < 0.40f) { // a sweet-potato vine with heart leaves
                             const float x0 = t.x + 4 + 10 * hash01(c, r, 98);
                             DrawSplineSegmentBezierQuadratic({x0, t.y}, {x0 + 14, t.y - 12},
@@ -329,6 +335,11 @@ void WorldRenderer::onEvents(const World& world) {
         case EventType::Woke:
             particles_.smoke(e.pos, 2.0f);
             break;
+        case EventType::Grew:
+            upset_ = 1.4f;
+            addShake(0.25f);
+            if (world.umbra()) particles_.smoke(world.umbra()->center(), 3.0f);
+            break;
         case EventType::Shrunk:
             glad_ = 2.0f;
             particles_.hearts(e.pos + Vec2{0, -40}, 6);
@@ -388,6 +399,13 @@ void WorldRenderer::update(const World& world, float dt) {
     squashVel_ += accel * dt;
     squashX_ += squashVel_ * dt;
     squashY_ = 1.0f / std::max(0.5f, squashX_); // keep the "volume" constant
+
+    // Colour drains out of the world as Umbra grows, and returns as it shrinks.
+    const float goal = !world.umbra()                               ? 0.0f
+                       : world.umbra()->size() == UmbraSize::Large  ? 1.0f
+                       : world.umbra()->size() == UmbraSize::Medium ? 0.45f
+                                                                    : 0.1f;
+    drain_ = damp(drain_, world.status() == WorldStatus::Won ? 0.0f : goal, 1.8f, dt);
 
     const Player& p = world.player();
     const float speed = std::fabs(p.body.vel.x);
@@ -461,7 +479,7 @@ void WorldRenderer::drawBackground(const Letterbox& lb) const {
                            {x, y, w, static_cast<float>(tex.height)}, {0, 0}, 0, tint);
     };
     // Mood: early chapters see the burrow grey and cold; it warms as Kato heals.
-    const Color wallTint = mix(rgb(0x8A8FA8), WHITE, mood_.warmth);
+    const Color wallTint = mix(rgb(0x8A8FA8), WHITE, mood_.warmth * (1.0f - 0.7f * drain_));
     layer(art_.farWall(), 0.25f, 0.0f, wallTint);
     layer(art_.midLayer(), 0.55f, 0.0f, fade(wallTint, 0.85f));
     EndMode2D();
@@ -514,8 +532,21 @@ void WorldRenderer::drawGatesAndPlates(const World& world) const {
     }
     for (int r = 0; r < l.rows; ++r)
         for (int c = 0; c < l.cols; ++c) {
-            if (l.at(c, r) != TileType::Plate) continue;
+            const bool heavy = l.at(c, r) == TileType::HeavyPlate;
+            if (l.at(c, r) != TileType::Plate && !heavy) continue;
             const Rect t = Level::tileRect(c, r);
+            if (heavy) { // stone, on thick springs: it looks like it needs real weight
+                const float down = world.platePressed() ? 6.0f : 0.0f;
+                DrawRectangleRec({t.x, t.bottom() - 10, t.w, 10}, pal::kInk);
+                for (int k = 0; k < 3; ++k)
+                    DrawRectangleRec({t.x + 8 + static_cast<float>(k) * 13.0f,
+                                      t.bottom() - 14 + down, 6, 12 - down},
+                                     rgb(0x8A8F98));
+                DrawRectangleRounded({t.x, t.bottom() - 26 + down, t.w, 16}, 0.3f, 4, pal::kInk);
+                DrawRectangleRounded({t.x + 2, t.bottom() - 24 + down, t.w - 4, 12}, 0.3f, 4,
+                                     world.platePressed() ? pal::kGood : rgb(0x7C8088));
+                continue;
+            }
             const float press = world.platePressed() ? 5.0f : 0.0f;
             DrawRectangleRounded({t.x + 2, t.bottom() - 12, t.w - 4, 12}, 0.4f, 4, pal::kInk);
             DrawRectangleRounded({t.x + 5, t.bottom() - 16 + press, t.w - 10, 10}, 0.4f, 4,
@@ -545,10 +576,40 @@ void WorldRenderer::drawPlatforms(const World& world, float alpha) const {
     }
 }
 
+void WorldRenderer::drawBarrier(const Rect& whole, const Rect& left, bool trembling) const {
+    // A knot of dry, grey brambles with ember seeds: the same colours as Umbra,
+    // so it looks like something only Umbra would want.
+    if (left.w < 2.0f) return;
+    const float shiver = trembling ? std::sin(time_ * 45.0f) * 1.5f : 0.0f;
+    DrawRectangleRec({left.x + shiver, left.y, left.w, left.h}, fade(pal::kShadow, 0.85f));
+    const int n = static_cast<int>(whole.h / 16.0f);
+    for (int i = 0; i < n; ++i) {
+        const float y = whole.y + 8.0f + static_cast<float>(i) * 16.0f;
+        const float a = 10.0f * (hash01(i, 3) - 0.5f);
+        const float x0 = left.x + shiver;
+        DrawSplineSegmentBezierQuadratic({x0, y + a},
+                                         {left.center().x + shiver, y - 14.0f * hash01(i, 5)},
+                                         {left.right() + shiver, y - a}, 4.0f, rgb(0x5C5566));
+        DrawSplineSegmentBezierQuadratic({x0, y - 6},
+                                         {left.center().x + shiver, y + 16.0f * hash01(i, 6)},
+                                         {left.right() + shiver, y + 6}, 3.0f, pal::kShadowEdge);
+        const float ex = whole.x + whole.w * (0.2f + 0.6f * hash01(i, 8));
+        if (ex > left.x && ex < left.right())
+            DrawCircleV(
+                {ex + shiver, y}, 2.6f,
+                fade(pal::kEmber, 0.55f + 0.35f * std::sin(time_ * 2.0f + static_cast<float>(i))));
+    }
+    DrawRectangleLinesEx({left.x + shiver, left.y, left.w, left.h}, 2.0f, pal::kNight);
+}
+
 void WorldRenderer::drawBlocks(const World& world) const {
     const auto& kz = world.umbra();
     for (const auto& b : world.blocks()) {
         Rect s = b.solidRect();
+        if (b.barrier) {
+            drawBarrier(b.rect, s, b.beingEaten);
+            continue;
+        }
         // Pop in with a little overshoot when freshly painted.
         const float pop = ease::outBack(clampv(b.age / 0.25f, 0.0f, 1.0f));
         const Vec2 c = s.center();
@@ -588,8 +649,7 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
     const float hugT = won ? clampv(world.statusTime() / 0.4f, 0.0f, 1.0f) : 0.0f;
 
     // Friends (goal + helpers) and the colony face Kato and wave when she is near.
-    const auto drawPal = [&](Vec2 foot, Friend who, const char* name, float hugAmount,
-                             float cheer) {
+    const auto drawPal = [&](Vec2 foot, Friend who, float hugAmount, float cheer) {
         CritterPose pose;
         pose.facing = kfoot.x < foot.x ? -1.0f : 1.0f;
         const float near = clampv(1.0f - std::fabs(kfoot.x - foot.x) / (4 * kTile), 0.0f, 1.0f);
@@ -603,21 +663,20 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
         const float hop = cheer > 0.0f ? std::fabs(std::sin(cheer * 7.0f)) * 10.0f : 0.0f;
         ellipse({foot.x, foot.y - 1}, 26, 5, fade(pal::kNight, 0.3f)); // contact shadow
         Art::drawFriend({foot.x, foot.y - hop}, who, pose, time_);
-        // Name tag
-        const Vec2 m = ui_.measure(name, 18);
-        const Rect tag{foot.x - m.x * 0.5f - 10, foot.y - 86, m.x + 20, 28};
-        DrawRectangleRounded(rr(tag), 1.0f, 8, fade(pal::kCream, 0.9f));
-        ui_.text(name, {foot.x, tag.y + 5}, 18, pal::kInk, Align::Center);
         return near;
     };
     const Level& l = world.level();
-    for (const auto& h : world.helpers())
-        drawPal(h.foot, friendFromName(h.name.c_str()), h.name.c_str(), h.hugTime > 0 ? 1.0f : 0.0f,
-                0.0f);
+    for (const auto& h : world.helpers()) {
+        const bool listens = h.visit == Visit::Listens;
+        const float near = drawPal(h.foot, friendFromName(h.name.c_str()),
+                                   listens && h.hugTime > 0 ? 1.0f : 0.0f, 0.0f);
+        const float show = h.hugTime > 0 ? 1.0f : clampv(near * 1.8f - 0.2f, 0.0f, 1.0f);
+        Art::drawBubble({h.foot.x, h.foot.y - 74}, listens ? Bubble::Listens : Bubble::Presses,
+                        show, time_ + h.foot.x);
+    }
     // The colony: each one "says" what they would like, in a picture bubble.
     for (const auto& m : world.colony()) {
-        const float near =
-            drawPal(m.foot, friendFromName(m.name.c_str()), m.name.c_str(), 0.0f, m.cheer);
+        const float near = drawPal(m.foot, friendFromName(m.name.c_str()), 0.0f, m.cheer);
         Bubble what = Bubble::Hello;
         if (m.fed)
             what = Bubble::Thanks;
@@ -628,7 +687,12 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
         const float show = m.cheer > 0.0f ? 1.0f : clampv(near * 1.8f - 0.2f, 0.0f, 1.0f);
         Art::drawBubble({m.foot.x, m.foot.y - 92}, what, show, time_ + m.foot.x);
     }
-    drawPal(l.friendFoot, friendFromName(l.friendName.c_str()), l.friendName.c_str(), hugT, 0.0f);
+    drawPal(l.friendFoot, friendFromName(l.friendName.c_str()), hugT, 0.0f);
+    if (!won && !world.hasEnoughFood()) { // the exit asks for food, in a picture
+        const float near = std::fabs(kfoot.x - l.friendFoot.x) / (5 * kTile);
+        Art::drawBubble({l.friendFoot.x, l.friendFoot.y - 74}, Bubble::NeedFood,
+                        clampv(1.5f - near, 0.0f, 1.0f), time_);
+    }
 
     // Food for the colony
     for (const auto& f : world.food())
@@ -646,8 +710,8 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
                 {kbox.center().x - static_cast<float>(p.facing) * 10.0f, kbox.center().y - 4}, kc,
                 time_, kz->isSmall() ? 0.5f : 1.0f);
         UmbraPose kp;
-        kp.scale = kz->scale() * mood_.shadowScale; // drawn bigger when Kato feels heavier
-        kp.mood = static_cast<int>(kz->state());    // the enum order matches UmbraPose::mood
+        kp.scale = kz->scale(); // its size is a rule of the game now, not only a mood
+        kp.mood = static_cast<int>(kz->state()); // the enum order matches UmbraPose::mood
         kp.full = kz->full();
         kp.lookX = clampv((kbox.center().x - kc.x) / 80.0f, -1.0f, 1.0f);
         kp.chew = std::fabs(std::sin(time_ * 14.0f));
@@ -868,6 +932,8 @@ void WorldRenderer::draw(const World& world, float alpha, const Letterbox& lb,
     // Mood overlays: a cold blue-grey wash and a little dimness in the heavy chapters.
     if (mood_.warmth < 1.0f)
         DrawRectangle(0, 0, 1280, 720, fade(rgb(0x3A4660), (1.0f - mood_.warmth) * 0.28f));
+    if (drain_ > 0.01f) // a grey veil pulls every colour towards ash
+        DrawRectangle(0, 0, 1280, 720, fade(rgb(0x5E5C62), drain_ * 0.42f));
     if (mood_.light < 1.0f)
         DrawRectangle(0, 0, 1280, 720, fade(pal::kNight, (1.0f - mood_.light) * 0.9f));
     const Texture2D& v = art_.vignette();

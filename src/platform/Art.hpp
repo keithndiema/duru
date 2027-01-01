@@ -20,8 +20,11 @@
 
 namespace lumbra {
 
-/// A face. Mole rats have tiny eyes, so feelings are drawn mostly with the
-/// brow line, the eye shape and a small mouth under the snout.
+/// Which animal: the body is shared, the details on top differ.
+enum class Species { Pangolin, Hare, Hedgehog, Bushbaby, Tortoise, CaneRat };
+
+/// A face. The eyes are small, so feelings are drawn mostly with the brow
+/// line, the eye shape and a small mouth under the snout.
 enum class Expression { Neutral, Sad, Happy, Determined, Surprised };
 
 /// Everything needed to draw Kato (or a friend) in one pose.
@@ -39,9 +42,9 @@ struct CritterPose {
     Expression expression = Expression::Neutral;
 };
 
-/// Everyone Kato meets. Nakato (her twin brother) and her friends wait at the
-/// ends of levels; Jjajja, Opio and Akello live in the colony along the way.
-enum class Friend { Nakato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello };
+/// Everyone Kato meets: Nakato (Kato's twin), three friends and their teacher.
+/// Jjajja, Opio and Akello are villagers for levels that use 'C' tiles.
+enum class Friend { Nakato, Mukisa, Apio, Wanjala, Okello, Jjajja, Opio, Akello };
 Friend friendFromName(const char* name);
 
 /// What a speech bubble shows. The colony talks in pictures, not words.
@@ -50,6 +53,9 @@ enum class Bubble {
     WantsFood, ///< a tuber: "are you carrying food?"
     Trade,     ///< tuber -> paint: "share food and I'll share paint"
     Thanks,    ///< a heart
+    Listens,   ///< an ear and a small heart: "I am listening"
+    Presses,   ///< a pointing hand and jagged marks: scolding, or "cheer up!"
+    NeedFood,  ///< an empty basket: "not enough food yet"
 };
 
 struct UmbraPose {
@@ -75,8 +81,8 @@ public:
     [[nodiscard]] const Texture2D& soilNoise() const { return soilNoise_.get(); }
 
     // ---- characters (all static: they only need the pose) ----------------------
-    static void drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shade,
-                            float time);
+    static void drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shade, float time,
+                            Species species = Species::CaneRat);
     static void drawKato(Vec2 foot, const CritterPose& pose, float time);
     static void drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time);
     static void drawUmbra(Vec2 center, const UmbraPose& pose, float time);

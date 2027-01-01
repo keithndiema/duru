@@ -74,6 +74,8 @@ private:
     void drawGatesAndPlates(const World& world) const;
     void drawPlatforms(const World& world, float alpha) const;
     void drawBlocks(const World& world) const;
+    /// `whole` is the barrier as built, `left` is what Umbra has not eaten yet.
+    void drawBarrier(const Rect& whole, const Rect& left, bool trembling) const;
     void drawCharacters(const World& world, float alpha) const;
     void drawRoots() const;
     void drawLightMap(const World& world, float alpha, const Letterbox& lb);
@@ -116,6 +118,7 @@ private:
     float zedTimer_ = 0.0f;
     float moteTimer_ = 0.0f;
     float deathFlash_ = 0.0f;
+    float drain_ = 0.0f; ///< 0 = full colour, 1 = ash grey (follows Umbra's size)
     float upset_ = 0.0f; ///< > 0 while Kato watches her work being eaten or pushed
     float glad_ = 0.0f;  ///< > 0 after something kind happens
     bool paintMode_ = false;
