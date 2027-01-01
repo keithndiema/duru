@@ -10,6 +10,12 @@ the tests still pass, you didn't break the game.
 
 ---
 
+## Warm up first
+
+[exercises/](../exercises/README.md) has seven small C++ exercises taken from
+this game. Each builds in a second or two and tells you when it is right:
+`make exercise N=1`.
+
 ## Your two parts
 
 Two things are left for you to write yourself. Everything around them is ready.

@@ -933,7 +933,9 @@ void WorldRenderer::draw(const World& world, float alpha, const Letterbox& lb,
     if (mood_.warmth < 1.0f)
         DrawRectangle(0, 0, 1280, 720, fade(rgb(0x3A4660), (1.0f - mood_.warmth) * 0.28f));
     if (drain_ > 0.01f) // a grey veil pulls every colour towards ash
-        DrawRectangle(0, 0, 1280, 720, fade(rgb(0x5E5C62), drain_ * 0.42f));
+        DrawRectangle(
+            0, 0, 1280, 720,
+            fade(rgb(0x5E5C62), drain_ * (world.level().darkFromCol >= 0 ? 0.10f : 0.30f)));
     if (mood_.light < 1.0f)
         DrawRectangle(0, 0, 1280, 720, fade(pal::kNight, (1.0f - mood_.light) * 0.9f));
     const Texture2D& v = art_.vignette();

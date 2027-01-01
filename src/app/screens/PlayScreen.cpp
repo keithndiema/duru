@@ -262,7 +262,7 @@ private:
             UmbraPose p;
             p.scale = scale;
             p.mood = mood;
-            p.sleepFraction = 1.0f;
+            p.sleepFraction = 0.0f;
             Art::drawUmbra(c, p, time_);
         };
         const auto chevron = [&](Vec2 at, Vec2 dir) {
@@ -280,7 +280,7 @@ private:
         } else if (what == "jump") {
             kato.airborne = true;
             Art::drawKato({c.x - 2, c.y + 18 - 8 * std::fabs(std::sin(time_ * 3))}, kato, time_);
-            chevron({c.x + 38, c.y}, {0, -1});
+            chevron({c.x + 30, c.y - 26}, {0, -1});
         } else if (what == "food") {
             Art::drawTuber(c, time_, 1.5f);
         } else if (what == "exit") {
@@ -479,7 +479,7 @@ private:
             ui.text(toast_.c_str(), {640, r.y + 11}, 24, fade(pal::kCream, a), Align::Center);
         }
         if (pilot_) {
-            ui.text("AUTOPLAY - the verified solution", {640, 150}, 18, fade(pal::kCream, 0.8f),
+            ui.text("AUTOPLAY - the verified solution", {640, 176}, 18, fade(pal::kCream, 0.8f),
                     Align::Center, true);
         }
     }

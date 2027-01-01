@@ -60,20 +60,8 @@ float Ui::paragraph(const std::string& s, Rect box, float size, Color color, Ali
         y += size * lineGap;
         line.clear();
     };
-    for (std::size_t i = 0; i <= s.size(); ++i) {
-        const char c = i < s.size() ? s[i] : ' ';
-        if (c == '\n') {
-            if (!word.empty()) line += (line.empty() ? "" : " ") + word;
-            word.clear();
-            flush();
-            if (i + 1 < s.size() && s[i + 1] == '\n') y += size * 0.5f;
-            continue;
-        }
-        if (c != ' ') {
-            word += c;
-            continue;
-        }
-        if (word.empty()) continue;
+    const auto addWord = [&]() {
+        if (word.empty()) return;
         const std::string candidate = line.empty() ? word : line + " " + word;
         if (measure(candidate.c_str(), size).x > box.w && !line.empty()) {
             flush();
@@ -82,6 +70,20 @@ float Ui::paragraph(const std::string& s, Rect box, float size, Color color, Ali
             line = candidate;
         }
         word.clear();
+    };
+    for (std::size_t i = 0; i <= s.size(); ++i) {
+        const char c = i < s.size() ? s[i] : ' ';
+        if (c == '\n') {
+            addWord();
+            flush();
+            if (i + 1 < s.size() && s[i + 1] == '\n') y += size * 0.5f;
+            continue;
+        }
+        if (c != ' ') {
+            word += c;
+            continue;
+        }
+        addWord();
     }
     flush();
     return y - box.y;

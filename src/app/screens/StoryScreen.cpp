@@ -97,7 +97,7 @@ void shadow(Vec2 c, float scale, int mood, float t, float lookX = 0.5f) {
     k.mood = mood;
     k.lookX = lookX;
     k.chew = std::fabs(std::sin(t * 9));
-    k.sleepFraction = 1.0f;
+    k.sleepFraction = 0.0f; // no countdown ring in the pictures
     Art::drawUmbra(c, k, t);
 }
 
@@ -160,8 +160,10 @@ void hillside(const AppContext& ctx, float t, bool sunrise) {
         sky(ctx, 270, t);
     } else {
         DrawRectangleGradientV(0, 0, static_cast<int>(W), 300, rgb(0x7FB9D6), rgb(0xE8E3B8));
-        glow(ctx, {180, 90}, 190, rgb(0xFFF0B0), 0.8f);
+        glow(ctx, {180, 90}, 190, rgb(0xFFF0B0), 0.28f);
+        DrawCircleV({180, 90}, 44, rgb(0xFFF3C4));
     }
+    DrawRectangle(0, 268, static_cast<int>(W), 140, rgb(0x6FA04A));
     ellipse({180, 400}, 420, 170, rgb(0x6FA04A));
     ellipse({820, 410}, 470, 190, rgb(0x5B8F3F));
     for (int i = 0; i < 5; ++i) // terraces
@@ -321,12 +323,12 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
         burrow(0.2f, 0.75f);
         thought({610, 165}, 620, 270, {300, 320});
         // In the thought, Kato is a stone, and the friends must carry it.
-        ellipse({610, 112}, 96, 52, pal::kNight);
-        ellipse({610, 109}, 90, 47, rgb(0x7C7A86));
+        ellipse({610, 118}, 126, 56, pal::kNight);
+        ellipse({610, 115}, 120, 51, rgb(0x7C7A86));
         kato(610, 1, 0.9f, t, E::Sad, -1, 78);
-        friendAt(Friend::Mukisa, 500, 1, 1.05f, t, E::Sad, 232);
-        friendAt(Friend::Apio, 610, 1, 1.05f, t, E::Sad, 236);
-        friendAt(Friend::Nakato, 720, -1, 1.05f, t, E::Sad, 232);
+        friendAt(Friend::Mukisa, 520, 1, 1.05f, t, E::Sad, 214);
+        friendAt(Friend::Apio, 610, 1, 1.05f, t, E::Sad, 220);
+        friendAt(Friend::Nakato, 700, -1, 1.05f, t, E::Sad, 214);
         shadow({130, 235}, 2.4f, 0, t, 0.8f);
         kato(260, 1, 1.9f, t, E::Sad);
         break;
@@ -458,6 +460,7 @@ void paintScene(const AppContext& ctx, Scene scene, float t) {
     }
     case Scene::SmallBesideUs: {
         sky(ctx, 300, t);
+        DrawRectangle(0, 300, static_cast<int>(W), static_cast<int>(H) - 300, rgb(0x426E2E));
         ellipse({500, 560}, 900, 260, rgb(0x4B7C34));
         friendAt(Friend::Apio, 150, 1, 1.4f, t, E::Happy, 350);
         friendAt(Friend::Mukisa, 270, 1, 1.4f, t, E::Happy, 334);

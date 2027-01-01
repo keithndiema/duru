@@ -337,10 +337,13 @@ void Art::drawCritter(Vec2 foot, const CritterPose& pose, Color skin, Color shad
         for (int e = 0; e < 2; ++e) {
             const float x = 9.0f + static_cast<float>(e) * 6.0f;
             const float flop = std::sin(pose.runPhase + static_cast<float>(e)) * 3.0f * run;
-            for (int pass = 0; pass < 3; ++pass)
-                DrawLineEx({x, -38 + bob}, {x - 6 - flop, -62 + bob + flop},
-                           pass == 0 ? 10.0f : (pass == 1 ? 7.0f : 3.0f),
-                           pass == 0 ? line : (pass == 1 ? skin : pal::kDawnPink));
+            for (int pass = 0; pass < 3; ++pass) {
+                const float wide = pass == 0 ? 10.0f : (pass == 1 ? 7.0f : 2.6f);
+                const Color col = pass == 0 ? line : (pass == 1 ? skin : pal::kDawnPink);
+                const Vector2 tip{x - 6 - flop, -60 + bob + flop};
+                DrawLineEx({x, -38 + bob}, tip, wide, col);
+                DrawCircleV(tip, wide * 0.5f, col);
+            }
         }
     if (species == Species::Bushbaby)
         for (int e = -1; e <= 1; e += 2) {
@@ -668,8 +671,9 @@ void Art::drawUmbra(Vec2 c, const UmbraPose& p, float time) {
                        {static_cast<float>(e) * 7.0f + 4, -3}, 2.4f,
                        fade(pal::kEmber, (0.45f + 0.15f * std::sin(time * 1.8f)) * a));
         // Countdown ring: how long until Umbra wakes.
-        DrawRing({0, 0}, 38.0f, 42.0f, -90.0f, -90.0f + 360.0f * p.sleepFraction, 40,
-                 fade(pal::kFfene, 0.85f * a));
+        if (p.sleepFraction > 0.0f)
+            DrawRing({0, 0}, 38.0f, 42.0f, -90.0f, -90.0f + 360.0f * p.sleepFraction, 40,
+                     fade(pal::kFfene, 0.85f * a));
         rlPopMatrix();
         return;
     }
@@ -710,16 +714,16 @@ void Art::drawUmbra(Vec2 c, const UmbraPose& p, float time) {
         ellipse({0, 10}, 6.5f + 4.0f * p.chew, 5.5f + 4.0f * p.chew, fade(pal::kEmber, 0.75f * a));
     }
     // Darkness under the hood, then the eyes: they flare when it wants something.
-    ellipse({p.lookX * 4.0f, -13}, 11.5f, 9.5f, fade(rgb(0x08070C), a));
+    ellipse({p.lookX * 3.0f, -13}, 12.5f, 9.5f, fade(rgb(0x08070C), a));
     const float flare = p.mood == 1 || p.mood == 4 ? 1.35f : (p.full ? 0.75f : 1.0f);
     const float flicker = 0.9f + 0.1f * std::sin(time * 11.0f);
     const float blink = std::fmod(time, 4.3f) < 0.12f ? 0.15f : 1.0f;
     const float eyeH = (p.full ? 1.6f : (p.mood == 1 ? 2.2f : 3.1f)) * blink;
     for (int e = -1; e <= 1; e += 2) {
-        const Vec2 ec{static_cast<float>(e) * 5.4f + p.lookX * 5.0f, -13.5f};
-        ellipse(ec, 6.0f * flare, (eyeH + 3.0f) * flare, fade(pal::kEmber, 0.28f * flicker * a));
-        ellipse(ec, 3.2f * flare, eyeH * flare, fade(pal::kEmber, flicker * a));
-        ellipse(ec, 1.5f * flare, eyeH * 0.55f * flare, fade(rgb(0xFFE0A0), a));
+        const Vec2 ec{static_cast<float>(e) * 6.4f + p.lookX * 4.0f, -13.5f};
+        ellipse(ec, 4.8f * flare, (eyeH + 2.0f) * flare, fade(pal::kEmber, 0.22f * flicker * a));
+        ellipse(ec, 2.6f * flare, eyeH * flare, fade(pal::kEmber, flicker * a));
+        ellipse(ec, 1.1f * flare, eyeH * 0.5f * flare, fade(rgb(0xFFE0A0), a));
     }
     rlPopMatrix();
 }

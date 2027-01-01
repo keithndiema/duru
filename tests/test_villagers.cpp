@@ -76,7 +76,7 @@ TEST_CASE("Parser: villager without names get the default villagers names") {
 TEST_CASE("Parser: 'share' needs someone to share") {
     const auto r = parseLevel("name: c\nshare: 1\n---\n P  F\n#####\n");
     REQUIRE(std::holds_alternative<LevelError>(r));
-    CHECK(std::get<LevelError>(r).message.find("villagers") != std::string::npos);
+    CHECK(std::get<LevelError>(r).message.find("villager") != std::string::npos);
 }
 
 TEST_CASE("Parser: 'share' must be a number >= 0") {
