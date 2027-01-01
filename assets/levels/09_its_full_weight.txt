@@ -1,4 +1,5 @@
 name: Its Full Weight
+show: big, ffene, sleep, plate
 friend: Wanjala
 pressers: Okello
 need: 3

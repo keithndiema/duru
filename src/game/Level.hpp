@@ -24,6 +24,7 @@
 //
 //  Optional header keys:  helpers: Mukisa     colony: Jjajja, Opio
 //                         share: 1    (ink a colony member gives for one tuber)
+//                         show: brush, block, jump   (the hint, as pictures)
 //                         need: 3     (food to gather before the exit counts)
 //                         umbra: small | medium | large   (its size at the start)
 //                         pressers: Okello   (names for W tiles, left to right)
@@ -73,11 +74,12 @@ struct Level {
     std::string name;
     std::string hint;
     std::string friendName = "Nakato";
-    float ink = 0.0f;         ///< budget in tile-areas
-    int need = 0;             ///< food to gather before the exit counts
-    float parSeconds = 30.0f; ///< finish faster than this for the time star
-    int darkFromCol = -1;     ///< columns >= this are in darkness (-1 = none)
-    float shareInk = 0.0f;    ///< ink each colony member gives in return for a tuber
+    float ink = 0.0f;              ///< budget in tile-areas
+    std::vector<std::string> show; ///< the picture hint: a row of small symbols
+    int need = 0;                  ///< food to gather before the exit counts
+    float parSeconds = 30.0f;      ///< finish faster than this for the time star
+    int darkFromCol = -1;          ///< columns >= this are in darkness (-1 = none)
+    float shareInk = 0.0f;         ///< ink each colony member gives in return for a tuber
 
     // --- grid ---------------------------------------------------------------
     int cols = 0;

@@ -1,4 +1,5 @@
 name: Together
+show: listens, small, plate
 friend: Nakato
 helpers: Mukisa, Wanjala
 need: 4

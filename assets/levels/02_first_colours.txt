@@ -1,4 +1,5 @@
 name: First Colours
+show: brush, block, jump
 friend: Mukisa
 need: 2
 ink: 3

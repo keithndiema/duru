@@ -1,6 +1,7 @@
 # Build output
 build*/
 out/
+pictures/
 cmake-build-*/
 *.o
 *.a

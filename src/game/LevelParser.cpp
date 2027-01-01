@@ -17,6 +17,11 @@ namespace lumbra {
 
 namespace {
 
+/// Words allowed in a level's `show:` line. PlayScreen draws a picture for each.
+constexpr std::string_view kHintSymbols[] = {
+    "move",  "jump",  "food",  "exit",    "brush", "block",   "umbra",   "big",
+    "small", "ffene", "sleep", "barrier", "plate", "listens", "presses", "fast"};
+
 constexpr int kMaxCols = 120;
 constexpr int kMaxRows = 40;
 
@@ -89,6 +94,12 @@ LevelParseResult parseLevel(std::string_view text) {
             helperNames = splitNames(value);
         } else if (key == "pressers") {
             presserNames = splitNames(value);
+        } else if (key == "show") {
+            level.show = splitNames(value);
+            for (const auto& word : level.show)
+                if (std::find(std::begin(kHintSymbols), std::end(kHintSymbols), word) ==
+                    std::end(kHintSymbols))
+                    return makeError(lineNo, 0, "unknown hint symbol '" + word + "'");
         } else if (key == "need") {
             const auto v = str::parseInt(value);
             if (!v || *v < 0) return makeError(lineNo, 0, "need must be a whole number >= 0");

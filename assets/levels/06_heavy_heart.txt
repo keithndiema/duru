@@ -1,4 +1,5 @@
 name: Heavy Heart
+show: ffene, sleep, plate
 friend: Apio
 need: 2
 ink: 0

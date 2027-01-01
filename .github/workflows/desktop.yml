@@ -30,14 +30,12 @@ jobs:
           fi
       - name: Unit + playthrough tests
         run: ./build/lumbra_tests --duration=true
-      - name: Smoke test - render the title and level 8 headlessly
-        run: |
-          xvfb-run -a -s "-screen 0 1280x720x24" ./build/lumbra --screen title --frames 60 --screenshot title.png
-          xvfb-run -a -s "-screen 0 1280x720x24" ./build/lumbra --level 8 --autoplay --frames 200 --screenshot level8.png
+      - name: Smoke test - draw every screen, level and story page headlessly
+        run: tools/smoke_pictures.sh pictures
       - uses: actions/upload-artifact@v4
         with:
           name: linux-screenshots
-          path: "*.png"
+          path: pictures
 
   windows:
     runs-on: windows-2022

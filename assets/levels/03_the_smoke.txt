@@ -1,4 +1,5 @@
 name: The Smoke
+show: block, umbra, fast
 friend: Apio
 need: 2
 ink: 7

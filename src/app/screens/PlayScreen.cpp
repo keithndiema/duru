@@ -13,6 +13,7 @@
 #include "core/MathUtil.hpp"
 #include "game/Solutions.hpp"
 #include "game/Story.hpp"
+#include "game/Tuning.hpp"
 #include "game/World.hpp"
 #include "platform/Art.hpp"
 #include "platform/Audio.hpp"
@@ -197,26 +198,20 @@ private:
                 break;
             case EventType::FruitCollected:
                 a.play(Sfx::Fruit);
-                if (!toldFeed_) showToast("A ffene! Press FEED near Umbra");
-                toldFeed_ = true;
                 break;
             case EventType::Fed:
                 a.play(Sfx::Sleep);
                 ctx.haptic(20);
-                showToast("Umbra is asleep - heavy and solid!");
                 break;
             case EventType::FeedFailed:
                 a.play(Sfx::PaintFail, 0.4f);
-                showToast(world_->player().fruit == 0 ? "Find a ffene (jackfruit) first"
-                                                      : "Get closer to Umbra");
                 break;
             case EventType::Woke:
                 a.play(Sfx::Wake);
                 break;
             case EventType::Shrunk:
                 a.play(Sfx::Shrink);
-                for (const auto& h : world_->helpers())
-                    if (h.hugTime > 1.0f) showToast("A hug from " + h.name + "! Umbra shrinks");
+                ctx.haptic(20);
                 break;
             case EventType::Grew:
                 a.play(Sfx::Wake, 0.8f, 0.7f);
@@ -241,42 +236,94 @@ private:
                 break;
             case EventType::Full:
                 a.play(Sfx::Full, 0.7f);
-                if (!toldFull_ && !world_->blocks().empty())
-                    showToast("Umbra is full - now it pushes paint away");
-                toldFull_ = true;
                 break;
             case EventType::Shove:
                 a.play(Sfx::Shove, 0.5f, rng.range(0.9f, 1.1f));
                 ctx.haptic(6);
-                if (!toldShove_) showToast("Umbra is full - it pushes your paint away!");
-                toldShove_ = true;
                 break;
             case EventType::FoodCollected:
                 a.play(Sfx::Tuber, 0.8f, rng.range(0.97f, 1.04f));
                 ctx.haptic(10);
-                if (!toldFood_ && !world_->colony().empty())
-                    showToast("A tuber! Someone in the colony would love it");
-                toldFood_ = true;
                 break;
             case EventType::Shared:
                 a.play(Sfx::Share);
                 ctx.haptic(30);
-                for (const auto& m : world_->colony())
-                    if (m.cheer > 1.5f) {
-                        char msg[96];
-                        if (e.strength > 0.0f)
-                            std::snprintf(msg, sizeof msg, "%s shares %.1f paint with you",
-                                          m.name.c_str(), static_cast<double>(e.strength));
-                        else
-                            std::snprintf(msg, sizeof msg, "You shared a tuber with %s",
-                                          m.name.c_str());
-                        showToast(msg);
-                    }
                 break;
             case EventType::Greet:
                 a.play(Sfx::Greet, 0.5f);
                 break;
             }
+        }
+    }
+
+    /// One picture of the hint strip, centred on `c` in a box about 90 px wide.
+    void drawHintSymbol(AppContext& ctx, const std::string& what, Vec2 c) const {
+        const auto umbra = [&](float scale, int mood) {
+            UmbraPose p;
+            p.scale = scale;
+            p.mood = mood;
+            p.sleepFraction = 1.0f;
+            Art::drawUmbra(c, p, time_);
+        };
+        const auto chevron = [&](Vec2 at, Vec2 dir) {
+            const Vec2 side{-dir.y, dir.x};
+            const Vec2 tip = at + dir * 9.0f;
+            DrawLineEx(rv(at + side * 9.0f), rv(tip), 5, pal::kTeal);
+            DrawLineEx(rv(at - side * 9.0f), rv(tip), 5, pal::kTeal);
+        };
+        CritterPose kato;
+        kato.runPhase = time_ * 9.0f;
+        if (what == "move") {
+            kato.runAmount = 1.0f;
+            Art::drawKato({c.x - 2, c.y + 22}, kato, time_);
+            chevron({c.x + 36, c.y}, {1, 0});
+        } else if (what == "jump") {
+            kato.airborne = true;
+            Art::drawKato({c.x - 2, c.y + 18 - 8 * std::fabs(std::sin(time_ * 3))}, kato, time_);
+            chevron({c.x + 38, c.y}, {0, -1});
+        } else if (what == "food") {
+            Art::drawTuber(c, time_, 1.5f);
+        } else if (what == "exit") {
+            CritterPose p;
+            p.facing = -1.0f;
+            p.expression = Expression::Happy;
+            Art::drawFriend({c.x, c.y + 24}, friendFromName(level().friendName.c_str()), p, time_);
+            Ui::icon(Icon::Heart, {c.x - 30, c.y - 20}, 20, pal::kDawnPink);
+        } else if (what == "brush") {
+            Ui::icon(Icon::Brush, c, 54, pal::kInk);
+        } else if (what == "block") {
+            const Rect b{c.x - 34, c.y - 18, 68, 36};
+            DrawRectangleRounded(rr(b.expanded(3)), 0.12f, 4, pal::kInk);
+            DrawTexturePro(ctx.art.kitenge(1, 1), {0, 0, b.w, b.h}, rr(b), {0, 0}, 0, WHITE);
+        } else if (what == "umbra") {
+            umbra(0.95f, 1);
+        } else if (what == "big") {
+            umbra(1.3f, 0);
+        } else if (what == "small") {
+            umbra(0.5f, 0);
+        } else if (what == "sleep") {
+            umbra(0.8f, 3);
+        } else if (what == "ffene") {
+            Art::drawFfene(c, time_, 1.5f);
+        } else if (what == "barrier") {
+            DrawRectangleRounded({c.x - 16, c.y - 32, 32, 64}, 0.2f, 4, pal::kShadow);
+            for (int i = 0; i < 4; ++i) {
+                const float y = c.y - 24 + 16.0f * static_cast<float>(i);
+                DrawLineEx({c.x - 15, y + 5}, {c.x + 15, y - 5}, 3, rgb(0x5C5566));
+                DrawCircleV({c.x + (i % 2 ? 6.0f : -6.0f), y}, 3, pal::kEmber);
+            }
+        } else if (what == "plate") {
+            const float down = std::fmod(time_, 1.6f) < 0.8f ? 0.0f : 5.0f;
+            DrawRectangleRounded({c.x - 28, c.y + 10, 56, 12}, 0.4f, 4, pal::kInk);
+            DrawRectangleRounded({c.x - 24, c.y + 2 + down, 48, 11}, 0.4f, 4, rgb(0xB87333));
+            chevron({c.x, c.y - 20 + down}, {0, 1});
+        } else if (what == "listens") {
+            Art::drawBubble({c.x, c.y + 30}, Bubble::Listens, 1.0f, time_);
+        } else if (what == "presses") {
+            Art::drawBubble({c.x, c.y + 30}, Bubble::Presses, 1.0f, time_);
+        } else if (what == "fast") {
+            for (int i = 0; i < 3; ++i)
+                chevron({c.x - 26 + 20.0f * static_cast<float>(i), c.y}, {1, 0});
         }
     }
 
@@ -342,23 +389,25 @@ private:
             }
             y += 48;
         }
-        // Umbra status chip
+        // Umbra, in symbols: its size as one, two or three embers, then what it is doing.
         if (const auto& kz = world_->umbra()) {
-            if (kz->state() == UmbraState::Drag)
-                std::snprintf(buf, sizeof buf, "Umbra is pushing your paint");
-            else if (kz->full() && !kz->asleep())
-                std::snprintf(buf, sizeof buf, "Umbra is full  %ds",
-                              static_cast<int>(std::ceil(kz->fullSecondsLeft())));
-            else if (kz->asleep())
-                std::snprintf(buf, sizeof buf, "Umbra sleeps  %ds",
-                              static_cast<int>(std::ceil(kz->sleepSecondsLeft())));
-            else
-                buf[0] = '\0';
-            if (buf[0]) {
-                const Vec2 mm = ui.measure(buf, 20);
-                Ui::panel({20, y, mm.x + 28, 36}, fade(rgb(0x2A1838), 0.8f), 18, false);
-                ui.text(buf, {34, y + 8}, 20, rgb(0xE9E2FF));
+            Ui::panel({20, y, 170, 44}, fade(pal::kShadow, 0.8f), 20, false);
+            for (int i = 0; i < 3; ++i) {
+                const bool on = i <= static_cast<int>(kz->size());
+                DrawCircleV({42.0f + static_cast<float>(i) * 22.0f, y + 22},
+                            5.0f + 2.0f * static_cast<float>(i),
+                            on ? pal::kEmber : fade(pal::kCream, 0.15f));
             }
+            const Vec2 c{156, y + 22};
+            float left = 0.0f;
+            if (kz->asleep()) {
+                left = kz->sleepFractionLeft();
+                ui.text("z", {c.x, c.y - 12}, 22, pal::kCream, Align::Center);
+            } else if (kz->full()) { // a round belly: it will not eat for a while
+                left = kz->fullSecondsLeft() / tuning::kUmbraFullTime;
+                DrawCircleV(rv(c), 7, pal::kCream);
+            }
+            if (left > 0.0f) DrawRing(rv(c), 14, 18, -90, -90 + 360 * left, 32, pal::kFfene);
         }
 
         // Paint mode: a glowing frame and a reminder
@@ -386,7 +435,7 @@ private:
             const float a = std::min(clampv(hintAge_ / 0.6f, 0.0f, 1.0f),
                                      clampv((kCardTime - hintAge_) / 0.6f, 0.0f, 1.0f));
             const int c = story::chapterForLevel(index_);
-            std::snprintf(buf, sizeof buf, "Chapter %d", c + 1);
+            std::snprintf(buf, sizeof buf, "Act %d", c + 1);
             ui.text(buf, {640, 250}, 26, fade(pal::kDawn, a), Align::Center, true);
             ui.text(story::chapters()[static_cast<std::size_t>(c)].title, {640, 286}, 56,
                     fade(pal::kCream, a), Align::Center, true);
@@ -399,17 +448,26 @@ private:
             ease::outCubic(clampv((hintAge_ - hintStart) / 0.5f, 0.0f, 1.0f)) *
             (1.0f -
              ease::inCubic(clampv((hintAge_ - hintStart - kHintDuration) / 0.5f, 0.0f, 1.0f)));
-        if (show > 0.01f && !level().hint.empty()) {
-            const float w = 640;
-            const float h = controls_.touchVisible() ? 96.0f : 120.0f;
+        if (show > 0.01f && !level().show.empty()) {
+            const int n = static_cast<int>(level().show.size());
+            const float w = 120.0f * static_cast<float>(n) + 40.0f;
+            const float h = controls_.touchVisible() ? 112.0f : 136.0f;
             const Rect r{640 - w * 0.5f, -h + (h + 22) * show, w, h};
             Ui::panel(r, fade(pal::kCream, 0.95f), 22, true);
             Ui::kitengeBand({r.x + 16, r.y + 8, r.w - 32, 8}, index_ % 5);
-            ctx.ui.paragraph(level().hint, {r.x + 24, r.y + 24, r.w - 48, 60}, 22, pal::kInk,
-                             Align::Center, 1.3f);
+            for (int i = 0; i < n; ++i) {
+                const float x = r.x + 80.0f + 120.0f * static_cast<float>(i);
+                drawHintSymbol(ctx, level().show[static_cast<std::size_t>(i)], {x, r.y + 66});
+                if (i + 1 < n) { // an arrow to the next picture
+                    const Vec2 tip{x + 69, r.y + 66};
+                    DrawLineEx({tip.x - 16, tip.y}, rv(tip), 4, pal::kInk);
+                    DrawLineEx({tip.x - 7, tip.y - 7}, rv(tip), 4, pal::kInk);
+                    DrawLineEx({tip.x - 7, tip.y + 7}, rv(tip), 4, pal::kInk);
+                }
+            }
             if (!controls_.touchVisible())
-                ui.text("Arrows move - Space jump - Q paint - E feed - R restart - P pause",
-                        {640, r.y + 90}, 15, fade(pal::kInk, 0.7f), Align::Center);
+                ui.text("Arrows  Space  Q paint  E feed  R  P", {640, r.y + 113}, 15,
+                        fade(pal::kInk, 0.7f), Align::Center);
         }
         // Toast
         if (toastTime_ > 0.0f) {
@@ -440,10 +498,6 @@ private:
     int deaths_ = 0;
     bool paintMode_ = false;
     bool completed_ = false;
-    bool toldFeed_ = false;
-    bool toldFull_ = false;
-    bool toldShove_ = false;
-    bool toldFood_ = false;
 };
 
 } // namespace

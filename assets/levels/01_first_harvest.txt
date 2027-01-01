@@ -1,4 +1,5 @@
 name: First Harvest
+show: move, jump, food, exit
 friend: Nakato
 need: 2
 ink: 0

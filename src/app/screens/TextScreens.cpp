@@ -88,37 +88,34 @@ private:
 
 const char* const kCredits =
     "LUMBRA\n"
-    "a puzzle-platformer about keeping your omwoyo up\n\n"
+    "a puzzle-platformer about painting your way through heavy days\n\n"
     "An open project for anyone learning C++\n\n"
-    "Characters\nKato, her twin brother Nakato, Mukisa, Apio, Wanjala,\n"
-    "Jjajja, Opio and Akello of the colony, and Umbra\n\n"
+    "Characters\nKato and Nakato, Mukisa, Apio, Wanjala, Mzee Okello, and Umbra\n\n"
     "Built with\nC++17, raylib 5.5 (zlib licence), CMake, doctest\n\n"
     "Font\nComfortaa by Johan Aakerlund (SIL Open Font License 1.1)\n\n"
     "Art and sound\nAll drawn and synthesised in code. No image or audio files.\n"
     "Music inspired by the tones of the adungu (Ugandan harp).\n"
-    "Colony sounds inspired by the balafon (West African xylophone).\n"
-    "The colony's painted homes borrow from West African earth architecture: "
+    "Village sounds inspired by the balafon (West African xylophone).\n"
+    "The painted homes borrow from West African earth architecture: "
     "the painted walls of Tiebele and the wooden beams of Sahelian mud-brick buildings.\n\n"
-    "Inspiration\nDuru, by Twisted Ramble Games, inspired the idea of a companion shadow. "
-    "Lumbra is not affiliated with Duru or its makers; Lumbra's characters, art, levels, "
-    "story and code are its own.\n\n"
+    "Inspiration\nThe story arc is inspired by Duru, by Twisted Ramble Games. "
+    "Lumbra is not affiliated with Duru or its makers. Its names, characters, art, levels, "
+    "scenes and code are its own.\n\n"
     "Development assistance\nAI pair-programming, as a coding mentor\n\n"
     "Thank you for playing.\nWebale nnyo!";
 
 const char* const kAbout =
-    "Kato carries a brush and a shadow. Umbra follows her everywhere. "
-    "It eats what she makes, and when it is full, it pushes her work out of reach.\n\n"
+    "Kato gathers food, paints, and lately is followed by something nobody else can see. "
+    "Umbra eats what Kato makes. Scolding makes it bigger. So does \"just cheer up\".\n\n"
     "Many people carry a shadow like this: sadness that sticks around, worry "
-    "that will not sleep, tiredness that feels heavy. It is common, it is not "
-    "your fault, and it is not forever.\n\n"
-    "In Lumbra, the shadow never wins by fighting it. Kato finds sweet ffene, "
-    "rests, shares food with the colony, and visits friends. A hug makes the shadow smaller. "
-    "Even a sleeping shadow can become a step to stand on.\n\n"
+    "that will not sleep, tiredness that feels heavy. It is common, and it is not "
+    "your fault.\n\n"
+    "Umbra is never beaten in this game. Kato learns its habits, rests, and lets other people "
+    "come near. Company that listens makes it smaller.\n\n"
     "If you are struggling, talk to someone you trust: a friend, a family "
     "member, a teacher, or your university counselling service. "
     "If you feel unsafe, contact a doctor or local emergency services right away.\n\n"
-    "And check on your friends. Your kindness is someone's dawn.\n\n"
-    "Omwoyo gwo gwa muwendo. Your spirit is precious.";
+    "And check on your friends. You do not need the right words. Sitting there helps.";
 
 class AboutScreen final : public TextPage {
 public:

@@ -1,4 +1,5 @@
 name: Its Appetite
+show: umbra, barrier
 friend: Mukisa
 need: 2
 ink: 3

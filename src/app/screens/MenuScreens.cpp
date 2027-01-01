@@ -170,20 +170,20 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-//  Level select: a 4x2 grid of cards with locks and stars.
+//  Level select: one column per act, two levels in each, with locks and stars.
 // -----------------------------------------------------------------------------
 constexpr int kBack = 100;
-constexpr int kChapterChip = 200; ///< ids 200..203: chapter story buttons
+constexpr int kChapterChip = 200; ///< ids 200..204: chapter story buttons
 
 class LevelSelectScreen final : public Screen {
 public:
     explicit LevelSelectScreen(AppContext& ctx) {
         buttons_.add(kBack, {36, 30, 64, 64}, "", Icon::Back, ButtonStyle::Round);
-        const int n = std::min(ctx.levels.count(), 8);
+        const int n = std::min(ctx.levels.count(), 2 * story::kChapterCount);
         for (int i = 0; i < n; ++i) {
-            const float x = 96.0f + static_cast<float>(i % 4) * 278.0f;
-            const float y = 170.0f + static_cast<float>(i / 4) * 250.0f;
-            Button& b = buttons_.add(i, {x, y, 254, 226}, "", Icon::None, ButtonStyle::Card);
+            const float x = 56.0f + static_cast<float>(i / 2) * 236.0f;
+            const float y = 170.0f + static_cast<float>(i % 2) * 250.0f;
+            Button& b = buttons_.add(i, {x, y, 222, 226}, "", Icon::None, ButtonStyle::Card);
             b.enabled = i < ctx.save.unlocked && ctx.levels.at(i).level.has_value();
         }
         // Chapter chips: replay a chapter's story (once you have reached it).
@@ -192,7 +192,7 @@ public:
             char label[64];
             std::snprintf(label, sizeof label, "%d  %s", c + 1, ch.title);
             Button& b = buttons_.add(kChapterChip + c,
-                                     {96.0f + static_cast<float>(c) * 278.0f, 112, 254, 42}, label,
+                                     {56.0f + static_cast<float>(c) * 236.0f, 112, 222, 42}, label,
                                      Icon::None, ButtonStyle::Ghost);
             b.enabled = ch.firstLevel < ctx.save.unlocked;
         }
@@ -218,7 +218,7 @@ public:
         UiScope ui(ctx.view);
         drawMenuBackdrop(ctx, t_, t_ * 8.0f);
         dimBackground(0.35f);
-        ctx.ui.text("Choose a burrow", {640, 44}, 54, pal::kCream, Align::Center, true);
+        ctx.ui.text("Choose a day", {640, 44}, 54, pal::kCream, Align::Center, true);
         int total = 0;
         for (int s : ctx.save.stars)
             total += s;

@@ -1,4 +1,5 @@
 name: Kind Words
+show: listens, small, block
 friend: Wanjala
 helpers: Mukisa
 pressers: Apio

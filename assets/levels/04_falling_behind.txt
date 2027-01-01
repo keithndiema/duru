@@ -1,4 +1,5 @@
 name: Falling Behind
+show: presses, big, fast
 friend: Wanjala
 pressers: Okello
 need: 2

@@ -77,13 +77,13 @@ TEST_CASE("The level index lists files in order, skipping comments") {
 TEST_CASE("Every shipped level parses") {
     const auto files =
         parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
-    CHECK(files.size() >= 8);
+    CHECK(files.size() == 10);
     for (const auto& f : files) {
         CAPTURE(f);
         auto r = parseLevel(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/" + f));
         if (auto* e = std::get_if<LevelError>(&r)) FAIL(f << ": " << e->toString());
         const Level& l = std::get<Level>(r);
-        CHECK(l.need >=
-              1); // every level asks for some food // every level teaches with a one-line hint
+        CHECK(l.need >= 1);          // every level asks for some food
+        CHECK_FALSE(l.show.empty()); // and hints with pictures
     }
 }

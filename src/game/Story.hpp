@@ -1,14 +1,12 @@
 // =============================================================================
-//  game/Story.hpp — Lumbra's story arc: chapters and the picture-book
-//  interludes shown between them.
+//  game/Story.hpp — Lumbra's story: five acts of two levels each, and the
+//  picture-book interludes shown between them.
 //
-//  The story is told in few words: each interlude is a handful of painted
-//  "panels" (drawn in code by the platform layer) with a line or two under
-//  each. The shadow grows when Kato hides how she feels ("I'm fine") and
-//  shrinks when someone sits with her; in the end she does the same for Nakato.
-// Kato's mood shows in the presentation: early on Umbra looks big
-//  and the burrow is grey and cold; as Kato finds rest and friends, the
-//  shadow is drawn smaller and the colours warm towards dawn.
+//  The story has NO words. Each interlude is a handful of painted panels
+//  (drawn in code by the platform layer), and every beat it shows changes a
+//  rule in the levels that follow: Umbra appears, pressure makes it grow,
+//  listening makes it shrink, its appetite and weight become tools, and in
+//  the end somebody else can finally see it.
 //
 //  Everything here is plain data + lookup functions (no raylib), so the
 //  shape of the story is unit-tested like the rest of the game rules.
@@ -22,43 +20,44 @@ namespace lumbra::story {
 
 /// What a panel shows. The platform layer knows how to paint each one.
 enum class Scene {
-    WakingHeavy,     ///< Kato curled up in her nest, morning light grey
-    TakingTheBrush,  ///< Kato picks up her brush and looks down the tunnel
-    EatenWork,       ///< Kato paints; the shadow eats it
-    SweetRest,       ///< a jackfruit, and a shadow dozing after something sweet
-    PushedAway,      ///< a round, full shadow shoving a painted block out of reach
-    FriendWaves,     ///< Mukisa waving from down the tunnel
-    HugShrinks,      ///< a hug, and the shadow drawn smaller
-    ColonyShares,    ///< the colony's gathering place: tubers passed from paw to paw
-    DeepDark,        ///< the darkest tunnel; only Kato's paint glows
-    GlowingPath,     ///< a trail of glowing blocks leading upwards
-    DawnTogether,    ///< everyone on the surface at sunrise, a small shadow too
-    StillHere,       ///< Kato and the little shadow, side by side, looking at the sun
-    TwinsPainting,   ///< before: Kato and Nakato painting a wall together
-    SmallShadow,     ///< a tiny, almost friendly Umbra beside the nest
-    SayingFine,      ///< "I'm fine", and the shadow behind Kato grows
-    WrongWords,      ///< Nakato bouncing with cheerful advice; Kato looks down
-    SittingTogether, ///< the twins side by side, saying nothing
-    JjajjasShadow,   ///< Jjajja with her own old, small shadow beside her
-    NamingIt,        ///< by the fire, Kato says the shadow's name aloud
-    NakatoAlone,     ///< Nakato in the dark tunnel with a shadow of his own
-    TwoShadows,      ///< the twins together, two small shadows behind them
-    PaintingAgain,   ///< after: Kato painting, the small shadow watching
+    // Act 1: ordinary days
+    GatheringFood, ///< Kato gathers food outside the village
+    TwinsPainting, ///< Kato and Nakato paint a wall; the picture becomes real
+    StoreRuined,   ///< rain has broken the food store open
+    BiggerBaskets, ///< everyone sets off with a far bigger basket
+    // Act 2: falling behind
+    SmallestPile, ///< Kato's pile is the smallest of four
+    Scolded,      ///< Mzee Okello points; Kato looks down
+    SmokeRises,   ///< Kato alone at night, and smoke with two embers behind
+    // Act 3: twisted thoughts
+    HeavyThought, ///< Kato imagines being a stone that the friends must carry
+    PullingAway,  ///< the friends by the fire, Kato walking off into the cold
+    CheerUp,      ///< Apio bounces and beams; Umbra swells
+    Listening,    ///< Mukisa just sits there; Umbra shrinks
+    // Act 4: learning its habits
+    WatchingIt,   ///< Kato studies Umbra and draws what it does
+    ItEatsTheWay, ///< Umbra swallows the brambles that block a tunnel
+    StandingOnIt, ///< Kato stands on the sleeping Umbra to reach a ledge
+    // Act 5: telling someone
+    PaintingUmbra, ///< Kato paints Umbra on the wall
+    NakatoSees,    ///< Nakato looks from the picture to Umbra, and sees it
+    GoingTogether, ///< the twins set off side by side
+    // The ending
+    StoreRefilled, ///< everyone carries food to the mended store
+    SmallBesideUs, ///< sunrise; Umbra is small, among friends, and still there
 };
 
 /// The most panels one interlude can have.
-inline constexpr int kMaxPanels = 5;
+inline constexpr int kMaxPanels = 4;
 
 struct Panel {
     Scene scene;
-    const char* caption;
 };
 
-/// The emotional "weather" of a chapter, used by the renderer.
+/// The emotional "weather" of an act, used by the renderer.
 struct Mood {
-    float shadowScale = 1.0f; ///< how big Umbra is drawn (gameplay unchanged)
-    float warmth = 1.0f;      ///< 0 = grey and cold … 1 = full murram warmth
-    float light = 1.0f;       ///< overall brightness of the burrow
+    float warmth = 1.0f; ///< 0 = grey and cold … 1 = full murram warmth
+    float light = 1.0f;  ///< overall brightness of the burrow
 };
 
 struct Chapter {
@@ -69,7 +68,7 @@ struct Chapter {
     std::array<std::optional<Panel>, kMaxPanels> opening; ///< interlude before the first level
 };
 
-inline constexpr int kChapterCount = 4;
+inline constexpr int kChapterCount = 5;
 
 /// All chapters, in order.
 const std::array<Chapter, kChapterCount>& chapters();
@@ -85,7 +84,7 @@ Mood moodForLevel(int levelIndex);
 bool startsChapter(int levelIndex);
 
 /// The epilogue, shown after the final level.
-const std::array<Panel, 4>& epilogue();
+const std::array<Panel, 2>& epilogue();
 
 /// Interlude ids for the Story screen: 0..kChapterCount-1 are chapter
 /// openings; kEpilogue is the ending.
