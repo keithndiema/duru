@@ -1,0 +1,22 @@
+name: experiments
+# Runs the small changes that the "TRY" comments suggest, to check that they
+# still do what the comments say. Only when the source or the script changes.
+on:
+  pull_request:
+    paths: ["src/**", "tests/**", "tools/try_experiments.sh", ".github/workflows/experiments.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get doctest (the version the tests use)
+        run: |
+          mkdir -p /tmp/doctest
+          url=$(grep -oE 'https://[^ "]*doctest\.h' CMakeLists.txt | head -1)
+          curl -fsSL "$url" -o /tmp/doctest/doctest.h
+      - run: tools/try_experiments.sh /tmp/doctest
