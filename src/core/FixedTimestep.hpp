@@ -17,7 +17,7 @@
 // =============================================================================
 #pragma once
 
-namespace alba {
+namespace lumbra {
 
 class FixedTimestep {
 public:
@@ -52,4 +52,4 @@ private:
     double accumulator_ = 0.0;
 };
 
-} // namespace alba
+} // namespace lumbra

@@ -11,7 +11,7 @@
 
 #include <cmath>
 
-namespace alba::ease {
+namespace lumbra::ease {
 
 inline float outCubic(float t) {
     const float u = 1.0f - t;
@@ -43,4 +43,4 @@ inline float outElastic(float t) {
     return std::pow(2.0f, -10.0f * t) * std::sin((t * 10.0f - 0.75f) * c4) + 1.0f;
 }
 
-} // namespace alba::ease
+} // namespace lumbra::ease

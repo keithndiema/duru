@@ -1,3 +1,19 @@
+// =============================================================================
+//  game/World.cpp — one level, alive: everything that happens in 1/60 second.
+//
+//  STOP 11 of 15 on the C++ trail. Next: tests/test_umbra_size.cpp
+//
+//  A long file, so do not read it from the top. Find World::step and read it like
+//  a table of contents: platforms move, Kato moves, Umbra thinks, eaten blocks go
+//  away, gates open. Then follow the one call you are most curious about.
+//
+//  What to notice:
+//   * World::tryPaint asks one question at a time and leaves early with the
+//     reason. Early returns keep code flat and easy to read.
+//   * std::remove_if with a lambda is "throw out every block that...".
+//   * Nothing here draws or plays a sound. It only writes down what happened, as
+//     events. That is why the tests can run the whole game without a window.
+// =============================================================================
 #include "game/World.hpp"
 
 #include "core/MathUtil.hpp"
@@ -6,7 +22,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 using namespace tuning;
 
@@ -20,8 +36,8 @@ const char* describe(PaintRejection r) {
         return "Too small - drag a bigger shape";
     case PaintRejection::NotEnoughInk:
         return "Not enough ink";
-    case PaintRejection::OverlapsNakato:
-        return "Can't paint on top of Nakato";
+    case PaintRejection::OverlapsKato:
+        return "Can't paint on top of Kato";
     case PaintRejection::Blocked:
         return "Something is in the way";
     case PaintRejection::TooMany:
@@ -41,7 +57,8 @@ World::World(Level level) : level_(std::move(level)) {
     player_.prevBox = player_.body.box;
     ink_ = level_.ink;
     inkCapacity_ = level_.ink;
-    if (level_.kizSpawn) kiz_.emplace(*level_.kizSpawn);
+    if (level_.umbraSpawn)
+        umbra_.emplace(*level_.umbraSpawn, static_cast<UmbraSize>(level_.umbraSize));
 
     for (const auto& spec : level_.platforms) {
         MovingPlatform p;
@@ -54,17 +71,24 @@ World::World(Level level) : level_(std::move(level)) {
     for (const auto& f : level_.fruits)
         fruits_.push_back({f, false});
     for (const auto& h : level_.helpers)
-        helpers_.push_back({h.foot, h.name, 0.0f, 0.0f});
+        helpers_.push_back({h.foot, h.name, h.visit, 0.0f, 0.0f});
     for (const auto& f : level_.food)
         food_.push_back({f, false});
-    for (const auto& c : level_.colony)
-        colony_.push_back({c.foot, c.name});
+    for (const auto& c : level_.villagers)
+        villagers_.push_back({c.foot, c.name});
 
     // Reserve once so step() never allocates (good for a smooth 60 FPS).
     events_.reserve(64);
     scratchSolids_.reserve(128);
     fitScratch_.reserve(64);
-    blocks_.reserve(static_cast<std::size_t>(kMaxBlocks));
+    blocks_.reserve(static_cast<std::size_t>(kMaxBlocks) + level_.barriers.size());
+    for (const Rect& rect : level_.barriers) {
+        PaintBlock b; // a barrier is a block nobody painted, so every block rule applies
+        b.id = nextBlockId_++;
+        b.rect = rect;
+        b.barrier = true;
+        blocks_.push_back(b);
+    }
 }
 
 Rect World::friendRect() const {
@@ -80,7 +104,7 @@ bool World::tileSolid(int col, int row) const {
     return false;
 }
 
-void World::gatherSolids(const Rect& area, std::vector<Solid>& out, bool includeKizikiza) const {
+void World::gatherSolids(const Rect& area, std::vector<Solid>& out, bool includeUmbra) const {
     out.clear();
     const int c0 = static_cast<int>(std::floor(area.left() / kTile)) - 1;
     const int c1 = static_cast<int>(std::floor(area.right() / kTile)) + 1;
@@ -100,8 +124,8 @@ void World::gatherSolids(const Rect& area, std::vector<Solid>& out, bool include
     for (std::size_t i = 0; i < platforms_.size(); ++i)
         if (platforms_[i].rect.overlaps(area))
             out.push_back({platforms_[i].rect, SolidKind::Platform, static_cast<int>(i)});
-    if (includeKizikiza && kiz_)
-        if (auto box = kiz_->solidBox()) out.push_back({*box, SolidKind::Kizikiza, 0});
+    if (includeUmbra && umbra_)
+        if (auto box = umbra_->solidBox()) out.push_back({*box, SolidKind::Umbra, 0});
 }
 
 Rect World::snapPaintRect(const Rect& raw) {
@@ -115,6 +139,7 @@ Rect World::snapPaintRect(const Rect& raw) {
 }
 
 float World::paintCost(const Rect& r) {
+    // TRY: make paint cost twice as much. Which levels can still be finished?
     return r.area() * kInkPerPixelArea;
 }
 
@@ -136,9 +161,9 @@ PaintOutcome World::tryPaint(const Rect& raw, bool commit) {
     if (r.left() < 0 || r.right() > level_.widthPx() || r.top() < 0 ||
         r.bottom() > level_.heightPx())
         return reject(PaintRejection::OutOfBounds);
-    if (r.overlaps(player_.body.box.expanded(2.0f))) return reject(PaintRejection::OverlapsNakato);
+    if (r.overlaps(player_.body.box.expanded(2.0f))) return reject(PaintRejection::OverlapsKato);
     {
-        // Brush reach: distance from Nakato's centre to the nearest point of the block.
+        // Brush reach: distance from Kato's centre to the nearest point of the block.
         const Vec2 c = player_.body.box.center();
         const float nx = clampv(c.x, r.left(), r.right());
         const float ny = clampv(c.y, r.top(), r.bottom());
@@ -159,13 +184,15 @@ PaintOutcome World::tryPaint(const Rect& raw, bool commit) {
                     return reject(PaintRejection::InsideWall);
             }
     }
-    if (static_cast<int>(blocks_.size()) >= kMaxBlocks) return reject(PaintRejection::TooMany);
+    const auto painted = std::count_if(blocks_.begin(), blocks_.end(),
+                                       [](const PaintBlock& b) { return !b.barrier; });
+    if (painted >= kMaxBlocks) return reject(PaintRejection::TooMany);
     for (const auto& b : blocks_)
         if (r.overlaps(b.rect)) return reject(PaintRejection::Blocked);
     for (const auto& p : platforms_)
         if (r.overlaps(p.rect)) return reject(PaintRejection::Blocked);
-    if (kiz_)
-        if (auto box = kiz_->solidBox(); box && r.overlaps(*box))
+    if (umbra_)
+        if (auto box = umbra_->solidBox(); box && r.overlaps(*box))
             return reject(PaintRejection::Blocked);
     if (r.overlaps(friendRect())) return reject(PaintRejection::Blocked);
     if (out.cost > ink_ + 1e-4f) return reject(PaintRejection::NotEnoughInk);
@@ -185,8 +212,8 @@ PaintOutcome World::tryPaint(const Rect& raw, bool commit) {
 }
 
 bool World::canFeed() const {
-    if (!kiz_ || kiz_->asleep() || player_.fruit <= 0) return false;
-    return distance(player_.body.box.center(), kiz_->center()) <= kKizFeedRange;
+    if (!umbra_ || umbra_->asleep() || player_.fruit <= 0) return false;
+    return distance(player_.body.box.center(), umbra_->center()) <= kUmbraFeedRange;
 }
 
 void World::tryFeed() {
@@ -194,12 +221,12 @@ void World::tryFeed() {
         events_.push_back({EventType::FeedFailed, player_.body.box.center(), 0.0f});
         return;
     }
-    if (kiz_->feed()) {
+    if (umbra_->feed()) {
         --player_.fruit;
-        // Awake, Kizikiza is a shadow and may drift through walls. Asleep it is
-        // solid, so if it fell asleep inside the ground, slide it towards Nakato
+        // Awake, Umbra is a shadow and may drift through walls. Asleep it is
+        // solid, so if it fell asleep inside the ground, slide it towards Kato
         // (who is always standing in open space) until it fits.
-        Rect box = *kiz_->solidBox();
+        Rect box = *umbra_->solidBox();
         const float dir = player_.body.box.center().x < box.center().x ? -1.0f : 1.0f;
         const auto blocked = [this](const Rect& r) {
             gatherSolids(r, scratchSolids_, false);
@@ -210,8 +237,8 @@ void World::tryFeed() {
         };
         for (int i = 0; i < 64 && blocked(box); ++i)
             box.x += dir * 4.0f;
-        kiz_->placeBody(box.center());
-        events_.push_back({EventType::Fed, kiz_->center(), 0.0f});
+        umbra_->placeBody(box.center());
+        events_.push_back({EventType::Fed, umbra_->center(), 0.0f});
     }
 }
 
@@ -220,10 +247,10 @@ Vec2 World::carryFor(const Body& body) const {
     if (body.groundKind == SolidKind::Platform && body.groundIndex >= 0 &&
         body.groundIndex < static_cast<int>(platforms_.size()))
         return platforms_[static_cast<std::size_t>(body.groundIndex)].delta;
-    if (body.groundKind == SolidKind::Block) // a block Kizikiza is dragging carries its rider
+    if (body.groundKind == SolidKind::Block) // a block Umbra is dragging carries its rider
         for (const auto& b : blocks_)
             if (b.id == body.groundIndex) return b.delta;
-    if (body.groundKind == SolidKind::Kizikiza) return kizCarry_;
+    if (body.groundKind == SolidKind::Umbra) return umbraCarry_;
     return {};
 }
 
@@ -251,17 +278,17 @@ void World::step(const InputFrame& input) {
         if (input.feedPressed) tryFeed();
         updatePlayer(input, dt);
     } else if (status_ == WorldStatus::Won) {
-        // Let Nakato settle into the hug: no input, just gravity.
+        // Let Kato settle into the hug: no input, just gravity.
         updatePlayer(InputFrame{}, dt);
     }
 
-    // Each block's movement is measured afresh every step (Kizikiza may drag one).
-    // Nakato already used last step's movement above, to ride along.
+    // Each block's movement is measured afresh every step (Umbra may drag one).
+    // Kato already used last step's movement above, to ride along.
     for (auto& b : blocks_) {
         b.age += dt;
         b.delta = {};
     }
-    updateKizikiza(dt);
+    updateUmbra(dt);
 
     // Remove fully eaten blocks: the classic erase-remove idiom.
     const auto firstGone =
@@ -359,6 +386,7 @@ void World::updatePlayer(const InputFrame& in, float dt) {
     if (res.landed) {
         events_.push_back({EventType::Land, body.box.bottomCenter(), res.impactSpeed});
         player_.airTime = 0.0f;
+        if (umbra_ && body.groundKind == SolidKind::Umbra) umbra_->landedOn(res.impactSpeed);
     }
     if (!body.onGround) player_.airTime += dt;
 
@@ -373,26 +401,26 @@ void World::updatePlayer(const InputFrame& in, float dt) {
     }
 }
 
-void World::updateKizikiza(float dt) {
-    if (!kiz_) return;
-    Kizikiza::View view;
-    view.nakatoCenter = player_.body.box.center();
-    view.nakatoFacing = player_.facing;
+void World::updateUmbra(float dt) {
+    if (!umbra_) return;
+    Umbra::View view;
+    view.katoCenter = player_.body.box.center();
+    view.katoFacing = player_.facing;
     view.blocks = &blocks_;
     view.levelBottom = level_.heightPx() + kFallDeathMargin;
-    // A lambda that captures `this`: Kizikiza can ask "does a block fit
-    // here?" without knowing anything about tiles, gates or Nakato.
+    // A lambda that captures `this`: Umbra can ask "does a block fit
+    // here?" without knowing anything about tiles, gates or Kato.
     view.blockFits = [this](const Rect& r, int id) { return blockFits(r, id); };
 
-    const Vec2 before = kiz_->center();
-    if (kiz_->asleep()) {
-        const Body& kb = kiz_->body();
+    const Vec2 before = umbra_->center();
+    if (umbra_->asleep()) {
+        const Body& kb = umbra_->body();
         view.groundCarry = carryFor(kb);
         gatherSolids(kb.box.expanded(kTile), scratchSolids_, false);
         view.solids = &scratchSolids_;
     }
-    kiz_->update(dt, view, events_);
-    kizCarry_ = kiz_->asleep() ? kiz_->center() - before : Vec2{};
+    umbra_->update(dt, view, events_);
+    umbraCarry_ = umbra_->asleep() ? umbra_->center() - before : Vec2{};
 }
 
 bool World::blockFits(const Rect& r, int blockId) const {
@@ -408,52 +436,60 @@ bool World::blockFits(const Rect& r, int blockId) const {
         if (s.kind == SolidKind::Block && s.index == blockId) continue;
         if (s.rect.overlaps(r) && !s.rect.overlaps(before)) return false;
     }
-    // Never shove a block into Nakato or onto a friend.
+    // Never shove a block into Kato or onto a friend.
     if (r.overlaps(player_.body.box.expanded(-1.0f))) return false;
     if (r.overlaps(friendRect())) return false;
     return true;
 }
 
 void World::updateGates(float dt) {
-    // A plate is pressed while Nakato, the (heavy, sleeping) Kizikiza or a painted
+    // A plate is pressed while Kato, the (heavy, sleeping) Umbra or a painted
     // block rests on it.
     bool pressed = false;
-    const Rect nakatoBox = player_.body.box;
-    const std::optional<Rect> kizBox = kiz_ ? kiz_->solidBox() : std::nullopt;
-    for (int r = 0; r < level_.rows && !pressed; ++r)
-        for (int c = 0; c < level_.cols && !pressed; ++c) {
-            if (level_.at(c, r) != TileType::Plate) continue;
+    const Rect katoBox = player_.body.box;
+    const std::optional<Rect> umbraBox = umbra_ ? umbra_->solidBox() : std::nullopt;
+    for (auto& b : blocks_)
+        b.onPlate = false;
+    for (int r = 0; r < level_.rows; ++r)
+        for (int c = 0; c < level_.cols; ++c) {
+            const TileType plate = level_.at(c, r);
+            if (plate != TileType::Plate && plate != TileType::HeavyPlate) continue;
             const Rect cell = Level::tileRect(c, r);
             const Rect sensor{cell.x + 4.0f, cell.y + kTile * 0.6f, kTile - 8.0f,
                               kTile * 0.4f + 1.0f};
-            if (nakatoBox.overlaps(sensor) || (kizBox && kizBox->overlaps(sensor))) pressed = true;
+            const bool umbraOn = umbraBox && umbraBox->overlaps(sensor);
+            if (plate == TileType::HeavyPlate) { // only the full weight of a large Umbra
+                pressed = pressed || (umbraOn && umbra_->size() == UmbraSize::Large);
+                continue;
+            }
+            if (katoBox.overlaps(sensor) || (umbraOn && !umbra_->isSmall())) pressed = true;
             // Painted blocks are solid paint: they can hold a plate down too.
-            for (const auto& b : blocks_)
-                if (b.eaten < 1.0f && b.solidRect().overlaps(sensor)) pressed = true;
+            for (auto& b : blocks_)
+                if (b.eaten < 1.0f && b.solidRect().overlaps(sensor)) pressed = b.onPlate = true;
         }
     if (pressed != platePressed_)
-        events_.push_back({pressed ? EventType::PlatePressed : EventType::PlateReleased,
-                           nakatoBox.center(), 0.0f});
+        events_.push_back(
+            {pressed ? EventType::PlatePressed : EventType::PlateReleased, katoBox.center(), 0.0f});
     platePressed_ = pressed;
 
     float target = pressed ? 1.0f : 0.0f;
-    // Never close a gate on top of Nakato.
+    // Never close a gate on top of Kato.
     if (!pressed) {
-        const int c0 = static_cast<int>(nakatoBox.left() / kTile);
-        const int c1 = static_cast<int>(nakatoBox.right() / kTile);
-        const int r0 = static_cast<int>(nakatoBox.top() / kTile);
-        const int r1 = static_cast<int>(nakatoBox.bottom() / kTile);
+        const int c0 = static_cast<int>(katoBox.left() / kTile);
+        const int c1 = static_cast<int>(katoBox.right() / kTile);
+        const int r0 = static_cast<int>(katoBox.top() / kTile);
+        const int r1 = static_cast<int>(katoBox.bottom() / kTile);
         for (int r = r0; r <= r1; ++r)
             for (int c = c0; c <= c1; ++c)
-                if (level_.at(c, r) == TileType::Gate && Level::tileRect(c, r).overlaps(nakatoBox))
+                if (level_.at(c, r) == TileType::Gate && Level::tileRect(c, r).overlaps(katoBox))
                     target = gateOpen_;
     }
     gateOpen_ = approach(gateOpen_, target, kGateSpeed * dt);
 }
 
-void World::updateColony(float dt) {
+void World::updateVillagers(float dt) {
     const Rect box = player_.body.box;
-    for (auto& m : colony_) {
+    for (auto& m : villagers_) {
         m.greetCooldown = std::max(0.0f, m.greetCooldown - dt);
         m.cheer = std::max(0.0f, m.cheer - dt);
         const Rect mr = Rect::fromBottomCenter(m.foot, 44.0f, 44.0f);
@@ -469,7 +505,7 @@ void World::updateColony(float dt) {
         } else if (m.greetCooldown <= 0.0f) {
             events_.push_back({EventType::Greet, m.foot, m.fed ? 1.0f : 0.0f});
         }
-        m.greetCooldown = kColonyGreetGap; // stays "just greeted" while Nakato is near
+        m.greetCooldown = kVillagerGreetGap; // stays "just greeted" while Kato is near
     }
 }
 
@@ -489,7 +525,7 @@ void World::updateInteractions(float dt) {
         }
     }
 
-    // Tubers: food for the colony. Nakato carries them until she meets someone.
+    // Tubers: food for the village. Kato carries them until Kato meets someone.
     for (auto& f : food_) {
         if (f.collected) continue;
         const float dx = std::max({box.left() - f.pos.x, 0.0f, f.pos.x - box.right()});
@@ -501,19 +537,22 @@ void World::updateInteractions(float dt) {
             events_.push_back({EventType::FoodCollected, f.pos, static_cast<float>(player_.food)});
         }
     }
-    updateColony(dt);
+    updateVillagers(dt);
 
-    // Helper friends: a visit (a hug) shrinks Kizikiza for a while.
+    // Visits: someone who listens shrinks Umbra, someone who presses makes it grow.
+    // Each visit counts once: Kato has to walk away before the next one counts.
     for (auto& h : helpers_) {
         h.cooldown = std::max(0.0f, h.cooldown - dt);
         h.hugTime = std::max(0.0f, h.hugTime - dt);
         const Rect hr = Rect::fromBottomCenter(h.foot, 40.0f, 44.0f);
-        if (h.cooldown <= 0.0f && hr.overlaps(box)) {
-            h.cooldown = kHelperCooldown;
+        if (!hr.overlaps(box)) continue;
+        if (h.cooldown <= 0.0f) {
+            const bool listens = h.visit == Visit::Listens;
             h.hugTime = 1.2f;
-            if (kiz_) kiz_->shrink();
-            events_.push_back({EventType::Shrunk, h.foot, 0.0f});
+            if (umbra_) listens ? umbra_->shrink() : umbra_->grow();
+            events_.push_back({listens ? EventType::Shrunk : EventType::Grew, h.foot, 0.0f});
         }
+        h.cooldown = kHelperCooldown;
     }
 
     // Thorns (amaggwa): the hurt zone is the lower part of the tile.
@@ -539,12 +578,19 @@ void World::updateInteractions(float dt) {
         return;
     }
 
-    // The goal: a hug from a friend.
-    if (box.overlaps(friendRect())) {
+    // The exit: a friend waits there with a basket that must have enough food.
+    needFoodCooldown_ = std::max(0.0f, needFoodCooldown_ - dt);
+    if (!box.overlaps(friendRect())) return;
+    if (!hasEnoughFood()) {
+        if (needFoodCooldown_ <= 0.0f)
+            events_.push_back({EventType::NeedFood, level_.friendFoot,
+                               static_cast<float>(level_.need - player_.foodGathered)});
+        needFoodCooldown_ = 1.0f; // stays quiet while Kato keeps standing there
+    } else {
         status_ = WorldStatus::Won;
         statusTime_ = 0.0f;
         events_.push_back({EventType::Hug, level_.friendFoot, 0.0f});
     }
 }
 
-} // namespace alba
+} // namespace lumbra

@@ -26,18 +26,20 @@ jobs:
       - name: Check for warnings in our code
         run: |
           if grep -E "src/.*warning:|tests/.*warning:" build.log; then
-            echo "::error::compiler warnings in Alba's code"; exit 1
+            echo "::error::compiler warnings in Lumbra's code"; exit 1
           fi
       - name: Unit + playthrough tests
-        run: ./build/alba_tests --duration=true
-      - name: Smoke test - render the title and level 8 headlessly
-        run: |
-          xvfb-run -a -s "-screen 0 1280x720x24" ./build/alba --screen title --frames 60 --screenshot title.png
-          xvfb-run -a -s "-screen 0 1280x720x24" ./build/alba --level 8 --autoplay --frames 200 --screenshot level8.png
+        run: ./build/lumbra_tests --duration=true
+      - name: The C++ trail through the code is unbroken
+        run: tools/check_trail.sh
+      - name: The learning exercises compile
+        run: for f in exercises/0*.cpp; do g++ -std=c++17 -Wall -Wextra -Wpedantic "$f" -o /tmp/exercise; done
+      - name: Smoke test - draw every screen, level and story page headlessly
+        run: tools/smoke_pictures.sh pictures
       - uses: actions/upload-artifact@v4
         with:
           name: linux-screenshots
-          path: "*.png"
+          path: pictures
 
   windows:
     runs-on: windows-2022
@@ -48,15 +50,15 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Tests
-        run: ./build/Release/alba_tests.exe
+        run: ./build/Release/lumbra_tests.exe
       - name: Package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force alba-windows | Out-Null
-          Copy-Item build/Release/alba.exe alba-windows/
-          Copy-Item -Recurse assets alba-windows/assets
-          Copy-Item LICENSE, CREDITS.md alba-windows/ -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force lumbra-windows | Out-Null
+          Copy-Item build/Release/lumbra.exe lumbra-windows/
+          Copy-Item -Recurse assets lumbra-windows/assets
+          Copy-Item LICENSE, CREDITS.md lumbra-windows/ -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
-          name: alba-windows
-          path: alba-windows
+          name: lumbra-windows
+          path: lumbra-windows

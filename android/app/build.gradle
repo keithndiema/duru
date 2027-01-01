@@ -1,5 +1,5 @@
 // =============================================================================
-//  Alba app module: a NativeActivity whose code is libalba.so, compiled from
+//  Lumbra app module: a NativeActivity whose code is liblumbra.so, compiled from
 //  the SAME top-level CMakeLists.txt as the desktop game, by the Android NDK.
 // =============================================================================
 plugins {
@@ -7,12 +7,12 @@ plugins {
 }
 
 android {
-    namespace 'ug.ac.must.alba'
+    namespace 'ug.ac.must.lumbra'
     compileSdk 36
     ndkVersion '27.2.12479018'          // NDK r27c (LTS)
 
     defaultConfig {
-        applicationId 'ug.ac.must.alba'
+        applicationId 'ug.ac.must.lumbra'
         minSdk 24                        // Android 7.0+
         targetSdk 36                     // Google Play requirement (Android 16)
         versionCode 1
@@ -22,7 +22,7 @@ android {
         }
         externalNativeBuild {
             cmake {
-                arguments '-DALBA_BUILD_TESTS=OFF', '-DANDROID_STL=c++_static',
+                arguments '-DLUMBRA_BUILD_TESTS=OFF', '-DANDROID_STL=c++_static',
                           '-DCMAKE_BUILD_TYPE=Release'
                 cppFlags '-std=c++17'
             }
@@ -32,12 +32,12 @@ android {
     // Release signing: the keystore comes from GitHub Secrets (see README).
     signingConfigs {
         release {
-            def ks = System.getenv('ALBA_KEYSTORE_PATH')
+            def ks = System.getenv('LUMBRA_KEYSTORE_PATH')
             if (ks != null && new File(ks).exists()) {
                 storeFile file(ks)
-                storePassword System.getenv('ALBA_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ALBA_KEY_ALIAS')
-                keyPassword System.getenv('ALBA_KEY_PASSWORD')
+                storePassword System.getenv('LUMBRA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('LUMBRA_KEY_ALIAS')
+                keyPassword System.getenv('LUMBRA_KEY_PASSWORD')
             }
         }
     }
@@ -48,7 +48,7 @@ android {
         }
         release {
             minifyEnabled false
-            if (System.getenv('ALBA_KEYSTORE_PATH') != null) signingConfig signingConfigs.release
+            if (System.getenv('LUMBRA_KEYSTORE_PATH') != null) signingConfig signingConfigs.release
         }
     }
 

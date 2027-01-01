@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 class Input;
 class Audio;
@@ -114,4 +114,4 @@ private:
     int focus_ = -1;
 };
 
-} // namespace alba
+} // namespace lumbra

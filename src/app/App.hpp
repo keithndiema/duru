@@ -24,7 +24,7 @@
 #include <optional>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 class Audio;
 
@@ -67,4 +67,4 @@ private:
     std::optional<Goto> pendingGoto_;
 };
 
-} // namespace alba
+} // namespace lumbra

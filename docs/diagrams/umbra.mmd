@@ -1,0 +1,24 @@
+stateDiagram-v2
+  [*] --> Follow
+  Follow --> Hunt : a block is old enough, or a barrier is near<br/>(and Umbra is not small)
+  Hunt --> Eat : reached the block, and HUNGRY
+  Hunt --> Drag : reached the block, and FULL
+  Hunt --> Follow : block gone / Umbra became small
+  Eat --> Follow : block fully eaten (1.6 s), now FULL for 7 s<br/>Kato falls if standing on it
+  Eat --> Follow : Umbra became small
+  Drag --> Follow : block bumps into something,<br/>or was dragged 8 tiles
+  Follow --> Sleep : Kato FEEDs a ffene (in range)
+  Hunt --> Sleep : FEED
+  Eat --> Sleep : FEED (half-eaten block stays)
+  Drag --> Sleep : FEED
+  Sleep --> Follow : 14 s timer ends
+  note right of Drag
+    pulls the block AWAY from Kato,
+    and Kato with it, if on top;
+    a dragged block is left alone until
+    Umbra is hungry again
+  end note
+  note right of Sleep
+    heavy + solid: falls under gravity,
+    Kato can stand on it, it presses plates
+  end note

@@ -1,3 +1,9 @@
+// =============================================================================
+//  game/Autopilot.cpp — plays a level from a script, like a robot with a gamepad.
+//
+//  std::visit looks at which kind of action comes next, and runs the lambda written
+//  for that kind. If you add an action and forget its lambda, it will not compile.
+// =============================================================================
 #include "game/Autopilot.hpp"
 
 #include <algorithm>
@@ -5,7 +11,7 @@
 #include <ostream>
 #include <sstream>
 
-namespace alba::script {
+namespace lumbra::script {
 
 namespace {
 /// "Overloaded" lambda set: the standard trick for std::visit with lambdas.
@@ -120,8 +126,8 @@ InputFrame Autopilot::next(const World& world) {
                            advance();
                        }
                    },
-                   [&](const WaitKizState& a) {
-                       const auto& k = world.kizikiza();
+                   [&](const WaitUmbraState& a) {
+                       const auto& k = world.umbra();
                        if (k && k->state() == a.state)
                            advance();
                        else if (f > a.timeoutFrames) {
@@ -149,12 +155,11 @@ RunResult run(const Level& level, const Script& script, int maxFrames, std::ostr
         result.frames = frame + 1;
         if (trace && frame % 15 == 0) {
             const auto& b = world.player().body;
-            *trace << "f" << frame << " act" << pilot.actionIndex() << " nakato("
-                   << b.box.center().x << "," << b.box.bottom() << ") vel(" << b.vel.x << ","
-                   << b.vel.y << ") ground" << b.onGround << " kind"
-                   << static_cast<int>(b.groundKind);
-            if (const auto& k = world.kizikiza())
-                *trace << " kiz:" << stateName(k->state()) << "(" << k->center().x << ","
+            *trace << "f" << frame << " act" << pilot.actionIndex() << " kato(" << b.box.center().x
+                   << "," << b.box.bottom() << ") vel(" << b.vel.x << "," << b.vel.y << ") ground"
+                   << b.onGround << " kind" << static_cast<int>(b.groundKind);
+            if (const auto& k = world.umbra())
+                *trace << " umbra:" << stateName(k->state()) << "(" << k->center().x << ","
                        << k->center().y << ")";
             *trace << " plate" << world.platePressed() << " gate" << world.gateOpen() << "\n";
         }
@@ -165,10 +170,10 @@ RunResult run(const Level& level, const Script& script, int maxFrames, std::ostr
     result.scriptTimedOut = pilot.timedOut();
     const auto c = world.player().body.box.center();
     log << "end: status=" << static_cast<int>(result.status) << " frames=" << result.frames
-        << " nakato=(" << c.x << "," << c.y << ") action=" << pilot.actionIndex()
+        << " kato=(" << c.x << "," << c.y << ") action=" << pilot.actionIndex()
         << " ink=" << world.inkLeft();
     result.log = log.str();
     return result;
 }
 
-} // namespace alba::script
+} // namespace lumbra::script

@@ -1,3 +1,21 @@
+// =============================================================================
+//  app/App.cpp — start everything, then loop until the player quits.
+//
+//  STOP 15 of 15 on the C++ trail. You have reached the end!
+//
+//  Go to App::run and find `while (!quit_ && ...)`. Every game has this loop:
+//
+//      read the input  ->  move the world  ->  draw it  ->  again, 60 times a second
+//
+//  Everything you have read is called from here. Follow it once: run() calls
+//  updateScreens(), which calls update() on a PlayScreen, which calls
+//  World::step(), which calls Umbra::update(). You know all of those now.
+//
+//  WHAT NEXT? Write your own C++:
+//   1. Umbra::landedOn in src/game/Umbra.cpp. Its tests are already waiting.
+//   2. Your own level, in assets/levels/08_yours_to_build.txt.
+//   3. Anything you wish the game did. Write its test first.
+// =============================================================================
 #include "app/App.hpp"
 
 #include "core/Easing.hpp"
@@ -14,7 +32,7 @@
 #include <cstdio>
 #include <type_traits>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -22,7 +40,7 @@ using namespace gfx;
 void AppContext::persist() {
     if (options.capturing()) return; // screenshots must never touch the real save
     if (!files::writeSave(save.serialize()))
-        TraceLog(LOG_WARNING, "ALBA: could not write save file");
+        TraceLog(LOG_WARNING, "LUMBRA: could not write save file");
 }
 
 void AppContext::applySettings() {
@@ -58,9 +76,9 @@ App::App(Options options) : options_(std::move(options)) {
     if (options_.capturing()) SetTraceLogLevel(LOG_WARNING);
 #if defined(PLATFORM_ANDROID)
     // 0 x 0 = "use the phone's full native resolution"; we letterbox ourselves.
-    window_ = std::make_unique<rl::Window>(0, 0, "Alba");
+    window_ = std::make_unique<rl::Window>(0, 0, "Lumbra");
 #else
-    window_ = std::make_unique<rl::Window>(options_.width, options_.height, "Alba");
+    window_ = std::make_unique<rl::Window>(options_.width, options_.height, "Lumbra");
 #endif
     SetExitKey(KEY_NULL); // ESC / Android BACK must pause, never quit
     SetTargetFPS(60);
@@ -111,7 +129,7 @@ void App::openFirstScreens() {
     else if (screen == "credits")
         open(ScreenId::Credits);
     else if (screen == "story")
-        open(ScreenId::Story, o.level ? *o.level - 1 : 0); // --level 5 = the epilogue
+        open(ScreenId::Story, o.level ? *o.level - 1 : 0); // --level 6 = the ending
     else if (screen == "about")
         open(ScreenId::About);
     else if (screen == "settings") {
@@ -145,6 +163,7 @@ int App::run() {
     int mouseWidth = 0;
     int mouseHeight = 0;
 #endif
+    // ---- The game loop. Each time round is one picture on the screen. ----
     while (!quit_ && !WindowShouldClose()) {
 #if defined(__EMSCRIPTEN__)
         // raylib resizes the canvas to fit the browser, but the browser's GLFW
@@ -163,8 +182,10 @@ int App::run() {
                          ? Letterbox::compute(2560, 1440)
                          : Letterbox::compute(static_cast<float>(GetScreenWidth()),
                                               static_cast<float>(GetScreenHeight()));
-        input_.poll(ctx_->view);
+        input_.poll(ctx_->view); // 1. what is the player pressing?
 
+        // 2. Move the world in exact steps of 1/60 s: none, one or a few of them,
+        // depending on how long the last picture took (see FixedTimestep.hpp).
         const int steps = options_.capturing() ? 1 : timestep_.advance(dt);
         for (int i = 0; i < steps; ++i) {
             updateScreens(timestep_.stepSeconds());
@@ -173,7 +194,9 @@ int App::run() {
             if (quit_) break;
         }
         audio_->update(dt);
-        render(options_.capturing() ? 0.0f : timestep_.alpha());
+        // 3. Draw it. (A screenshot only needs its last picture, so skip the others.)
+        if (!options_.capturing() || frame + 1 >= options_.frames)
+            render(options_.capturing() ? 0.0f : timestep_.alpha());
         ++frame;
         if (frame > 30) { // ignore start-up frames (sound synthesis)
             fpsTime += static_cast<double>(dt);
@@ -311,4 +334,4 @@ bool App::saveCapture() {
     return ok;
 }
 
-} // namespace alba
+} // namespace lumbra

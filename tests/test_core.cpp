@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace alba;
+using namespace lumbra;
 
 TEST_CASE("Vec2 arithmetic and length") {
     constexpr Vec2 a{3, 4};

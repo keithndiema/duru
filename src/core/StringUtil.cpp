@@ -1,3 +1,10 @@
+// =============================================================================
+//  core/StringUtil.cpp — small helpers for text: trim, split into lines, read a
+//  number.
+//
+//  parseInt and parseFloat answer with std::optional: a number, or nothing when the
+//  text was not one. A std::string_view looks at text without copying it.
+// =============================================================================
 #include "core/StringUtil.hpp"
 
 #include <cctype>
@@ -6,7 +13,7 @@
 #include <cmath>
 #include <cstdlib>
 
-namespace alba::str {
+namespace lumbra::str {
 
 std::string_view trim(std::string_view s) {
     const auto isSpace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
@@ -70,4 +77,4 @@ std::string toLower(std::string_view s) {
     return out;
 }
 
-} // namespace alba::str
+} // namespace lumbra::str

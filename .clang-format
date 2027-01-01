@@ -1,4 +1,4 @@
-# Alba code style: readable, close to the LLVM style with 4-space indents.
+# Lumbra code style: readable, close to the LLVM style with 4-space indents.
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 100

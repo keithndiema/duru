@@ -1,12 +1,12 @@
-// tests/test_paint_ai.cpp — painting, ink, Kizikiza's state machine, sleep.
+// tests/test_paint_ai.cpp — painting, ink, Umbra's state machine, sleep.
 #include "TestUtil.hpp"
 
 #include "game/Autopilot.hpp"
 #include "game/Tuning.hpp"
 
-using namespace alba;
-using namespace alba::tuning;
-using alba::test::stepN;
+using namespace lumbra;
+using namespace lumbra::tuning;
+using lumbra::test::stepN;
 
 namespace {
 InputFrame paintAt(const Rect& r) {
@@ -14,9 +14,9 @@ InputFrame paintAt(const Rect& r) {
     in.paint = r;
     return in;
 }
-/// Kizikiza's state after each of `n` steps, so tests can find transitions.
-KizState kizState(const World& w) {
-    return w.kizikiza()->state();
+/// Umbra's state after each of `n` steps, so tests can find transitions.
+UmbraState umbraState(const World& w) {
+    return w.umbra()->state();
 }
 } // namespace
 
@@ -51,12 +51,12 @@ TEST_CASE("Tiny scribbles are rejected and cost nothing") {
     CHECK(w.inkLeft() == doctest::Approx(10.0f));
 }
 
-TEST_CASE("Paint that overlaps Nakato is rejected") {
+TEST_CASE("Paint that overlaps Kato is rejected") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 5);
-    const Rect nakato = w.player().body.box;
-    const auto out = w.tryPaint({nakato.x - 24, nakato.y, 96, 48});
-    CHECK(out.reason == PaintRejection::OverlapsNakato);
+    const Rect kato = w.player().body.box;
+    const auto out = w.tryPaint({kato.x - 24, kato.y, 96, 48});
+    CHECK(out.reason == PaintRejection::OverlapsKato);
 }
 
 TEST_CASE("Running out of ink rejects further paint") {
@@ -67,7 +67,7 @@ TEST_CASE("Running out of ink rejects further paint") {
     CHECK(w.inkLeft() == doctest::Approx(2.0f));
 }
 
-TEST_CASE("Nakato's brush has a limited reach") {
+TEST_CASE("Kato's brush has a limited reach") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 5);
     CHECK(w.tryPaint({20 * 48, 5 * 48, 48, 48}).reason == PaintRejection::OutOfReach);
@@ -80,38 +80,38 @@ TEST_CASE("Levels with no ink refuse to paint") {
 }
 
 // ---------------------------------------------------------------------------
-//  Kizikiza: Follow -> Hunt -> Eat -> Follow, and Sleep
+//  Umbra: Follow -> Hunt -> Eat -> Follow, and Sleep
 // ---------------------------------------------------------------------------
-TEST_CASE("Kizikiza follows Nakato with a floating offset") {
+TEST_CASE("Umbra follows Kato with a floating offset") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 180);
-    REQUIRE(w.kizikiza().has_value());
-    CHECK(kizState(w) == KizState::Follow);
-    const Vec2 nakato = w.player().body.box.center();
-    const Vec2 kiz = w.kizikiza()->center();
-    CHECK(kiz.y < nakato.y - 40); // floats above
-    CHECK(kiz.x < nakato.x);      // behind (Nakato faces right)
-    CHECK(distance(nakato, kiz) < 120.0f);
+    REQUIRE(w.umbra().has_value());
+    CHECK(umbraState(w) == UmbraState::Follow);
+    const Vec2 kato = w.player().body.box.center();
+    const Vec2 umbra = w.umbra()->center();
+    CHECK(umbra.y < kato.y - 40); // floats above
+    CHECK(umbra.x < kato.x);      // behind (Kato faces right)
+    CHECK(distance(kato, umbra) < 120.0f);
 }
 
-TEST_CASE("Kizikiza waits ~0.7 s, hunts the block, eats it over ~1.6 s") {
+TEST_CASE("Umbra waits ~0.7 s, hunts the block, eats it over ~1.6 s") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 30);
     w.step(paintAt({5 * 48, 5 * 48, 96, 48}));
     REQUIRE(w.blocks().size() == 1);
 
     // Before the hunt delay it must keep following.
-    stepN(w, static_cast<int>(kKizHuntDelay * 60) - 3);
-    CHECK(kizState(w) == KizState::Follow);
+    stepN(w, static_cast<int>(kUmbraHuntDelay * 60) - 3);
+    CHECK(umbraState(w) == UmbraState::Follow);
     stepN(w, 5);
-    CHECK(kizState(w) == KizState::Hunt);
+    CHECK(umbraState(w) == UmbraState::Hunt);
 
     int frames = 0;
-    while (kizState(w) == KizState::Hunt && frames < 300) {
+    while (umbraState(w) == UmbraState::Hunt && frames < 300) {
         w.step({});
         ++frames;
     }
-    CHECK(kizState(w) == KizState::Eat);
+    CHECK(umbraState(w) == UmbraState::Eat);
     CHECK(w.blocks()[0].beingEaten);
 
     int eatFrames = 0;
@@ -127,33 +127,33 @@ TEST_CASE("Kizikiza waits ~0.7 s, hunts the block, eats it over ~1.6 s") {
     }
     CHECK(eaten);
     CHECK(sawCrumbs);
-    CHECK(eatFrames == doctest::Approx(kKizEatTime * 60).epsilon(0.05));
+    CHECK(eatFrames == doctest::Approx(kUmbraEatTime * 60).epsilon(0.05));
     CHECK(w.blocks().empty());
-    CHECK(kizState(w) == KizState::Follow);
+    CHECK(umbraState(w) == UmbraState::Follow);
 }
 
-TEST_CASE("Kizikiza always hunts the nearest block first") {
+TEST_CASE("Umbra always hunts the nearest block first") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 60);
-    const Vec2 kiz = w.kizikiza()->center();
-    const Rect nearR{std::floor(kiz.x / 48) * 48 + 96, 5 * 48, 48, 48};
+    const Vec2 umbra = w.umbra()->center();
+    const Rect nearR{std::floor(umbra.x / 48) * 48 + 96, 5 * 48, 48, 48};
     const Rect farR{6 * 48, 5 * 48, 48, 48};
     // Paint both in the same step so they have the same age.
     REQUIRE(w.tryPaint(farR).accepted);
     REQUIRE(w.tryPaint(nearR).accepted);
     stepN(w, 60);
-    REQUIRE(kizState(w) != KizState::Follow);
-    const int target = w.kizikiza()->targetBlockId();
+    REQUIRE(umbraState(w) != UmbraState::Follow);
+    const int target = w.umbra()->targetBlockId();
     const auto it = std::find_if(w.blocks().begin(), w.blocks().end(),
                                  [&](const PaintBlock& b) { return b.id == target; });
     REQUIRE(it != w.blocks().end());
     CHECK(it->rect == nearR);
 }
 
-TEST_CASE("A block being eaten from under Nakato drops her") {
+TEST_CASE("A block being eaten from under Kato means a fall") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 10);
-    // A wide, one-tile-high step on the floor to the right of Nakato.
+    // A wide, one-tile-high step on the floor to the right of Kato.
     const Rect step{4 * 48, 6 * 48, 144, 48};
     REQUIRE(w.tryPaint(step).accepted);
     script::Autopilot pilot({script::Jump{1.0f, 20, 10}, script::WalkTo{step.center().x, 10.0f}});
@@ -162,19 +162,19 @@ TEST_CASE("A block being eaten from under Nakato drops her") {
     REQUIRE(w.player().body.onGround);
     REQUIRE(w.player().body.groundKind == SolidKind::Block);
     CHECK(w.player().body.box.bottom() == doctest::Approx(6 * 48));
-    // Stand still while Kizikiza eats it.
+    // Stand still while Umbra eats it.
     stepN(w, 60 * 5);
     CHECK(w.blocks().empty());
     CHECK(w.player().body.box.bottom() == doctest::Approx(7 * 48)); // fell to the floor
 }
 
-TEST_CASE("Feeding needs fruit and closeness; then Kizikiza sleeps ~14 s") {
+TEST_CASE("Feeding needs fruit and closeness; then Umbra sleeps ~14 s") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 30);
     InputFrame feed;
     feed.feedPressed = true;
     w.step(feed);
-    CHECK(kizState(w) == KizState::Follow); // no fruit yet
+    CHECK(umbraState(w) == UmbraState::Follow); // no fruit yet
     CHECK(std::any_of(w.events().begin(), w.events().end(),
                       [](const GameEvent& e) { return e.type == EventType::FeedFailed; }));
 
@@ -184,22 +184,22 @@ TEST_CASE("Feeding needs fruit and closeness; then Kizikiza sleeps ~14 s") {
     for (int i = 0; i < 60 && w.player().fruit == 0; ++i)
         w.step(right);
     REQUIRE(w.player().fruit == 1);
-    stepN(w, 60); // let Kizikiza catch up
+    stepN(w, 60); // let Umbra catch up
     CHECK(w.canFeed());
     w.step(feed);
-    CHECK(kizState(w) == KizState::Sleep);
+    CHECK(umbraState(w) == UmbraState::Sleep);
     CHECK(w.player().fruit == 0);
 
     int frames = 0;
-    while (kizState(w) == KizState::Sleep && frames < 60 * 30) {
+    while (umbraState(w) == UmbraState::Sleep && frames < 60 * 30) {
         w.step({});
         ++frames;
     }
-    CHECK(frames == doctest::Approx(kKizSleepTime * 60).epsilon(0.02));
-    CHECK(kizState(w) == KizState::Follow);
+    CHECK(frames == doctest::Approx(kUmbraSleepTime * 60).epsilon(0.02));
+    CHECK(umbraState(w) == UmbraState::Follow);
 }
 
-TEST_CASE("While asleep Kizikiza is heavy and solid: it falls, and Nakato can stand on it") {
+TEST_CASE("While asleep Umbra is heavy and solid: it falls, and Kato can stand on it") {
     World w(test::level(test::kFlatLevel));
     // Collect the fruit, then feed.
     InputFrame right;
@@ -210,19 +210,19 @@ TEST_CASE("While asleep Kizikiza is heavy and solid: it falls, and Nakato can st
     InputFrame feed;
     feed.feedPressed = true;
     w.step(feed);
-    REQUIRE(w.kizikiza()->asleep());
-    const auto box = w.kizikiza()->solidBox();
+    REQUIRE(w.umbra()->asleep());
+    const auto box = w.umbra()->solidBox();
     REQUIRE(box.has_value());
 
     stepN(w, 60); // it drops to the floor
-    const Rect rest = *w.kizikiza()->solidBox();
+    const Rect rest = *w.umbra()->solidBox();
     CHECK(rest.bottom() == doctest::Approx(7 * 48));
-    CHECK(w.kizikiza()->body().onGround);
+    CHECK(w.umbra()->body().onGround);
 
     // Paint cannot be placed on the sleeping body.
     CHECK(w.tryPaint(rest, false).reason == PaintRejection::Blocked);
 
-    // Walk to it and jump on top: Nakato's ground becomes Kizikiza.
+    // Walk to it and jump on top: Kato's ground becomes Umbra.
     bool stoodOnIt = false;
     for (int i = 0; i < 240 && !stoodOnIt; ++i) {
         InputFrame in;
@@ -231,12 +231,12 @@ TEST_CASE("While asleep Kizikiza is heavy and solid: it falls, and Nakato can st
         in.jumpPressed = (i % 40 == 0);
         in.jumpHeld = (i % 40) < 20; // hold for a full jump
         w.step(in);
-        stoodOnIt = w.player().body.onGround && w.player().body.groundKind == SolidKind::Kizikiza;
+        stoodOnIt = w.player().body.onGround && w.player().body.groundKind == SolidKind::Umbra;
     }
     CHECK(stoodOnIt);
 }
 
-TEST_CASE("Sleeping Kizikiza does not eat; it hunts again after waking") {
+TEST_CASE("Sleeping Umbra does not eat; it hunts again after waking") {
     World w(test::level(test::kFlatLevel));
     InputFrame right;
     right.moveX = 1;
@@ -251,12 +251,12 @@ TEST_CASE("Sleeping Kizikiza does not eat; it hunts again after waking") {
     CHECK(w.blocks().size() == 1);
     CHECK(w.blocks()[0].eaten == 0.0f);
     stepN(w, 60 * 5); // wakes at 14 s
-    CHECK(kizState(w) != KizState::Sleep);
+    CHECK(umbraState(w) != UmbraState::Sleep);
     stepN(w, 60 * 4);
     CHECK(w.blocks().empty());
 }
 
-TEST_CASE("A friend's visit shrinks Kizikiza; a small Kizikiza cannot hunt") {
+TEST_CASE("A friend's visit shrinks Umbra; a small Umbra cannot hunt") {
     World w(test::level(R"(name: Helper
 ink: 6
 ---
@@ -264,7 +264,7 @@ ink: 6
 
 
 
-  K
+  U
 
  P M                        F
 ##############################
@@ -278,17 +278,13 @@ ink: 6
             shrunkEvent = shrunkEvent || e.type == EventType::Shrunk;
     }
     CHECK(shrunkEvent);
-    CHECK(w.kizikiza()->shrunk());
+    CHECK(w.umbra()->isSmall());
     w.step(paintAt({9 * 48, 5 * 48, 48, 48}));
     stepN(w, 60 * 5);
-    CHECK(w.blocks().size() == 1); // safe while Kizikiza is small
-    stepN(w, 60 * 14);             // shrink wears off after 16 s
-    CHECK_FALSE(w.kizikiza()->shrunk());
-    stepN(w, 60 * 4);
-    CHECK(w.blocks().empty());
+    CHECK(w.blocks().size() == 1); // safe while Umbra is small
 }
 
-TEST_CASE("Pressure plate: Nakato holds the gate open; it closes when she leaves") {
+TEST_CASE("Pressure plate: Kato holds the gate open; it closes when Kato leaves") {
     World w(test::level(R"(name: Gate
 ---
 
@@ -312,18 +308,18 @@ TEST_CASE("Pressure plate: Nakato holds the gate open; it closes when she leaves
     CHECK(w.gateOpen() == doctest::Approx(0.0f));
 }
 
-TEST_CASE("Kizikiza falling asleep inside a wall is pushed out towards Nakato") {
+TEST_CASE("Umbra falling asleep inside a wall is pushed out towards Kato") {
     World w(test::level(R"(name: Wall
 ---
           
           
- K        
+ U        
      ##   
  PJ  ##  F
 ##########
 )"));
-    // Collect the fruit, walk up to the wall, then turn LEFT so Kizikiza floats
-    // over the wall on Nakato's right.
+    // Collect the fruit, walk up to the wall, then turn LEFT so Umbra floats
+    // over the wall on Kato's right.
     InputFrame right;
     right.moveX = 1;
     stepN(w, 50, right);
@@ -335,12 +331,12 @@ TEST_CASE("Kizikiza falling asleep inside a wall is pushed out towards Nakato") 
     InputFrame feed;
     feed.feedPressed = true;
     w.step(feed);
-    REQUIRE(w.kizikiza()->asleep());
+    REQUIRE(w.umbra()->asleep());
     const Rect wall{5 * 48, 3 * 48, 96, 96};
-    CHECK_FALSE(w.kizikiza()->solidBox()->overlaps(wall));
+    CHECK_FALSE(w.umbra()->solidBox()->overlaps(wall));
     stepN(w, 60);
-    CHECK(w.kizikiza()->body().onGround);
-    CHECK(w.kizikiza()->solidBox()->bottom() == doctest::Approx(5 * 48));
+    CHECK(w.umbra()->body().onGround);
+    CHECK(w.umbra()->solidBox()->bottom() == doctest::Approx(5 * 48));
 }
 
 TEST_CASE("Paint must go in open burrow, not inside soil (thorns are fine)") {

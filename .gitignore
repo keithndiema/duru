@@ -1,6 +1,7 @@
 # Build output
 build*/
 out/
+pictures/
 cmake-build-*/
 *.o
 *.a
@@ -19,8 +20,7 @@ android/local.properties
 *.jks
 
 # Editors / OS
-.vscode/*
-!.vscode/settings.json
+.vscode/
 .idea/
 .DS_Store
 

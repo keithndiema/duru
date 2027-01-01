@@ -22,7 +22,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -57,7 +57,7 @@ public:
         DrawRectangle(0, 470, 1280, 250, rgb(0x2A100A)); // the horizon hides the sun's lower half
         DrawRectangle(0, 466, 1280, 6, rgb(0x3E6B2A));
         const float a = clampv((t_ - 0.5f) / 0.8f, 0.0f, 1.0f);
-        ctx.ui.text("Alba", {640, 300}, 130, fade(pal::kCream, a), Align::Center, true);
+        ctx.ui.text("Lumbra", {640, 300}, 130, fade(pal::kCream, a), Align::Center, true);
         const float b = clampv((t_ - 1.1f) / 0.8f, 0.0f, 1.0f);
         ctx.ui.text("an open C++ learning project", {640, 520}, 28, fade(pal::kCream, b),
                     Align::Center);
@@ -71,8 +71,8 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-//  Title: an animated scene. Nakato walks through the burrow at dawn, with
-//  Kizikiza trailing behind on its tether.
+//  Title: an animated scene. Kato walks through the burrow at dawn, with
+//  Umbra trailing behind on its tether.
 // -----------------------------------------------------------------------------
 enum TitleButton { kPlay = 1, kSettings, kAbout, kCredits, kQuit };
 
@@ -133,25 +133,25 @@ public:
             if (x < -30) x += 1340.0f;
             DrawCircleV({x, floorY + 30 + 60 * hash01(i, 7)}, 2 + 3 * hash01(i, 8), pal::kSoilDark);
         }
-        // Nakato walking (in place; the world scrolls past)
+        // Kato walking (in place; the world scrolls past)
         CritterPose kp;
         kp.squashX = kp.squashY = 1.6f; // the title shows our hero up close
         kp.runAmount = 0.55f;
         kp.runPhase = t_ * 9.0f;
         kp.brush = pal::kKitenge[static_cast<int>(t_ / 3) % 5][0];
         kp.blink = std::fmod(t_, 3.3f) < 0.12f ? 1.0f : 0.0f;
-        const Vec2 nakato{360, floorY};
-        ellipse({nakato.x, floorY - 1}, 34, 7, fade(pal::kNight, 0.3f));
-        Art::drawNakato(nakato, kp, t_);
-        // Kizikiza floating behind, on its tether
-        const Vec2 kiz{360 - 150 + std::sin(t_ * 0.7f) * 12,
-                       floorY - 150 + std::sin(t_ * 2.2f) * 8};
-        Art::drawTether({345, floorY - 34}, kiz, t_, 1.0f);
-        KizPose kz;
+        const Vec2 kato{360, floorY};
+        ellipse({kato.x, floorY - 1}, 34, 7, fade(pal::kNight, 0.3f));
+        Art::drawKato(kato, kp, t_);
+        // Umbra floating behind, on its tether
+        const Vec2 umbra{360 - 150 + std::sin(t_ * 0.7f) * 12,
+                         floorY - 150 + std::sin(t_ * 2.2f) * 8};
+        Art::drawTether({345, floorY - 34}, umbra, t_, 1.0f);
+        UmbraPose kz;
         kz.scale = 1.5f;
         kz.lookX = 0.6f;
-        Art::drawKizikiza(kiz, kz, t_);
-        // A paint block that Nakato "just painted", drifting by
+        Art::drawUmbra(umbra, kz, t_);
+        // A paint block that Kato "just painted", drifting by
         const float bx = std::fmod(1400.0f - scroll * 1.0f, 1700.0f) - 200.0f;
         const Rect block{bx, floorY - 48, 96, 48};
         DrawRectangleRounded(rr(block.expanded(3)), 0.12f, 4, pal::kInk);
@@ -160,7 +160,7 @@ public:
         // Logo + buttons on a soft panel
         drawLogo(ctx, {430, 60}, 1.0f, t_);
         buttons_.draw(ctx.ui, appear_);
-        ctx.ui.text("v" ALBA_VERSION, {1268, 700}, 14, fade(pal::kCream, 0.5f), Align::Right);
+        ctx.ui.text("v" LUMBRA_VERSION, {1268, 700}, 14, fade(pal::kCream, 0.5f), Align::Right);
     }
 
 private:
@@ -170,20 +170,20 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-//  Level select: a 4x2 grid of cards with locks and stars.
+//  Level select: one column per act, two levels in each, with locks and stars.
 // -----------------------------------------------------------------------------
 constexpr int kBack = 100;
-constexpr int kChapterChip = 200; ///< ids 200..203: chapter story buttons
+constexpr int kChapterChip = 200; ///< ids 200..204: chapter story buttons
 
 class LevelSelectScreen final : public Screen {
 public:
     explicit LevelSelectScreen(AppContext& ctx) {
         buttons_.add(kBack, {36, 30, 64, 64}, "", Icon::Back, ButtonStyle::Round);
-        const int n = std::min(ctx.levels.count(), 8);
+        const int n = std::min(ctx.levels.count(), 2 * story::kChapterCount);
         for (int i = 0; i < n; ++i) {
-            const float x = 96.0f + static_cast<float>(i % 4) * 278.0f;
-            const float y = 170.0f + static_cast<float>(i / 4) * 250.0f;
-            Button& b = buttons_.add(i, {x, y, 254, 226}, "", Icon::None, ButtonStyle::Card);
+            const float x = 56.0f + static_cast<float>(i / 2) * 236.0f;
+            const float y = 170.0f + static_cast<float>(i % 2) * 250.0f;
+            Button& b = buttons_.add(i, {x, y, 222, 226}, "", Icon::None, ButtonStyle::Card);
             b.enabled = i < ctx.save.unlocked && ctx.levels.at(i).level.has_value();
         }
         // Chapter chips: replay a chapter's story (once you have reached it).
@@ -192,7 +192,7 @@ public:
             char label[64];
             std::snprintf(label, sizeof label, "%d  %s", c + 1, ch.title);
             Button& b = buttons_.add(kChapterChip + c,
-                                     {96.0f + static_cast<float>(c) * 278.0f, 112, 254, 42}, label,
+                                     {56.0f + static_cast<float>(c) * 236.0f, 112, 222, 42}, label,
                                      Icon::None, ButtonStyle::Ghost);
             b.enabled = ch.firstLevel < ctx.save.unlocked;
         }
@@ -218,7 +218,7 @@ public:
         UiScope ui(ctx.view);
         drawMenuBackdrop(ctx, t_, t_ * 8.0f);
         dimBackground(0.35f);
-        ctx.ui.text("Choose a burrow", {640, 44}, 54, pal::kCream, Align::Center, true);
+        ctx.ui.text("Choose a day", {640, 44}, 54, pal::kCream, Align::Center, true);
         int total = 0;
         for (int s : ctx.save.stars)
             total += s;
@@ -291,4 +291,4 @@ std::unique_ptr<Screen> makeLevelSelectScreen(AppContext& ctx) {
     return std::make_unique<LevelSelectScreen>(ctx);
 }
 
-} // namespace alba
+} // namespace lumbra

@@ -17,13 +17,32 @@
 //     returning a Handle from a function or storing it in a std::vector;
 //   * std::exchange: "take the old value and leave a new one behind".
 // =============================================================================
+//
+//  STOP 13 of 15 on the C++ trail. Next: src/app/Screen.hpp
+//
+//  The most important idea in C++, so take your time. Look at class Window at the
+//  bottom of this file before the template above it:
+//
+//      Window(...)  { InitWindow(...); }     the constructor opens it
+//      ~Window()    { CloseWindow(); }       the DESTRUCTOR closes it
+//
+//  The destructor runs by itself when the object's life ends: at the closing
+//  brace, after an early return, always. So cleaning up cannot be forgotten.
+//
+//  Copying is forbidden (`= delete`), because two owners would both clean up.
+//  MOVING is allowed: the new owner takes over and the old one is left empty.
+//  && in `Handle(Handle&& other)` means "something that is about to be moved from".
+//
+//  Handle does the same for textures, sounds and fonts, with a template so that
+//  we only had to write it once.
+// =============================================================================
 #pragma once
 
 #include <raylib.h>
 
 #include <utility>
 
-namespace alba::rl {
+namespace lumbra::rl {
 
 template <typename T, void (*Unload)(T)> class Handle {
 public:
@@ -94,4 +113,4 @@ public:
     [[nodiscard]] bool ready() const { return IsAudioDeviceReady(); }
 };
 
-} // namespace alba::rl
+} // namespace lumbra::rl

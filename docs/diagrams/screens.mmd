@@ -10,6 +10,8 @@ stateDiagram-v2
   Credits --> Title : back
   LevelSelect --> Title : back
   LevelSelect --> Playing : choose level
+  LevelSelect --> Story : an act's first level, once
+  Story --> Playing : last page or Skip
   Playing --> Paused : pause / BACK / app loses focus
   Paused --> Playing : resume / BACK
   Paused --> Settings : push overlay
@@ -18,5 +20,6 @@ stateDiagram-v2
   Playing --> Playing : death → restart
   Playing --> LevelComplete : hug a friend
   LevelComplete --> Playing : next level / again
-  LevelComplete --> Credits : after level 8
+  LevelComplete --> Story : new act, or the ending
+  Story --> Credits : after the ending
   LevelComplete --> LevelSelect

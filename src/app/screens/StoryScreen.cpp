@@ -1,8 +1,8 @@
 // =============================================================================
-//  app/screens/StoryScreen.cpp — the picture-book interludes between chapters.
+//  app/screens/StoryScreen.cpp — the picture-book interludes between acts.
 //
 //  Each panel is painted in code inside a framed "page", with a slow zoom
-//  (the "Ken Burns" effect) and one short line of text fading in below it.
+//  (the "Ken Burns" effect). There are no words: the pictures must carry it.
 //  Tap (or Space/Enter) turns the page; panels also turn by themselves after
 //  a while, so the story keeps a calm, steady pace. "Skip" jumps to the game.
 //
@@ -23,10 +23,11 @@
 
 #include <rlgl.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 using story::Scene;
@@ -91,13 +92,13 @@ CritterPose pose(float facing, float scale, float t) {
 }
 
 void shadow(Vec2 c, float scale, int mood, float t, float lookX = 0.5f) {
-    KizPose k;
+    UmbraPose k;
     k.scale = scale;
     k.mood = mood;
     k.lookX = lookX;
     k.chew = std::fabs(std::sin(t * 9));
-    k.sleepFraction = 1.0f;
-    Art::drawKizikiza(c, k, t);
+    k.sleepFraction = 0.0f; // no countdown ring in the pictures
+    Art::drawUmbra(c, k, t);
 }
 
 void sky(const AppContext& ctx, float horizon, float t) {
@@ -109,202 +110,364 @@ void sky(const AppContext& ctx, float horizon, float t) {
     DrawCircleV(rv(sun), 54, rgb(0xFFE7B0));
 }
 
+// Who stands where: small wrappers so each scene below reads like a stage plan.
+CritterPose feeling(float facing, float scale, float t, Expression e) {
+    CritterPose p = pose(facing, scale, t);
+    p.expression = e;
+    return p;
+}
+void kato(float x, float facing, float scale, float t, Expression e, int brush = -1,
+          float floor = kFloor) {
+    CritterPose p = feeling(facing, scale, t, e);
+    if (brush >= 0) p.brush = pal::kKitenge[brush % 5][0];
+    Art::drawKato({x, floor}, p, t);
+}
+void friendAt(Friend who, float x, float facing, float scale, float t, Expression e,
+              float floor = kFloor) {
+    Art::drawFriend({x, floor}, who, feeling(facing, scale, t + x, e), t + x);
+}
+void basket(float x, float y, float size, int food, float t) {
+    for (int i = 0; i < food; ++i) // the food peeps out of the top
+        Art::drawTuber({x + (static_cast<float>(i % 4) - 1.5f) * 17.0f * size,
+                        y - 46 * size - static_cast<float>(i / 4) * 12.0f * size},
+                       t * 0.2f, 1.1f * size);
+    for (int i = 0; i < 10; ++i) {
+        const float half = (40.0f - 1.4f * static_cast<float>(i)) * size;
+        const float yy = y - 44 * size + static_cast<float>(i) * 4.6f * size;
+        DrawLineEx({x - half, yy}, {x + half, yy}, 5.4f * size,
+                   i == 0 || i % 3 == 0 ? rgb(0x8A6A32) : rgb(0xC9A15A));
+    }
+}
+/// A thought: cloud puffs around `c`, and a trail of smaller ones down to `from`.
+void thought(Vec2 c, float w, float h, Vec2 from) {
+    for (int pass = 0; pass < 2; ++pass) {
+        const float grow = pass == 0 ? 5.0f : 0.0f;
+        const Color col = pass == 0 ? rgb(0x15121C) : rgb(0x4A4658);
+        for (int i = 0; i < 14; ++i) {
+            const float ang = static_cast<float>(i) / 14.0f * kTau;
+            ellipse({c.x + std::cos(ang) * w * 0.42f, c.y + std::sin(ang) * h * 0.36f},
+                    w * 0.17f + grow, h * 0.22f + grow, col);
+        }
+        ellipse(c, w * 0.45f + grow, h * 0.42f + grow, col);
+        for (int i = 1; i <= 3; ++i)
+            DrawCircleV(rv(lerp(c + Vec2{0, h * 0.5f}, from, static_cast<float>(i) * 0.27f)),
+                        16.0f - 3.5f * static_cast<float>(i) + grow * 0.6f, col);
+    }
+}
+/// The hillside outside: green terraces with matooke, and the food store.
+void hillside(const AppContext& ctx, float t, bool sunrise) {
+    if (sunrise) {
+        sky(ctx, 270, t);
+    } else {
+        DrawRectangleGradientV(0, 0, static_cast<int>(W), 300, rgb(0x7FB9D6), rgb(0xE8E3B8));
+        glow(ctx, {180, 90}, 190, rgb(0xFFF0B0), 0.28f);
+        DrawCircleV({180, 90}, 44, rgb(0xFFF3C4));
+    }
+    DrawRectangle(0, 268, static_cast<int>(W), 140, rgb(0x6FA04A));
+    ellipse({180, 400}, 420, 170, rgb(0x6FA04A));
+    ellipse({820, 410}, 470, 190, rgb(0x5B8F3F));
+    for (int i = 0; i < 5; ++i) // terraces
+        DrawSplineSegmentBezierQuadratic({420, 300.0f + 24.0f * static_cast<float>(i)},
+                                         {760, 250.0f + 26.0f * static_cast<float>(i)},
+                                         {W, 290.0f + 24.0f * static_cast<float>(i)}, 3.0f,
+                                         rgb(0x4B7C34));
+    DrawRectangle(0, static_cast<int>(kFloor), static_cast<int>(W), 80, pal::kSoil);
+    DrawRectangle(0, static_cast<int>(kFloor), static_cast<int>(W), 9, rgb(0x6FA04A));
+    for (const float x : {70.0f, 930.0f}) // matooke at both edges
+        for (int k = 0; k < 6; ++k)
+            Art::drawBananaLeaf({x, 300}, 130.0f + 14.0f * static_cast<float>(k % 3),
+                                -kPi * (0.06f + 0.176f * static_cast<float>(k)) +
+                                    0.03f * std::sin(t + static_cast<float>(k)),
+                                k % 2 ? pal::kMatooke : pal::kLeafDark);
+    for (const float x : {70.0f, 930.0f})
+        DrawLineEx({x, 300}, {x, kFloor}, 22, rgb(0x6B7A3A));
+}
+/// The round food store on its legs; `broken` shows the hole the rain made.
+void store(float x, bool broken, int food, float t) {
+    for (const float dx : {-60.0f, 0.0f, 60.0f})
+        DrawLineEx({x + dx, kFloor - 40}, {x + dx, kFloor}, 11, rgb(0x6A4424));
+    DrawRectangleRounded({x - 86, kFloor - 172, 172, 136}, 0.25f, 8, pal::kInk);
+    DrawRectangleRounded({x - 82, kFloor - 168, 164, 128}, 0.25f, 8, rgb(0xC4915F));
+    for (int i = 0; i < 6; ++i)
+        DrawLineEx({x - 78, kFloor - 152 + 20.0f * static_cast<float>(i)},
+                   {x + 78, kFloor - 152 + 20.0f * static_cast<float>(i)}, 2.5f, rgb(0x9C6B35));
+    for (int i = 0; i < 9; ++i) { // thatch, slipped to one side when broken
+        const float u = static_cast<float>(i) / 8.0f;
+        const float slip = broken ? 34.0f * u : 0.0f;
+        DrawLineEx({x + (broken ? 26.0f : 0.0f), kFloor - 246 + slip * 0.4f},
+                   {x - 108 + 216 * u, kFloor - 160 + slip}, 17,
+                   i % 2 ? rgb(0xB9923F) : rgb(0xA07C32));
+    }
+    if (broken) {
+        ellipse({x - 12, kFloor - 92}, 52, 40, rgb(0x1C0E0A));
+        for (int i = 0; i < 6; ++i)
+            DrawLineEx({x - 60 + 18.0f * static_cast<float>(i), kFloor - 130},
+                       {x - 54 + 16.0f * static_cast<float>(i), kFloor - 104 + 8 * hash01(i, 3)}, 6,
+                       rgb(0x8A5A2B));
+    } else {
+        for (int i = 0; i < food; ++i)
+            Art::drawTuber({x - 54 + 27.0f * static_cast<float>(i % 5),
+                            kFloor - 66 - 24.0f * static_cast<float>(i / 5)},
+                           t * 0.2f, 1.05f);
+    }
+}
+void fire(const AppContext& ctx, float x, float t) {
+    glow(ctx, {x, kFloor - 30}, 230, pal::kDawn, 0.75f + 0.08f * std::sin(t * 9));
+    for (int i = 0; i < 3; ++i) {
+        const float h = 34.0f + 12.0f * std::sin(t * 8 + static_cast<float>(i) * 2);
+        const float fx = x - 14 + 14.0f * static_cast<float>(i);
+        ellipse({fx, kFloor - h * 0.45f}, 9, h * 0.5f, i == 1 ? rgb(0xFFD05A) : pal::kEmber);
+    }
+}
+void brambles(Rect r, float t) {
+    DrawRectangleRec(rr(r), fade(pal::kShadow, 0.9f));
+    for (int i = 0; i < static_cast<int>(r.h / 18); ++i) {
+        const float y = r.y + 9 + 18.0f * static_cast<float>(i);
+        DrawSplineSegmentBezierQuadratic({r.x, y}, {r.center().x, y - 22 * hash01(i, 5)},
+                                         {r.right(), y + 6}, 5, rgb(0x5C5566));
+        DrawCircleV({r.x + r.w * (0.2f + 0.6f * hash01(i, 8)), y}, 4,
+                    fade(pal::kEmber, 0.6f + 0.3f * std::sin(t * 2 + static_cast<float>(i))));
+    }
+}
+
 // ---- The scenes ------------------------------------------------------------------
 void paintScene(const AppContext& ctx, Scene scene, float t) {
+    using E = Expression;
     switch (scene) {
-    case Scene::WakingHeavy: {
-        burrow(0.2f, 0.75f);
-        glow(ctx, {300, 40}, 260, rgb(0xA8B4D8), 0.5f);     // grey morning light from above
-        ellipse({500, kFloor + 6}, 170, 34, rgb(0x6E5A3A)); // a nest of dry grass
-        for (int i = 0; i < 26; ++i)
-            DrawLineEx({340 + 12.0f * static_cast<float>(i), kFloor + 18},
-                       {350 + 12.0f * static_cast<float>(i) + 10 * hash01(i, 9), kFloor - 8}, 2,
-                       rgb(0x9A8458));
-        CritterPose p = pose(1, 1.9f, t);
-        p.squashX = 2.2f; // curled up: wider and lower
-        p.squashY = 1.45f;
-        p.blink = 1.0f; // eyes shut
-        Art::drawNakato({500, kFloor + 2}, p, t);
+    case Scene::GatheringFood: {
+        hillside(ctx, t, false);
+        store(770, false, 12, t);
+        for (int i = 0; i < 3; ++i)
+            Art::drawTuber({210 + 62.0f * static_cast<float>(i), kFloor - 16}, t, 1.3f);
+        kato(440, -1, 1.9f, t, E::Happy);
+        basket(540, kFloor, 1.0f, 4, t);
+        friendAt(Friend::Mukisa, 630, -1, 1.6f, t, E::Happy);
         break;
     }
-    case Scene::ShadowArrives: {
-        burrow(0.15f, 0.7f);
-        ellipse({420, kFloor + 6}, 170, 34, rgb(0x5E4A30));
-        Art::drawNakato({400, kFloor}, pose(1, 1.9f, t), t);
-        shadow({720, 230 + 8 * std::sin(t * 1.5f)}, 3.2f, 0, t, -0.8f); // looming, huge
+    case Scene::TwinsPainting: {
+        burrow(1.0f, 1.0f);
+        glow(ctx, {500, 220}, 380, pal::kDawn, 0.6f);
+        const float grown = clampv(t * 0.5f, 0.15f, 1.0f); // painted... and then it is real
+        block(ctx, {430, kFloor - 90, 150 * grown, 90}, 1, 1, true, t);
+        block(ctx, {180, 130, 90, 90}, 0, 0, false, t);
+        block(ctx, {300, 150, 90, 90}, 2, 3, false, t);
+        kato(350, 1, 2.0f, t, E::Happy, 1);
+        friendAt(Friend::Nakato, 700, -1, 2.0f, t, E::Surprised);
         break;
     }
-    case Scene::TakingTheBrush: {
-        burrow(0.3f, 0.85f);
-        glow(ctx, {960, 330}, 160, pal::kDawn, 0.8f); // Kato's warm burrow, far away
-        CritterPose p = pose(1, 2.0f, t);
-        p.brush = pal::kKitenge[0][0];
-        Art::drawTether({390, kFloor - 40}, {230, 220}, t, 1.0f);
-        shadow({230, 220 + 6 * std::sin(t * 2)}, 2.2f, 0, t, 0.7f);
-        Art::drawNakato({420, kFloor}, p, t);
+    case Scene::StoreRuined: {
+        hillside(ctx, t, false);
+        DrawRectangle(0, 0, static_cast<int>(W), static_cast<int>(H), fade(rgb(0x3A4660), 0.55f));
+        store(560, true, 0, t);
+        ellipse({520, kFloor + 14}, 210, 13, rgb(0x5B7C96)); // the flood it left behind
+        for (int i = 0; i < 4; ++i)
+            Art::drawTuber({430 + 66.0f * static_cast<float>(i), kFloor + 10}, t, 0.9f);
+        for (int i = 0; i < 46; ++i) { // rain
+            const float x = W * hash01(i, 1);
+            const float y = std::fmod(H * hash01(i, 2) + t * 620, H);
+            DrawLineEx({x, y}, {x - 6, y + 24}, 2, fade(rgb(0xC8DCEC), 0.55f));
+        }
+        kato(260, 1, 1.8f, t, E::Surprised);
+        friendAt(Friend::Wanjala, 810, -1, 1.7f, t, E::Sad);
         break;
     }
-    case Scene::EatenWork: {
-        burrow(0.45f, 0.9f);
-        block(ctx, {560, kFloor - 70, 140, 70}, 1, 1, false, t);
-        block(ctx, {740, kFloor - 70, 70 * (0.6f + 0.4f * std::cos(t * 0.6f)), 70}, 0, 0, false, t);
-        shadow({790, 270}, 1.9f, 2, t, -0.4f); // chomping
-        CritterPose p = pose(1, 1.9f, t);
-        p.brush = pal::kKitenge[2][0];
-        Art::drawNakato({330, kFloor}, p, t);
-        break;
-    }
-    case Scene::SweetRest: {
-        burrow(0.6f, 0.95f);
-        glow(ctx, {520, 330}, 200, pal::kFfene, 0.5f);
-        Art::drawFfene({460, kFloor - 30}, t, 2.4f);
-        shadow({660, kFloor - 30}, 1.8f, 3, t); // asleep after something sweet
+    case Scene::BiggerBaskets: {
+        hillside(ctx, t, false);
+        const Friend who[] = {Friend::Mukisa, Friend::Apio, Friend::Wanjala};
         for (int i = 0; i < 3; ++i) {
-            const float k = std::fmod(t * 0.4f + static_cast<float>(i) / 3.0f, 1.0f);
-            ctx.ui.text("z", {700 + 40 * k, 300 - 120 * k}, 30 + 20 * k, fade(rgb(0xE9E2FF), 1 - k),
-                        Align::Center);
+            const float x = 430 + 170.0f * static_cast<float>(i);
+            basket(x - 48, kFloor - 6, 1.5f, 0, t);
+            friendAt(who[i], x + 30, 1, 1.5f, t, E::Determined);
         }
-        CritterPose p = pose(1, 1.9f, t);
-        p.squashX = 2.05f; // sitting down to rest: a little lower
-        p.squashY = 1.7f;
-        Art::drawNakato({280, kFloor}, p, t);
+        basket(150, kFloor, 2.3f, 0, t); // one bigger than Kato
+        kato(290, -1, 1.7f, t, E::Surprised);
         break;
     }
-    case Scene::PushedAway: {
-        burrow(0.5f, 0.9f);
-        // A thorny gap, Nakato on one side, and her block sliding away from her.
-        DrawRectangle(520, static_cast<int>(kFloor), 300, static_cast<int>(H - kFloor),
-                      rgb(0x2A100A));
-        for (int i = 0; i < 9; ++i) {
-            const float x = 530 + 32.0f * static_cast<float>(i);
-            DrawTriangle({x, kFloor + 40}, {x + 16, kFloor + 40}, {x + 8, kFloor + 12},
-                         pal::kThorn);
-        }
-        const float slide = std::fmod(t * 0.35f, 1.0f); // loops: pushed away, again and again
-        const float bx = 420 + 330 * ease::outCubic(slide);
-        block(ctx, {bx, kFloor - 36, 120, 36}, 1, 3, false, t);
-        KizPose k;
-        k.scale = 1.7f;
-        k.mood = 4;
-        k.full = true;
-        k.lookX = -0.6f;
-        Art::drawKizikiza({bx + 150, kFloor - 40}, k, t);
-        CritterPose p = pose(1, 1.9f, t);
-        p.brush = pal::kKitenge[3][0];
-        p.expression = Expression::Sad;
-        p.hug = 0.6f; // reaching after it
-        Art::drawNakato({300, kFloor}, p, t);
+    case Scene::SmallestPile: {
+        burrow(0.75f, 0.95f);
+        glow(ctx, {640, 200}, 330, pal::kDawn, 0.5f);
+        const int piles[] = {2, 10, 12, 9};
+        for (int i = 0; i < 4; ++i)
+            basket(190 + 220.0f * static_cast<float>(i), kFloor, 1.35f, piles[i], t);
+        kato(96, 1, 1.7f, t, E::Sad);
+        friendAt(Friend::Mukisa, 505, -1, 1.4f, t, E::Happy);
+        friendAt(Friend::Apio, 725, -1, 1.4f, t, E::Happy);
+        friendAt(Friend::Wanjala, 930, -1, 1.4f, t, E::Neutral);
         break;
     }
-    case Scene::ColonyShares: {
+    case Scene::Scolded: {
+        burrow(0.55f, 0.85f);
+        friendAt(Friend::Okello, 330, 1, 2.5f, t, E::Determined);
+        for (int i = 0; i < 7; ++i) { // sharp words, without the words
+            const float a = -0.75f + 0.25f * static_cast<float>(i);
+            const float d = 150 + 14 * std::sin(t * 12 + static_cast<float>(i) * 2);
+            DrawLineEx({400 + std::cos(a) * 110, 270 + std::sin(a) * 110},
+                       {400 + std::cos(a) * (d + 24), 270 + std::sin(a) * (d + 24)}, 9, pal::kBad);
+        }
+        CritterPose p = feeling(-1, 1.7f, t, E::Sad);
+        p.squashY = 1.4f; // shrinking under it
+        Art::drawKato({700, kFloor}, p, t);
+        basket(800, kFloor, 0.9f, 1, t);
+        break;
+    }
+    case Scene::SmokeRises: {
+        burrow(0.15f, 0.7f);
+        glow(ctx, {250, 30}, 260, rgb(0xA8B4D8), 0.5f);
+        const float rise = clampv(t * 0.35f, 0.0f, 1.0f);
+        shadow({690, 330 - 120 * rise}, 0.8f + 2.0f * rise, 0, t, -0.8f);
+        Art::drawTether({440, kFloor - 50}, {680, 350 - 110 * rise}, t, rise);
+        kato(400, -1, 1.9f, t, E::Sad);
+        break;
+    }
+    case Scene::HeavyThought: {
+        burrow(0.2f, 0.75f);
+        thought({610, 165}, 620, 270, {300, 320});
+        // In the thought, Kato is a stone, and the friends must carry it.
+        ellipse({610, 118}, 126, 56, pal::kNight);
+        ellipse({610, 115}, 120, 51, rgb(0x7C7A86));
+        kato(610, 1, 0.9f, t, E::Sad, -1, 78);
+        friendAt(Friend::Mukisa, 520, 1, 1.05f, t, E::Sad, 214);
+        friendAt(Friend::Apio, 610, 1, 1.05f, t, E::Sad, 220);
+        friendAt(Friend::Nakato, 700, -1, 1.05f, t, E::Sad, 214);
+        shadow({130, 235}, 2.4f, 0, t, 0.8f);
+        kato(260, 1, 1.9f, t, E::Sad);
+        break;
+    }
+    case Scene::PullingAway: {
+        burrow(0.45f, 0.85f);
+        fire(ctx, 760, t);
+        friendAt(Friend::Mukisa, 640, 1, 1.5f, t, E::Neutral);
+        friendAt(Friend::Wanjala, 880, -1, 1.5f, t, E::Neutral);
+        friendAt(Friend::Nakato, 540, -1, 1.5f, t, E::Sad); // the one who looks back
+        DrawRectangleGradientH(0, 0, 480, static_cast<int>(H), fade(rgb(0x1A2034), 0.85f),
+                               fade(rgb(0x1A2034), 0.0f));
+        kato(230, -1, 1.7f, t, E::Sad);
+        shadow({130, 210}, 2.6f, 0, t, 0.7f);
+        break;
+    }
+    case Scene::CheerUp: {
+        burrow(0.45f, 0.9f);
+        const float hop = std::fabs(std::sin(t * 4)) * 40;
+        for (int i = 0; i < 10; ++i) { // a very bright sun, held far too close
+            const float a = static_cast<float>(i) / 10.0f * kTau + t * 0.6f;
+            DrawLineEx({690 + std::cos(a) * 62, 170 + std::sin(a) * 62},
+                       {690 + std::cos(a) * 92, 170 + std::sin(a) * 92}, 9, pal::kFfene);
+        }
+        DrawCircleV({690, 170}, 52, pal::kFfene);
+        friendAt(Friend::Apio, 690, -1, 1.9f, t, E::Happy, kFloor - hop);
+        kato(430, -1, 1.9f, t, E::Sad);
+        shadow({230, 220}, 2.3f + 0.5f * clampv(t * 0.4f, 0.0f, 1.0f), 0, t, 0.9f);
+        break;
+    }
+    case Scene::Listening: {
+        burrow(0.8f, 0.95f);
+        glow(ctx, {530, 330}, 260, pal::kDawn, 0.65f);
+        kato(470, 1, 1.9f, t, E::Neutral);
+        friendAt(Friend::Mukisa, 600, 1, 1.9f, t, E::Neutral); // side by side, saying nothing
+        shadow({250, 330}, 1.9f - 1.1f * clampv(t * 0.35f, 0.0f, 1.0f), 0, t, 0.8f);
+        break;
+    }
+    case Scene::WatchingIt: {
+        burrow(0.65f, 0.95f);
+        shadow({210, 230 + 6 * std::sin(t * 2)}, 2.0f, 0, t, 0.9f);
+        kato(420, 1, 1.9f, t, E::Determined, 2);
+        // What Kato has learned, painted on the wall as little pictures.
+        DrawRectangleRounded({560, 70, 380, 290}, 0.08f, 6, pal::kInk);
+        DrawRectangleRounded({566, 76, 368, 278}, 0.08f, 6, pal::kCream);
+        const auto arrow = [](float x, float y) {
+            DrawLineEx({x, y}, {x + 34, y}, 6, pal::kInk);
+            DrawLineEx({x + 36, y}, {x + 22, y - 11}, 6, pal::kInk);
+            DrawLineEx({x + 36, y}, {x + 22, y + 11}, 6, pal::kInk);
+        };
+        block(ctx, {600, 108, 84, 42}, 0, 0, false, t); // paint -> it eats
+        arrow(712, 130);
+        shadow({830, 134}, 1.0f, 2, t, 0);
+        Art::drawFfene({642, 222}, t, 1.6f); // jackfruit -> it sleeps
+        arrow(712, 222);
+        shadow({830, 222}, 1.0f, 3, t, 0);
+        friendAt(Friend::Mukisa, 642, 1, 1.0f, t, E::Neutral, 336); // company -> it shrinks
+        arrow(712, 314);
+        shadow({830, 316}, 0.5f, 0, t, 0);
+        break;
+    }
+    case Scene::ItEatsTheWay: {
+        burrow(0.75f, 0.95f);
+        glow(ctx, {900, 260}, 300, pal::kDawn, 0.9f);
+        DrawRectangle(560, 0, 110, 180, pal::kSoilDark);
+        brambles({568 + 40 * clampv(t * 0.2f, 0.0f, 1.0f), 180,
+                  94 - 40 * clampv(t * 0.2f, 0.0f, 1.0f), kFloor - 180},
+                 t);
+        shadow({540, 270}, 2.0f, 2, t, 0.8f);
+        kato(300, 1, 1.9f, t, E::Surprised);
+        break;
+    }
+    case Scene::StandingOnIt: {
+        burrow(0.8f, 0.95f);
+        glow(ctx, {840, 120}, 280, pal::kDawn, 0.8f);
+        DrawRectangle(660, 190, 340, 290, pal::kSoil);
+        DrawRectangle(660, 190, 340, 9, pal::kSoilLight);
+        Art::drawTuber({820, 168}, t, 1.5f);
+        shadow({520, kFloor - 42}, 2.5f, 3, t, 0);
+        kato(520, 1, 1.8f, t, E::Determined, -1, kFloor - 76);
+        break;
+    }
+    case Scene::PaintingUmbra: {
+        burrow(0.75f, 0.95f);
+        glow(ctx, {560, 200}, 320, pal::kDawn, 0.55f);
+        DrawRectangleRounded({450, 60, 240, 250}, 0.06f, 6, pal::kInk);
+        DrawRectangleRounded({456, 66, 228, 238}, 0.06f, 6, rgb(0xE8D7B0)); // barkcloth
+        shadow({570, 190}, 2.5f, 0, 0.0f, 0); // time 0: a painting holds still
+        kato(370, 1, 1.9f, t, E::Determined, 0);
+        shadow({170, 260 + 6 * std::sin(t * 2)}, 1.8f, 0, t, 0.9f);
+        break;
+    }
+    case Scene::NakatoSees: {
         burrow(0.85f, 1.0f);
-        // The colony's gathering place: two painted homes and everyone together.
-        Art::drawColonyHome({250, kFloor}, 0);
-        Art::drawColonyHome({760, kFloor}, 2);
-        glow(ctx, {500, kFloor - 30}, 200, pal::kDawn, 0.45f);
-        for (int i = 0; i < 3; ++i) { // a little fire in the middle
-            const float f = std::sin(t * 7.0f + static_cast<float>(i) * 2.0f);
-            DrawTriangle({480.0f + static_cast<float>(i) * 14.0f, kFloor - 4},
-                         {494.0f + static_cast<float>(i) * 14.0f, kFloor - 4},
-                         {487.0f + static_cast<float>(i) * 14.0f, kFloor - 30 - 8 * f}, pal::kDawn);
-        }
-        CritterPose j = pose(1, 1.7f, t);
-        j.expression = Expression::Happy;
-        Art::drawFriend({330, kFloor}, Friend::Jjajja, j, t);
-        CritterPose o = pose(-1, 1.7f, t + 1);
-        o.hug = 0.7f; // handing a tuber across
-        o.expression = Expression::Happy;
-        Art::drawFriend({680, kFloor}, Friend::Opio, o, t);
-        CritterPose a = pose(1, 1.7f, t + 2);
-        a.expression = Expression::Happy;
-        Art::drawFriend({420, kFloor + 6}, Friend::Akello, a, t);
-        CritterPose n = pose(-1, 1.8f, t + 3);
-        n.hug = 0.7f;
-        n.expression = Expression::Happy;
-        Art::drawNakato({580, kFloor}, n, t);
-        // The tuber passing from paw to paw, back and forth.
-        const float pass = 0.5f + 0.5f * std::sin(t * 1.2f);
-        Art::drawTuber({555 + 70 * pass, kFloor - 75 - 20 * std::sin(pass * kPi)}, t, 1.4f);
-        shadow({820, 140 + 6 * std::sin(t * 1.4f)}, 1.1f, 0, t, -0.7f); // further off now
+        DrawRectangleRounded({70, 80, 180, 190}, 0.06f, 6, pal::kInk);
+        DrawRectangleRounded({75, 85, 170, 180}, 0.06f, 6, rgb(0xE8D7B0));
+        shadow({160, 180}, 1.8f, 0, 0.0f, 0);
+        glow(ctx, {560, 300}, 280, pal::kDawn, 0.6f);
+        shadow({600, 190 + 6 * std::sin(t * 2)}, 1.7f, 0, t, t > 2 ? 0.8f : -0.4f);
+        kato(400, 1, 1.9f, t, E::Neutral);
+        friendAt(Friend::Nakato, 780, -1, 1.9f, t, E::Surprised);
+        for (int i = 0; i < 3; ++i) // seeing it, for the first time
+            DrawLineEx({744, 262.0f - 16.0f * static_cast<float>(i)},
+                       {690, 236.0f - 22.0f * static_cast<float>(i)}, 4, fade(pal::kCream, 0.7f));
         break;
     }
-    case Scene::FriendWaves: {
-        burrow(0.8f, 1.0f);
-        glow(ctx, {780, 300}, 220, pal::kDawn, 0.5f);
-        CritterPose m = pose(-1, 2.0f, t);
-        m.hug = 0.45f + 0.35f * std::sin(t * 5); // waving
-        Art::drawFriend({780, kFloor}, Friend::Mukisa, m, t);
-        Art::drawTether({300, kFloor - 40}, {170, 250}, t, 0.8f);
-        shadow({170, 250}, 1.5f, 0, t, 0.6f);
-        Art::drawNakato({320, kFloor}, pose(1, 2.0f, t), t);
+    case Scene::GoingTogether: {
+        burrow(0.9f, 0.95f);
+        glow(ctx, {880, 250}, 360, pal::kDawn, 0.9f);
+        CritterPose walk = feeling(1, 1.9f, t, E::Determined);
+        walk.runAmount = 0.5f;
+        walk.runPhase = t * 8;
+        Art::drawKato({430, kFloor}, walk, t);
+        walk.runPhase += 1.5f;
+        Art::drawFriend({600, kFloor}, Friend::Nakato, walk, t);
+        shadow({270, 280 + 5 * std::sin(t * 2)}, 1.2f, 0, t, 0.9f);
         break;
     }
-    case Scene::HugShrinks: {
-        burrow(0.9f, 1.0f);
-        glow(ctx, {500, 300}, 240, pal::kDawnPink, 0.6f);
-        CritterPose a = pose(1, 2.1f, t);
-        a.hug = 1.0f;
-        CritterPose b = pose(-1, 2.1f, t);
-        b.hug = 1.0f;
-        Art::drawNakato({450, kFloor}, a, t);
-        Art::drawFriend({560, kFloor}, Friend::Mukisa, b, t);
-        for (int i = 0; i < 4; ++i) {
-            const float k = std::fmod(t * 0.3f + static_cast<float>(i) * 0.25f, 1.0f);
-            Ui::icon(Icon::Heart, {470 + 60.0f * static_cast<float>(i) - 60, 230 - 150 * k}, 30,
-                     fade(pal::kDawnPink, 1 - k));
-        }
-        shadow({220, 300 + 5 * std::sin(t * 2)}, 0.8f, 0, t, 0.8f); // small now
+    case Scene::StoreRefilled: {
+        hillside(ctx, t, true);
+        store(700, false, 20, t);
+        friendAt(Friend::Okello, 860, -1, 1.7f, t, E::Happy);
+        friendAt(Friend::Mukisa, 520, 1, 1.5f, t, E::Happy);
+        basket(590, kFloor, 1.1f, 8, t);
+        friendAt(Friend::Nakato, 400, 1, 1.6f, t, E::Happy);
+        kato(270, 1, 1.6f, t, E::Happy);
+        shadow({185, 330}, 0.6f, 0, t, 0.8f);
         break;
     }
-    case Scene::DeepDark: {
-        DrawRectangle(0, 0, static_cast<int>(W), static_cast<int>(H), rgb(0x0C080E));
-        glow(ctx, {480, 360}, 150, rgb(0xB89070), 0.55f);
-        block(ctx, {560, kFloor - 48, 96, 48}, 2, 2, true, t);
-        Art::drawNakato({460, kFloor}, pose(1, 1.8f, t), t);
-        break;
-    }
-    case Scene::GlowingPath: {
-        DrawRectangle(0, 0, static_cast<int>(W), static_cast<int>(H), rgb(0x0C080E));
-        glow(ctx, {940, 30}, 220, pal::kDawn, 0.6f); // the way out, far above
-        for (int i = 0; i < 5; ++i)
-            block(ctx,
-                  {260 + 140.0f * static_cast<float>(i),
-                   kFloor - 50 - 62.0f * static_cast<float>(i), 110, 40},
-                  i % 3, (i * 2) % 5, true, t + static_cast<float>(i));
-        Art::drawNakato({200, kFloor}, pose(1, 1.8f, t), t);
-        break;
-    }
-    case Scene::DawnTogether: {
+    case Scene::SmallBesideUs: {
         sky(ctx, 300, t);
-        for (int i = 0; i < 5; ++i)
-            drawBananaPlant({60 + 220.0f * static_cast<float>(i), 312}, 90 + 30 * hash01(i, 7), t,
-                            42);
-        DrawRectangle(0, 300, static_cast<int>(W), static_cast<int>(H - 300), rgb(0x3E6B2A));
-        DrawRectangle(0, 300, static_cast<int>(W), 6, rgb(0x5E9A3A));
-        const float y = 430;
-        Art::drawFriend({170, y}, Friend::Wanjala, pose(1, 1.6f, t), t);
-        Art::drawFriend({300, y}, Friend::Apio, pose(1, 1.6f, t + 1), t);
-        Art::drawNakato({450, y}, pose(1, 1.7f, t + 2), t);
-        Art::drawFriend({600, y}, Friend::Kato, pose(-1, 1.6f, t + 3), t);
-        Art::drawFriend({740, y}, Friend::Mukisa, pose(-1, 1.6f, t + 4), t);
-        Art::drawFriend({860, y}, Friend::Jjajja, pose(-1, 1.5f, t + 5), t);
-        Art::drawFriend({920, y + 4}, Friend::Akello, pose(-1, 1.5f, t + 6), t);
-        Art::drawFriend({60, y}, Friend::Opio, pose(1, 1.5f, t + 7), t);
-        shadow({380, y - 40}, 0.6f, 0, t, 0.5f); // still there, but small
-        break;
-    }
-    case Scene::StillHere: {
-        sky(ctx, 330, t);
-        DrawRectangle(0, 330, static_cast<int>(W), static_cast<int>(H - 330), rgb(0x3E6B2A));
-        DrawRectangle(0, 330, static_cast<int>(W), 6, rgb(0x5E9A3A));
-        CritterPose p = pose(1, 2.4f, t);
-        p.squashX = 2.55f; // sitting, looking at the sun
-        p.squashY = 2.15f;
-        Art::drawNakato({430, 440}, p, t);
-        KizPose k;
-        k.scale = 0.75f;
-        k.lookX = 1.0f;
-        Art::drawKizikiza({300, 400 + 3 * std::sin(t * 1.5f)}, k, t);
+        DrawRectangle(0, 300, static_cast<int>(W), static_cast<int>(H) - 300, rgb(0x426E2E));
+        ellipse({500, 560}, 900, 260, rgb(0x4B7C34));
+        friendAt(Friend::Apio, 150, 1, 1.4f, t, E::Happy, 350);
+        friendAt(Friend::Mukisa, 270, 1, 1.4f, t, E::Happy, 334);
+        kato(400, 1, 1.6f, t, E::Happy, -1, 326);
+        shadow({487, 300 + 3 * std::sin(t * 2)}, 0.55f, 0, t, 0.5f); // small, and still there
+        friendAt(Friend::Nakato, 580, 1, 1.6f, t, E::Happy, 326);
+        friendAt(Friend::Wanjala, 850, -1, 1.4f, t, E::Happy, 352);
         break;
     }
     }
@@ -348,18 +511,18 @@ public:
         // Chapter heading
         char buf[64];
         if (interlude_ == story::kEpilogue)
-            std::snprintf(buf, sizeof buf, "Epilogue");
+            std::snprintf(buf, sizeof buf, "The end");
         else
-            std::snprintf(buf, sizeof buf, "Chapter %d", interlude_ + 1);
+            std::snprintf(buf, sizeof buf, "Act %d", interlude_ + 1);
         ctx.ui.text(buf, {640, 22}, 22, fade(pal::kDawn, 0.9f), Align::Center);
         const char* title = interlude_ == story::kEpilogue
-                                ? "Dawn"
+                                ? "Not Alone"
                                 : story::chapters()[static_cast<std::size_t>(interlude_)].title;
         ctx.ui.text(title, {640, 48}, 34, pal::kCream, Align::Center);
 
         // The page: fades in, then slowly zooms (Ken Burns).
         const float in = ease::outCubic(clampv(pageTime_ / 0.9f, 0.0f, 1.0f));
-        const Rect frame{140, 104, W, H};
+        const Rect frame{140, 140, W, H};
         Ui::panel(frame.expanded(14), fade(pal::kCream, in), 18, true);
         ctx.clip(frame);
         rlPushMatrix();
@@ -372,16 +535,11 @@ public:
         DrawRectangle(0, 0, 1280, 720, fade(rgb(0x0E0A0C), 1.0f - in)); // fade the picture in
         ctx.unclip();
 
-        // Caption, fading in after the picture.
-        const float ca = clampv((pageTime_ - 0.6f) / 0.8f, 0.0f, 1.0f);
-        ctx.ui.paragraph(story::panel(interlude_, page_).caption, {190, 612, 900, 60}, 30,
-                         fade(pal::kCream, ca), Align::Center);
-
         // Page dots
         const int n = story::panelCount(interlude_);
         for (int i = 0; i < n; ++i)
             DrawCircleV(
-                {640 + (static_cast<float>(i) - (static_cast<float>(n) - 1) * 0.5f) * 26, 694},
+                {640 + (static_cast<float>(i) - (static_cast<float>(n) - 1) * 0.5f) * 26, 700},
                 i == page_ ? 7.0f : 5.0f, fade(pal::kCream, i == page_ ? 0.9f : 0.35f));
         buttons_.draw(ctx.ui);
     }
@@ -430,4 +588,4 @@ Command startLevel(const AppContext& ctx, int levelIndex) {
     return Goto{ScreenId::Play, levelIndex};
 }
 
-} // namespace alba
+} // namespace lumbra

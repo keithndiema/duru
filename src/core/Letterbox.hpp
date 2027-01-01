@@ -1,7 +1,7 @@
 // =============================================================================
 //  core/Letterbox.hpp — fit a fixed virtual canvas into any physical screen.
 //
-//  Alba is always drawn onto a 1280x720 "virtual" canvas. A phone might be
+//  Lumbra is always drawn onto a 1280x720 "virtual" canvas. A phone might be
 //  1600x720 (20:9), a laptop 1920x1080 (16:9), a tablet 2000x1200 (5:3).
 //  We scale the canvas uniformly by the largest factor that still fits, centre
 //  it, and fill the leftover bars. Touch coordinates go the other way through
@@ -15,7 +15,7 @@
 
 #include <algorithm>
 
-namespace alba {
+namespace lumbra {
 
 inline constexpr float kVirtualWidth = 1280.0f;
 inline constexpr float kVirtualHeight = 720.0f;
@@ -47,4 +47,4 @@ struct Letterbox {
     }
 };
 
-} // namespace alba
+} // namespace lumbra

@@ -9,7 +9,7 @@
 
 #include <memory>
 
-namespace alba {
+namespace lumbra {
 
 // ---- Screen factories (one per screen file) ------------------------------------
 std::unique_ptr<Screen> makeSplashScreen(AppContext& ctx);
@@ -33,9 +33,9 @@ Command startLevel(const AppContext& ctx, int levelIndex);
 void drawMenuBackdrop(const AppContext& ctx, float time, float scroll, bool showGround = true);
 /// A banana plant silhouette: pseudo-stem and fanned, gently swaying leaves.
 void drawBananaPlant(Vec2 base, float height, float time, unsigned char shade);
-/// The big "Alba" logo with its subtitle.
+/// The big "Lumbra" logo with its subtitle.
 void drawLogo(const AppContext& ctx, Vec2 center, float scale, float time);
 /// Dim everything behind an overlay.
 void dimBackground(float amount);
 
-} // namespace alba
+} // namespace lumbra

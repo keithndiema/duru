@@ -1,4 +1,4 @@
-# Alba Learning Guide
+# Lumbra Learning Guide
 
 A guided tour of the code, in the order it was built. For each phase: **what
 to read**, **the C++ ideas to notice**, and **2–3 exercises** to try
@@ -10,6 +10,44 @@ the tests still pass, you didn't break the game.
 
 ---
 
+## New to C++? Read the code
+
+The code itself is the course. Open **`src/app/main.cpp`** and follow the trail:
+15 files, in order, each explaining the C++ it uses where the game first needs
+it, and naming the next one. `TRY` marks small changes to make as you go.
+
+This guide is for afterwards. It covers the whole program, phase by phase, with
+bigger exercises.
+
+## Your two parts
+
+Two things are left for you to write yourself. Everything around them is ready.
+
+### 1. An Umbra behaviour: Startle
+
+When Kato lands **hard** on the sleeping Umbra, it should wake at once. A soft
+landing should let it sleep.
+
+1. Read `Umbra::feed` and `Umbra::updateSleep` in `src/game/Umbra.cpp`. What ends the sleep?
+2. Open `tests/test_umbra_size.cpp`, go to the end, and delete `* doctest::skip()` from the two Startle tests. Run the tests and watch one fail.
+3. Write `Umbra::landedOn`. `World::updatePlayer` already calls it with the landing speed, and `kHardLandingSpeed` in `Tuning.hpp` is a good limit.
+4. Run all the tests. Do the levels that use Umbra as a step (7 and 10) still pass? If not, decide whether the limit or the level should change.
+
+### 2. A full level: level 8
+
+`assets/levels/08_yours_to_build.txt` is a flat placeholder in act 4, "Learning
+Its Habits". Design a level about one habit of Umbra's.
+
+1. Write your idea in one sentence first: "Umbra always ..., so Kato can ...".
+2. Draw the grid. The symbols are listed in Phase 2 below.
+3. Play it: `./build/lumbra --level 8`.
+4. Write its solution in `src/game/Solutions.cpp`, where it says `KEITH`.
+5. Add a negative test to `tests/test_playthrough.cpp`: the obvious attempt without your idea must fail.
+
+Then ask for a review. A review is more useful than a finished answer.
+
+---
+
 ## Phase 1: The skeleton: CMake, window, main loop, RAII
 
 **Read:** `CMakeLists.txt`, `src/app/main.cpp`, `src/app/App.cpp`
@@ -18,8 +56,8 @@ the tests still pass, you didn't break the game.
 
 **Ideas**
 
-* **CMake targets:** `alba_logic` (core + game, no raylib) is a static
-  library; `alba` (the game) and `alba_tests` both link to it.
+* **CMake targets:** `lumbra_logic` (core + game, no raylib) is a static
+  library; `lumbra` (the game) and `lumbra_tests` both link to it.
   `FetchContent` downloads raylib and doctest at configure time.
 * **RAII:** `rl::Handle<T, Unload>` calls the right `Unload…` function in
   its destructor. Copying is `= delete`; moving transfers ownership with
@@ -29,6 +67,10 @@ the tests still pass, you didn't break the game.
   interpolates with `alpha`.
 * **Member order matters:** in `App.hpp` the window is declared first and
   the screens last, so the screens are destroyed first and the window last.
+
+![The game loop](diagrams/gameloop.png)
+
+![The main classes](diagrams/classes.png)
 
 **Exercises**
 
@@ -43,7 +85,7 @@ the tests still pass, you didn't break the game.
 
 ---
 
-## Phase 2: Core and game layers: levels, physics, Nakato's movement
+## Phase 2: Core and game layers: levels, physics, Kato's movement
 
 **Read:** `src/core/Vec2.hpp`, `Rect.hpp`, `src/game/Level.hpp`,
 `LevelParser.cpp`, `Physics.cpp`, `World::updatePlayer` in `World.cpp`,
@@ -62,11 +104,14 @@ the tests still pass, you didn't break the game.
 
 ```text
 name: My Level          <- required
-hint: One line that teaches the idea.
-friend: Kato            <- Kato, Mukisa, Apio or Wanjala
+show: brush, block, jump <- the picture hint
+friend: Nakato            <- Nakato, Mukisa, Apio or Wanjala
 helpers: Mukisa         <- names for M tiles, left to right
-colony: Jjajja, Opio    <- names for C tiles, left to right (Jjajja, Opio, Akello)
-share: 1                <- optional: ink each colony member gives for one tuber
+villagers: Jjajja, Opio <- names for C tiles, left to right (Jjajja, Opio, Akello)
+pressers: Okello        <- names for W tiles, left to right
+need: 2                 <- food to gather before the exit counts
+umbra: medium           <- small, medium or large at the start
+share: 1                <- optional: ink each villager gives for one tuber
 ink: 3                  <- paint budget in tile-areas (0 = no painting)
 par: 15                 <- seconds for the time star
 dark: 20                <- optional: columns >= 20 are dark
@@ -76,67 +121,67 @@ dark: 20                <- optional: columns >= 20 are dark
 ##########
 ```
 
-`#` soil · `^` thorns · `P` Nakato · `K` Kizikiza · `F` goal friend · `M` helper
-· `J` ffene · `T` tuber (food) · `C` colony member · `=` moving platform · `O` plate
+`#` soil · `^` thorns · `P` Kato · `U` Umbra · `F` exit, where a friend waits
+· `M` a friend who listens · `W` someone who presses · `H` heavy plate · `B` barrier
+· `J` ffene · `T` tuber (food) · `C` villager · `=` moving platform · `O` plate
 · `G` gate (a row of one-tile gates in the floor becomes a trapdoor) · space or `.` empty.
 Keep levels **15 rows** tall, with the floor on row 12, so the bottom three
 rows stay clear for the touch buttons.
 
 **Exercises**
 
-1. **Add a level.** Copy `assets/levels/01_first_light.txt` to
-   `09_my_level.txt`, change it, and add it to `levels.txt`. The test
+1. **Add a level.** Copy `assets/levels/01_first_harvest.txt` to
+   `11_my_level.txt`, change it, and add it to the end of `levels.txt`. The test
    "Every shipped level is solved…" will now **fail**: add a solution
    script for it in `src/game/Solutions.cpp` until it passes. (Use
-   `ALBA_TRACE=1 ./build/alba_tests -tc="Every*" -sc="09*"` to watch your
+   `LUMBRA_TRACE=1 ./build/lumbra_tests -tc="Every*" -sc="11*"` to watch your
    robot.)
-2. **Add a tile type:** springy mushrooms `S` that bounce Nakato up. Add
-   `TileType::Spring`, parse `'S'`, and in `World::updatePlayer`, if Nakato
+2. **Add a tile type:** springy mushrooms `S` that bounce Kato up. Add
+   `TileType::Spring`, parse `'S'`, and in `World::updatePlayer`, if Kato
    lands on a spring tile, set `vel.y = -kJumpVelocity * 1.4f`. Write a test
-   first: Nakato dropped on a spring must go higher than a normal jump.
+   first: Kato dropped on a spring must go higher than a normal jump.
 3. Change `kCoyoteTime` to `0.0f` and play level 1. Feel the difference.
    Then run the tests: which one fails, and why?
 
 ---
 
-## Phase 3: Painting, ink, Kizikiza's AI, fruit and sleep
+## Phase 3: Painting, ink, Umbra's AI, fruit and sleep
 
-**Read:** `World::tryPaint`, `src/game/Kizikiza.hpp/.cpp`,
+**Read:** `World::tryPaint`, `src/game/Umbra.hpp/.cpp`,
 `World::tryFeed`, `tests/test_paint_ai.cpp`, `src/game/Autopilot.cpp`,
 `tests/test_playthrough.cpp`.
 
 **Ideas**
 
-* A **finite state machine** with `enum class KizState` and a `switch`.
+* A **finite state machine** with `enum class UmbraState` and a `switch`.
   It has five states: Follow, Hunt, Eat, Sleep and **Drag**. After eating a
-  block Kizikiza is *full* (a `Countdown`); a full shadow drags fresh paint
-  away from Nakato instead of eating it. See the diagram at the top of
-  `Kizikiza.hpp` and `docs/diagrams/kizikiza.png`.
-* **`std::function` and a capturing lambda:** Kizikiza asks the World "does a
+  block Umbra is *full* (a `Countdown`); a full shadow drags fresh paint
+  away from Kato instead of eating it. See the diagram at the top of
+  `Umbra.hpp` and `docs/diagrams/umbra.png`.
+* **`std::function` and a capturing lambda:** Umbra asks the World "does a
   block fit here?" through `View::blockFits`, so the shadow's code never needs
-  to know about tiles, gates or Nakato. That keeps the two classes loosely
+  to know about tiles, gates or Kato. That keeps the two classes loosely
   coupled.
 * **`mutable`:** `World::blockFits` is `const` but reuses a scratch vector,
   so dragging never allocates memory per frame.
-* **Stable ids vs indices:** blocks are erased from a vector, so Kizikiza
+* **Stable ids vs indices:** blocks are erased from a vector, so Umbra
   remembers a block's `id`, not its position in the vector.
 * The **erase–remove idiom** with `std::remove_if` and a lambda.
-* `std::optional<Kizikiza>`: some levels have no shadow.
+* `std::optional<Umbra>`: some levels have no shadow.
 * The **autopilot**: `std::variant` of action structs plus `std::visit` with
   the "overloaded lambdas" trick. It gives polymorphism without inheritance.
 
 **Exercises**
 
 1. **A new AI state, `Sulk`:** when a dragged block bumps into a wall,
-   Kizikiza sulks for 1 s (it floats in place, eyes down) before following.
-   Add `KizState::Sulk`, update `stateName`, the renderer's `KizPose::mood`
-   and the diagram in `docs/diagrams/kizikiza.mmd`, and add a test to
+   Umbra sulks for 1 s (it floats in place, eyes down) before following.
+   Add `UmbraState::Sulk`, update `stateName`, the renderer's `UmbraPose::mood`
+   and the diagram in `docs/diagrams/umbra.mmd`, and add a test to
    `tests/test_drag.cpp` that it does not move during that second.
-2. Read `Kizikiza::updateDrag`. Change `kKizDragMax` to 3 tiles and run the
-   tests. Which ones fail? Why does level 3 still need at least 6 tiles?
-3. Make **ink refill slowly** (0.1 ink per second, up to the budget). Which
-   negative test should now fail, and is that a problem for the level's
-   lesson?
+2. Read `Umbra::updateDrag`. Change `kUmbraDragMax` to 1 tile and run the
+   tests. Which ones fail, and what does each one expect?
+3. Make **ink refill slowly** (0.1 ink per second, up to the budget). Do all
+   the levels still pass? Which level becomes too easy if the player waits?
 4. Painted blocks currently cost area. Try "cost = perimeter / 4". Which
    levels still pass their tests?
 
@@ -159,16 +204,18 @@ rows stay clear for the touch buttons.
 * Platform-specific code behind `#if defined(PLATFORM_ANDROID)`.
 * Safe saving: write to a `.tmp` file, then rename.
 
+![The screens](diagrams/screens.png)
+
 **Exercises**
 
 1. Add a **"Left-handed controls"** toggle in Settings that mirrors the
    button layout in `Controls::configure`. Save it in `SaveData`
    (serialize, parse, and a round-trip test).
-2. Add a new screen, **"Gallery"**, that shows all the characters (Nakato,
-   Kato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello and Kizikiza) with
+2. Add a new screen, **"Gallery"**, that shows all the characters (Kato,
+   Nakato, Mukisa, Apio, Wanjala, Okello and Umbra) with
    their names. Add `ScreenId::Gallery`, a factory function, and a button on
    the title screen.
-3. Run `./build/alba --mobile-preview` and hold the ▶ button with the mouse.
+3. Run `./build/lumbra --mobile-preview` and hold the ▶ button with the mouse.
    Why can't you paint at the same time with one mouse? Explain how
    `Controls::update` would handle two real fingers.
 
@@ -195,53 +242,53 @@ rows stay clear for the touch buttons.
 
 1. Add a fourth kitenge pattern, *stripes with dots*, in `Art::build`
    (`pattern == 3`), and make blocks use `id % 4`.
-2. Give Kizikiza a gentle **purple glow** when it is small: in
+2. Give Umbra a gentle **purple glow** when it is small: in
    `WorldRenderer::drawCharacters`, draw an additive circle when
-   `kz->shrunk()`.
+   `kz->isSmall()`.
 3. Compose your own 2-bar melody in `makeMusicLoop` (`kPhrases`) using
    scale degrees 0–7. The `Synth` tests will tell you if it no longer loops
    cleanly.
 
 ---
 
-## Phase 6: Later mechanics (levels 5–8)
+## Phase 6: Later mechanics (the later levels)
 
 **Read:** `World::updatePlatforms`, `World::updateGates`, helpers in
-`World::updateInteractions`, `WorldRenderer::drawLightMap`, levels 5–8.
+`World::updateInteractions`, `WorldRenderer::drawLightMap`, the later levels.
 
 **Exercises**
 
 1. Add **vertical lifts**: a `|` run of tiles that moves up and down. Start
    from `PlatformSpec` and the parser's `'='` case.
-2. Make gates open **only while Kizikiza is asleep on the plate** (not
-   Nakato). Which level would this change, and how would you rewrite its
+2. Make gates open **only while Umbra is asleep on the plate** (not
+   Kato). Which level would this change, and how would you rewrite its
    hint?
-3. Make the dark level's light around Nakato **shrink while Kizikiza is
+3. Make the dark level's light around Kato **shrink while Umbra is
    awake**, and grow while it sleeps. That is a nice metaphor; try it.
 
-### Food and the colony
+### Food and the villagers
 
-**Read:** `World::updateColony`, the tuber loop in `World::updateInteractions`,
-`tests/test_colony.cpp`, `Art::drawBubble`, `Art::drawColonyHome`.
+**Read:** `World::updateVillagers`, the tuber loop in `World::updateInteractions`,
+`tests/test_villagers.cpp`, `Art::drawBubble`, `Art::drawVillageHome`.
 
-* Tubers (`T`) are picked up by walking into them. A colony member (`C`)
+* Tubers (`T`) are picked up by walking into them. A villager (`C`)
   takes **one** tuber and gives back `share:` ink. `Level::hasPaint()` is a
   tiny function with a big effect: a level can start with no ink and still be
   paintable.
-* The colony "talks" only in pictures (`enum class Bubble`), so the game
+* The village "talks" only in pictures (`enum class Bubble`), so the game
   needs no translation.
-* The playthrough tests prove every tuber can be reached and every colony
-  member gets fed (`tests/test_playthrough.cpp`).
+* The playthrough tests prove every tuber can be reached and every
+  villager gets fed (`tests/test_playthrough.cpp`).
 
 **Exercises**
 
-1. Give each colony member their **own** share amount: change `share:` to
-   allow `share: 1, 0.5` (one number per member, like `colony:`). Update the
-   parser, `ColonySpec`, and add a parser test.
+1. Give each villager their **own** share amount: change `share:` to
+   allow `share: 1, 0.5` (one number per member, like `villagers:`). Update the
+   parser, `VillagerSpec`, and add a parser test.
 2. Add a **fourth star** for gathering all the food. Where do you change
    `computeStars`, the level-complete screen and the save format? Which
    save test protects old save files?
-3. Make a colony member who gives a **ffene** instead of ink. What should
+3. Make a villager who gives a **ffene** instead of ink. What should
    their speech bubble show?
 
 ---
@@ -253,7 +300,7 @@ rows stay clear for the touch buttons.
 
 **Ideas**
 
-* The **NDK** compiles the same C++ into `libalba.so`; **NativeActivity**
+* The **NDK** compiles the same C++ into `liblumbra.so`; **NativeActivity**
   loads it with no Java code.
 * **JNI:** `FindClass`, `GetMethodID`, `CallVoidMethod`, global references,
   and checking for exceptions after every call.
@@ -265,7 +312,7 @@ rows stay clear for the touch buttons.
    `e.strength`) in `PlayScreen::handleEvents`.
 2. Change `versionCode`/`versionName` and push a `v1.0.1` tag. Watch the
    release workflow attach a new APK.
-3. Read `adb logcat -s raylib Alba` while playing on the phone. Find the
+3. Read `adb logcat -s raylib Lumbra` while playing on the phone. Find the
    line that says whether haptics are ready.
 
 ---

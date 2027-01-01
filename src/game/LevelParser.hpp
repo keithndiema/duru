@@ -20,7 +20,7 @@
 #include <string_view>
 #include <variant>
 
-namespace alba {
+namespace lumbra {
 
 struct LevelError {
     int line = 0;   ///< 1-based line in the file (0 = whole file)
@@ -39,4 +39,4 @@ LevelParseResult parseLevel(std::string_view text);
 /// '#' starts a comment. Returns the file names in play order.
 std::vector<std::string> parseLevelIndex(std::string_view text);
 
-} // namespace alba
+} // namespace lumbra

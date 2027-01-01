@@ -5,7 +5,7 @@
 //    1. far burrow wall      (parallax 0.25: moves slower = further away)
 //    2. hanging-root layer   (parallax 0.55)
 //    3. the level's tiles    (pre-rendered ONCE into a texture at load),
-//       with the colony's painted homes and the plants growing on the soil
+//       with the village's painted homes and the plants growing on the soil
 //    4. objects and characters, particles
 //    5. dangling roots in front, light map (dark levels), vignette
 //
@@ -28,7 +28,7 @@
 #include <optional>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 class Art;
 class Ui;
@@ -47,8 +47,8 @@ public:
 
     /// Prepare for a (new or restarted) level: pre-render tiles, snap camera.
     void setLevel(const World& world, float pxScale);
-    /// Nakato's emotional "weather" for this chapter (see game/Story.hpp):
-    /// it tints the burrow and sets how big Kizikiza is drawn.
+    /// Kato's emotional "weather" for this chapter (see game/Story.hpp):
+    /// it tints the burrow and sets how big Umbra is drawn.
     void setMood(const story::Mood& mood) { mood_ = mood; }
     /// React to one simulation step's events (dust, splashes, shake…).
     void onEvents(const World& world);
@@ -66,7 +66,6 @@ public:
     [[nodiscard]] Vec2 worldToScreen(Vec2 world) const;
     void addShake(float amount);
     Particles& particles() { return particles_; }
-    [[nodiscard]] Vec2 cameraCenter() const { return cam_; }
 
 private:
     void prerenderTiles(const World& world, float pxScale);
@@ -75,6 +74,8 @@ private:
     void drawGatesAndPlates(const World& world) const;
     void drawPlatforms(const World& world, float alpha) const;
     void drawBlocks(const World& world) const;
+    /// `whole` is the barrier as built, `left` is what Umbra has not eaten yet.
+    void drawBarrier(const Rect& whole, const Rect& left, bool trembling) const;
     void drawCharacters(const World& world, float alpha) const;
     void drawRoots() const;
     void drawLightMap(const World& world, float alpha, const Letterbox& lb);
@@ -117,11 +118,12 @@ private:
     float zedTimer_ = 0.0f;
     float moteTimer_ = 0.0f;
     float deathFlash_ = 0.0f;
-    float upset_ = 0.0f; ///< > 0 while Nakato watches her work being eaten or pushed
+    float drain_ = 0.0f; ///< 0 = full colour, 1 = ash grey (follows Umbra's size)
+    float upset_ = 0.0f; ///< > 0 while Kato watches the work being eaten or pushed
     float glad_ = 0.0f;  ///< > 0 after something kind happens
     bool paintMode_ = false;
     story::Mood mood_{};
     int lastFruit_ = 0;
 };
 
-} // namespace alba
+} // namespace lumbra

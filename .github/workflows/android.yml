@@ -1,7 +1,7 @@
 # Build the Android APK in the cloud (no SDK/NDK download on your laptop).
-#  - every push:        debug APK, uploaded as the "alba-debug-apk" artifact
+#  - every push:        debug APK, uploaded as the "lumbra-debug-apk" artifact
 #  - tag "v*" pushes:   signed release APK attached to a GitHub Release
-#                       (needs the 4 ALBA_* secrets, see README "Release signing")
+#                       (needs the 4 LUMBRA_* secrets, see README "Release signing")
 name: android
 
 on:
@@ -43,39 +43,39 @@ jobs:
         run: gradle --no-daemon assembleDebug
 
       - name: Rename debug APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk alba-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk lumbra-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: alba-debug-apk
-          path: alba-debug.apk
+          name: lumbra-debug-apk
+          path: lumbra-debug.apk
 
       # ---- Release (tags only) --------------------------------------------------
       - name: Decode release keystore
         if: startsWith(github.ref, 'refs/tags/v')
         env:
-          KEYSTORE_BASE64: ${{ secrets.ALBA_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.LUMBRA_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::ALBA_KEYSTORE_BASE64 secret missing"; exit 1; fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/alba-release.jks"
-          echo "ALBA_KEYSTORE_PATH=$RUNNER_TEMP/alba-release.jks" >> "$GITHUB_ENV"
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::LUMBRA_KEYSTORE_BASE64 secret missing"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/lumbra-release.jks"
+          echo "LUMBRA_KEYSTORE_PATH=$RUNNER_TEMP/lumbra-release.jks" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
         if: startsWith(github.ref, 'refs/tags/v')
         working-directory: android
         env:
-          ALBA_KEYSTORE_PASSWORD: ${{ secrets.ALBA_KEYSTORE_PASSWORD }}
-          ALBA_KEY_ALIAS: ${{ secrets.ALBA_KEY_ALIAS }}
-          ALBA_KEY_PASSWORD: ${{ secrets.ALBA_KEY_PASSWORD }}
+          LUMBRA_KEYSTORE_PASSWORD: ${{ secrets.LUMBRA_KEYSTORE_PASSWORD }}
+          LUMBRA_KEY_ALIAS: ${{ secrets.LUMBRA_KEY_ALIAS }}
+          LUMBRA_KEY_PASSWORD: ${{ secrets.LUMBRA_KEY_PASSWORD }}
         run: |
           gradle --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../alba-${GITHUB_REF_NAME}.apk
+          cp app/build/outputs/apk/release/app-release.apk ../lumbra-${GITHUB_REF_NAME}.apk
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            alba-${{ github.ref_name }}.apk
-            alba-debug.apk
+            lumbra-${{ github.ref_name }}.apk
+            lumbra-debug.apk
           generate_release_notes: true

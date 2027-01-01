@@ -18,7 +18,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 using Sfx = synth::Effect;
 
@@ -66,4 +66,4 @@ private:
     float fade_ = 0.0f; ///< music fades in after start-up
 };
 
-} // namespace alba
+} // namespace lumbra

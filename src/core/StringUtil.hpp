@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace alba::str {
+namespace lumbra::str {
 
 /// Remove spaces, tabs and '\r' from both ends.
 std::string_view trim(std::string_view s);
@@ -28,4 +28,4 @@ std::optional<int> parseInt(std::string_view s);
 /// Lower-case copy (ASCII only — enough for our keys).
 std::string toLower(std::string_view s);
 
-} // namespace alba::str
+} // namespace lumbra::str

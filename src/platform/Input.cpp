@@ -1,8 +1,14 @@
+// =============================================================================
+//  platform/Input.cpp — collects what is pressed, once for each picture.
+//
+//  A quick tap can start and end between two steps of the world. So a press is
+//  remembered until a step has seen it, and no tap is ever lost.
+// =============================================================================
 #include "platform/Input.hpp"
 
 #include <raylib.h>
 
-namespace alba {
+namespace lumbra {
 
 namespace {
 // Only the keys the game uses are latched (cheap to scan every frame).
@@ -104,4 +110,4 @@ bool Input::anyPressed() const {
     return false;
 }
 
-} // namespace alba
+} // namespace lumbra

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Alba's original app icon: Nakato's face on a murram-red background.
+"""Generate Lumbra's original app icon: Kato's face on a murram-red background.
 
 Drawn at 1024 px with PIL, then downsampled (smooth edges) into:
   * android/app/src/main/res/mipmap-*/ic_launcher.png        (legacy icons)
@@ -30,7 +30,7 @@ def ellipse(d, cx, cy, rx, ry, fill):
 
 
 def draw_face(img, scale=1.0, dx=0, dy=0):
-    """Nakato's face, centred; `scale` shrinks it for the adaptive safe zone."""
+    """Kato's face, centred; `scale` shrinks it for the adaptive safe zone."""
     d = ImageDraw.Draw(img)
 
     def E(cx, cy, rx, ry, fill):
@@ -118,7 +118,6 @@ def main():
         save(fg, os.path.join(res, f"mipmap-{name}", "ic_launcher_foreground.png"), px * 108 // 48)
     save(legacy, os.path.join(ROOT, "assets", "icon.png"), 256)
     save(legacy, os.path.join(ROOT, "web", "icon.png"), 192)
-    save(legacy, os.path.join(ROOT, "docs", "screenshots", "icon.png"), 512)
 
 
 if __name__ == "__main__":

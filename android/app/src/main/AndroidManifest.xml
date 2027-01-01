@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Alba: a pure C++ NativeActivity (no Java code of our own). -->
+<!-- Lumbra: a pure C++ NativeActivity (no Java code of our own). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Short haptic pulses on jump, land and eat (optional; the game works without). -->
@@ -27,7 +27,7 @@
             android:launchMode="singleTask"
             android:resizeableActivity="false"
             android:windowLayoutInDisplayCutoutMode="shortEdges">
-            <meta-data android:name="android.app.lib_name" android:value="alba" />
+            <meta-data android:name="android.app.lib_name" android:value="lumbra" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

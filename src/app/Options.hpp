@@ -1,22 +1,22 @@
 // =============================================================================
 //  app/Options.hpp — command-line flags.
 //
-//    ./alba                         normal game
-//    ./alba --mobile-preview        always show the touch buttons (mouse = finger)
-//    ./alba --level 3               jump straight into level 3
-//    ./alba --level 3 --autoplay    watch the verified solution play itself
-//    ./alba --screen title          start on a given screen
-//    ./alba --level 5 --frames 240 --screenshot out.png
+//    ./lumbra                         normal game
+//    ./lumbra --mobile-preview        always show the touch buttons (mouse = finger)
+//    ./lumbra --level 3               jump straight into level 3
+//    ./lumbra --level 3 --autoplay    watch the verified solution play itself
+//    ./lumbra --screen title          start on a given screen
+//    ./lumbra --level 5 --frames 240 --screenshot out.png
 //                                   headless capture: run 240 frames, save PNG, exit
-//    ./alba --size 1600x720         window size (e.g. to mimic a 20:9 phone)
-//    ./alba --fps                   show the frame-rate counter
+//    ./lumbra --size 1600x720         window size (e.g. to mimic a 20:9 phone)
+//    ./lumbra --fps                   show the frame-rate counter
 // =============================================================================
 #pragma once
 
 #include <optional>
 #include <string>
 
-namespace alba {
+namespace lumbra {
 
 struct Options {
     bool mobilePreview = false;
@@ -35,4 +35,4 @@ struct Options {
     [[nodiscard]] bool capturing() const { return screenshot.has_value(); }
 };
 
-} // namespace alba
+} // namespace lumbra

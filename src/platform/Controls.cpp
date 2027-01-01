@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Controls.cpp — turns keys, mouse and fingers into what Kato should do.
+//
+//  Each finger has an id, and a button remembers which finger pressed it. That is
+//  how you can run with one thumb and jump with the other.
+// =============================================================================
 #include "platform/Controls.hpp"
 
 #include "core/MathUtil.hpp"
@@ -10,7 +16,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -18,8 +24,8 @@ void Controls::configure(bool touchVisible, bool hasInk, bool hasFeed) {
     // PlayScreen calls this every frame. Only a real change of layout may drop
     // finger ownership; otherwise a held ◀ ▶, JUMP or paint drag would be
     // forgotten one frame after it started.
-    const bool changed = !configured_ || touchVisible != touchVisible_ || hasInk != hasInk_ ||
-                         hasFeed != hasFeed_;
+    const bool changed =
+        !configured_ || touchVisible != touchVisible_ || hasInk != hasInk_ || hasFeed != hasFeed_;
     configured_ = true;
     touchVisible_ = touchVisible;
     hasInk_ = hasInk;
@@ -193,4 +199,4 @@ void Controls::draw(const Ui& ui, bool paintMode, bool canFeed, int fruit, float
                 fade(pal::kCream, 0.75f), Align::Center);
 }
 
-} // namespace alba
+} // namespace lumbra

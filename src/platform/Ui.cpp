@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Ui.cpp — text, panels, icons and buttons for the menus.
+//
+//  paragraph() is a nice small algorithm to read: it adds words to a line for as
+//  long as they fit, then starts a new one.
+// =============================================================================
 #include "platform/Ui.hpp"
 
 #include "core/Easing.hpp"
@@ -9,7 +15,7 @@
 
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -60,20 +66,8 @@ float Ui::paragraph(const std::string& s, Rect box, float size, Color color, Ali
         y += size * lineGap;
         line.clear();
     };
-    for (std::size_t i = 0; i <= s.size(); ++i) {
-        const char c = i < s.size() ? s[i] : ' ';
-        if (c == '\n') {
-            if (!word.empty()) line += (line.empty() ? "" : " ") + word;
-            word.clear();
-            flush();
-            if (i + 1 < s.size() && s[i + 1] == '\n') y += size * 0.5f;
-            continue;
-        }
-        if (c != ' ') {
-            word += c;
-            continue;
-        }
-        if (word.empty()) continue;
+    const auto addWord = [&]() {
+        if (word.empty()) return;
         const std::string candidate = line.empty() ? word : line + " " + word;
         if (measure(candidate.c_str(), size).x > box.w && !line.empty()) {
             flush();
@@ -82,6 +76,20 @@ float Ui::paragraph(const std::string& s, Rect box, float size, Color color, Ali
             line = candidate;
         }
         word.clear();
+    };
+    for (std::size_t i = 0; i <= s.size(); ++i) {
+        const char c = i < s.size() ? s[i] : ' ';
+        if (c == '\n') {
+            addWord();
+            flush();
+            if (i + 1 < s.size() && s[i + 1] == '\n') y += size * 0.5f;
+            continue;
+        }
+        if (c != ' ') {
+            word += c;
+            continue;
+        }
+        addWord();
     }
     flush();
     return y - box.y;
@@ -95,8 +103,10 @@ void Ui::panel(const Rect& r, Color fill, float radius, bool shadow) {
     }
     DrawRectangleRounded(rr(r), round, 12, fill);
     // A soft top highlight gives the panel a hand-made, slightly raised feel.
+    // It fades with the fill, or a see-through panel would show only the highlight.
+    const float shine = 0.10f * static_cast<float>(fill.a) / 255.0f;
     DrawRectangleRounded({r.x + 6, r.y + 4, r.w - 12, std::min(18.0f, r.h * 0.3f)}, 1.0f, 8,
-                         fade(WHITE, 0.10f));
+                         fade(WHITE, shine));
 }
 
 void Ui::kitengeBand(const Rect& r, int palette, float t) {
@@ -400,4 +410,4 @@ void ButtonList::draw(const Ui& ui, float appear) const {
     }
 }
 
-} // namespace alba
+} // namespace lumbra

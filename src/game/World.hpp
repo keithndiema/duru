@@ -14,15 +14,15 @@
 #include "core/Rect.hpp"
 #include "core/Timer.hpp"
 #include "game/Events.hpp"
-#include "game/Kizikiza.hpp"
 #include "game/Level.hpp"
 #include "game/Physics.hpp"
+#include "game/Umbra.hpp"
 
 #include <optional>
 #include <string>
 #include <vector>
 
-namespace alba {
+namespace lumbra {
 
 /// What the player is asking for on this step: the "controller state".
 /// Keyboard, touch buttons and the test autopilot all produce one of these.
@@ -39,7 +39,7 @@ enum class PaintRejection {
     NoInkInLevel,
     TooSmall,
     NotEnoughInk,
-    OverlapsNakato,
+    OverlapsKato,
     Blocked,
     TooMany,
     OutOfBounds,
@@ -87,21 +87,22 @@ struct Fruit {
 struct Helper {
     Vec2 foot;
     std::string name;
+    Visit visit = Visit::Listens;
     float cooldown = 0.0f;
     float hugTime = 0.0f; ///< > 0 while the visit animation plays
 };
 
-/// A tuber lying in the tunnels: food for the colony.
+/// A tuber lying in the tunnels: food for the village.
 struct Food {
     Vec2 pos;
     bool collected = false;
 };
 
-/// A colony member, as the simulation sees them.
-struct ColonyMember {
+/// A villager, as the simulation sees them.
+struct Villager {
     Vec2 foot;
     std::string name;
-    bool fed = false;           ///< has Nakato shared a tuber with them?
+    bool fed = false;           ///< has Kato shared a tuber with them?
     float greetCooldown = 0.0f; ///< so "hello" is not repeated every frame
     float cheer = 0.0f;         ///< > 0 while the thank-you animation plays
 };
@@ -123,13 +124,15 @@ public:
     // ---- read-only state for the renderer, HUD and tests -------------------------
     [[nodiscard]] const Level& level() const { return level_; }
     [[nodiscard]] const Player& player() const { return player_; }
-    [[nodiscard]] const std::optional<Kizikiza>& kizikiza() const { return kiz_; }
+    [[nodiscard]] const std::optional<Umbra>& umbra() const { return umbra_; }
     [[nodiscard]] const std::vector<PaintBlock>& blocks() const { return blocks_; }
     [[nodiscard]] const std::vector<MovingPlatform>& platforms() const { return platforms_; }
     [[nodiscard]] const std::vector<Fruit>& fruits() const { return fruits_; }
     [[nodiscard]] const std::vector<Helper>& helpers() const { return helpers_; }
     [[nodiscard]] const std::vector<Food>& food() const { return food_; }
-    [[nodiscard]] const std::vector<ColonyMember>& colony() const { return colony_; }
+    [[nodiscard]] const std::vector<Villager>& villagers() const { return villagers_; }
+    /// Has Kato gathered enough food for the exit to count?
+    [[nodiscard]] bool hasEnoughFood() const { return player_.foodGathered >= level_.need; }
     [[nodiscard]] int foodTotal() const { return static_cast<int>(food_.size()); }
     /// Total ink this level has handed out so far (start + shared): the ink meter's full length.
     [[nodiscard]] float inkCapacity() const { return inkCapacity_; }
@@ -145,29 +148,29 @@ public:
     [[nodiscard]] bool tileSolid(int col, int row) const;
 
     /// Collect every solid rectangle overlapping `area`. Public for tests.
-    void gatherSolids(const Rect& area, std::vector<Solid>& out, bool includeKizikiza) const;
+    void gatherSolids(const Rect& area, std::vector<Solid>& out, bool includeUmbra) const;
 
 private:
     void updatePlatforms(float dt);
     void updatePlayer(const InputFrame& in, float dt);
-    void updateKizikiza(float dt);
+    void updateUmbra(float dt);
     void updateGates(float dt);
     void updateInteractions(float dt);
     void tryFeed();
-    void updateColony(float dt);
+    void updateVillagers(float dt);
     [[nodiscard]] bool blockFits(const Rect& r, int blockId) const;
     void die();
     Vec2 carryFor(const Body& body) const;
 
     Level level_;
     Player player_;
-    std::optional<Kizikiza> kiz_; ///< std::optional: some levels have no Kizikiza
+    std::optional<Umbra> umbra_; ///< std::optional: some levels have no Umbra
     std::vector<PaintBlock> blocks_;
     std::vector<MovingPlatform> platforms_;
     std::vector<Fruit> fruits_;
     std::vector<Helper> helpers_;
     std::vector<Food> food_;
-    std::vector<ColonyMember> colony_;
+    std::vector<Villager> villagers_;
     std::vector<GameEvent> events_;
     std::vector<Solid> scratchSolids_; ///< reused every step: no per-frame allocation
     /// Scratch space for blockFits(). `mutable` lets a const member function
@@ -181,7 +184,8 @@ private:
     float gateOpen_ = 0.0f;
     bool platePressed_ = false;
     int nextBlockId_ = 1;
-    Vec2 kizCarry_{};
+    float needFoodCooldown_ = 0.0f;
+    Vec2 umbraCarry_{};
 };
 
-} // namespace alba
+} // namespace lumbra

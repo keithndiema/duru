@@ -1,9 +1,9 @@
-# Convenience targets for Alba. The real build system is CMake; this just
+# Convenience targets for Lumbra. The real build system is CMake; this just
 # saves typing.   make | make test | make run | make shots
 
 BUILD ?= build
 
-.PHONY: all build test run preview shots diagrams icon format clean
+.PHONY: exercise all build test run preview shots diagrams icon format clean
 
 all: build
 
@@ -12,16 +12,16 @@ build:
 	cmake --build $(BUILD) -j
 
 test: build
-	./$(BUILD)/alba_tests
+	./$(BUILD)/lumbra_tests
 
 run: build
-	./$(BUILD)/alba
+	./$(BUILD)/lumbra
 
 preview: build
-	./$(BUILD)/alba --mobile-preview
+	./$(BUILD)/lumbra --mobile-preview
 
 shots: build
-	tools/capture_screenshots.sh
+	tools/smoke_pictures.sh pictures
 
 diagrams:
 	tools/render_diagrams.sh
@@ -32,5 +32,11 @@ icon:
 format:
 	clang-format -i src/*/*.cpp src/*/*.hpp src/app/screens/*.cpp src/app/screens/*.hpp tests/*.cpp tests/*.hpp
 
+# Build and run one learning exercise:  make exercise N=3
+exercise:
+	@mkdir -p $(BUILD)
+	@$(CXX) -std=c++17 -Wall -Wextra -Wpedantic -g exercises/0$(N)_*.cpp -o $(BUILD)/exercise
+	@$(BUILD)/exercise
+
 clean:
-	rm -rf $(BUILD) build-logic
+	rm -rf $(BUILD)

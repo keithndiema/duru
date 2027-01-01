@@ -1,3 +1,10 @@
+// =============================================================================
+//  app/screens/Common.cpp — pieces that several screens share: the factory that
+//  makes a screen from its id, the logo and the dawn backdrop.
+//
+//  A FACTORY is a function that decides which class to create. Read after
+//  Screen.hpp (stop 14).
+// =============================================================================
 #include "app/screens/Common.hpp"
 
 #include "core/MathUtil.hpp"
@@ -8,7 +15,7 @@
 
 #include <cmath>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -64,7 +71,7 @@ void drawBananaPlant(Vec2 base, float height, float time, unsigned char shade) {
 
 void drawMenuBackdrop(const AppContext& ctx, float time, float scroll, bool showGround) {
     constexpr float kGround = 250.0f;
-    // Dawn sky: deep indigo above, glowing orange at the horizon (alba = dawn).
+    // Dawn sky: deep indigo above, glowing orange at the horizon (lumbra = dawn).
     DrawRectangleGradientV(0, 0, 1280, static_cast<int>(kGround), rgb(0x2B1D4A), rgb(0xF28A4B));
     // The rising sun with a soft halo
     const Vec2 sun{900.0f, kGround - 30.0f + std::sin(time * 0.2f) * 4.0f};
@@ -119,12 +126,12 @@ void drawMenuBackdrop(const AppContext& ctx, float time, float scroll, bool show
 void drawLogo(const AppContext& ctx, Vec2 c, float scale, float time) {
     const float bob = std::sin(time * 1.6f) * 4.0f;
     const float size = 150.0f * scale;
-    ctx.ui.text("Alba", {c.x + 5, c.y + 8 + bob}, size, fade(pal::kNight, 0.55f), Align::Center);
-    ctx.ui.text("Alba", {c.x, c.y + bob}, size, pal::kCream, Align::Center);
+    ctx.ui.text("Lumbra", {c.x + 5, c.y + 8 + bob}, size, fade(pal::kNight, 0.55f), Align::Center);
+    ctx.ui.text("Lumbra", {c.x, c.y + bob}, size, pal::kCream, Align::Center);
     Ui::kitengeBand({c.x - 170 * scale, c.y + size * 0.98f + bob, 340 * scale, 16 * scale}, 0,
                     time);
-    ctx.ui.text("keep your omwoyo up", {c.x, c.y + size * 1.12f + bob}, 30 * scale, pal::kCream,
+    ctx.ui.text("paint your way through", {c.x, c.y + size * 1.12f + bob}, 30 * scale, pal::kCream,
                 Align::Center, true);
 }
 
-} // namespace alba
+} // namespace lumbra

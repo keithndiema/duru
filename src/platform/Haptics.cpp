@@ -1,3 +1,9 @@
+// =============================================================================
+//  platform/Haptics.cpp — short vibrations on Android, and nothing elsewhere.
+//
+//  Android's vibrator can only be reached through Java, so this file calls Java from
+//  C++ (JNI). It is the most specialised file here. Skip it on a first read.
+// =============================================================================
 #include "platform/Haptics.hpp"
 
 #if defined(PLATFORM_ANDROID)
@@ -9,7 +15,7 @@
 // raylib exposes the native app (not declared in raylib.h).
 extern "C" struct android_app* GetAndroidApp(void);
 
-namespace alba::haptics {
+namespace lumbra::haptics {
 
 namespace {
 // JNI handles are cached for the lifetime of the activity. They live in this
@@ -85,7 +91,7 @@ void init() {
         clearException(env);
     }
     j.ok = (j.createOneShot && j.vibrateEffect) || j.vibrateLegacy;
-    __android_log_print(ANDROID_LOG_INFO, "Alba", "haptics %s", j.ok ? "ready" : "unavailable");
+    __android_log_print(ANDROID_LOG_INFO, "Lumbra", "haptics %s", j.ok ? "ready" : "unavailable");
 }
 
 void shutdown() {
@@ -121,17 +127,17 @@ void pulse(int ms) {
     if (clearException(env)) j.ok = false; // e.g. VIBRATE permission missing: stop trying
 }
 
-} // namespace alba::haptics
+} // namespace lumbra::haptics
 
 #else // Desktop / Web: no vibration motor.
 
-namespace alba::haptics {
+namespace lumbra::haptics {
 void init() {}
 void shutdown() {}
 void pulse(int) {}
 bool available() {
     return false;
 }
-} // namespace alba::haptics
+} // namespace lumbra::haptics
 
 #endif

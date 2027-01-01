@@ -1,3 +1,11 @@
+// =============================================================================
+//  core/Synth.cpp — every sound in the game, worked out as numbers.
+//
+//  A sound is a long list of numbers, 22,050 of them for each second: the position of
+//  the loudspeaker over time. The plucked strings use Karplus-Strong: a burst of
+//  noise goes round a short loop and is averaged a little each time, like a real
+//  string losing its brightness.
+// =============================================================================
 #include "core/Synth.hpp"
 
 #include "core/MathUtil.hpp"
@@ -6,7 +14,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace alba::synth {
+namespace lumbra::synth {
 
 namespace {
 
@@ -254,7 +262,7 @@ Buffer makeEffect(Effect e) {
 
 Buffer makeMusicLoop() {
     // 12/8 lilt, ~79 BPM dotted-quarter: one pulse = 0.19 s, 12 pulses per bar.
-    constexpr float kPulse = 0.19f; // unhurried: Alba's story is a gentle one
+    constexpr float kPulse = 0.19f; // unhurried: Lumbra's story is a gentle one
     constexpr int kBars = 16;
     constexpr int kPulsesPerBar = 12;
     const std::size_t total = samples(kPulse * kPulsesPerBar * kBars);
@@ -321,4 +329,4 @@ Buffer makeMusicLoop() {
     return out;
 }
 
-} // namespace alba::synth
+} // namespace lumbra::synth

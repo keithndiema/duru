@@ -1,11 +1,30 @@
+// =============================================================================
+//  game/Physics.cpp — move a body, and push it out of whatever it hits.
+//
+//  STOP 9 of 15 on the C++ trail. Next: src/game/Umbra.hpp, then Umbra.cpp
+//
+//  Read Physics.hpp first: it draws the idea. Now look at how this is called:
+//
+//      void moveAxis(Body& body, float d, ...)
+//
+//  `Body& body` has an & and NO const. It is the caller's own body, and we are
+//  going to change it. Without the & we would move a copy, and Kato would never
+//  go anywhere. This one character causes more beginner bugs than any other.
+//
+//      for (const Solid& s : solids)     "for each solid, call it s"
+//      continue;                         skip to the next one
+//
+//  The unnamed `namespace { }` keeps moveAxis private to this file.
+// =============================================================================
 #include "game/Physics.hpp"
 
-namespace alba {
+namespace lumbra {
 
 namespace {
 
 enum class Axis { X, Y };
 
+// TRY: remove the & after Body, build and play. Put it back!
 void moveAxis(Body& body, float d, Axis axis, const std::vector<Solid>& solids,
               MoveResult& result) {
     if (d == 0.0f) return;
@@ -58,4 +77,4 @@ MoveResult moveAndCollide(Body& body, Vec2 delta, const std::vector<Solid>& soli
     return result;
 }
 
-} // namespace alba
+} // namespace lumbra

@@ -3,7 +3,7 @@
 //
 //  Where do files live?
 //    Desktop: assets/ next to the executable; save in the user's data folder
-//             (~/.local/share/alba on Linux, %APPDATA%\Alba on Windows).
+//             (~/.local/share/lumbra on Linux, %APPDATA%\Lumbra on Windows).
 //    Android: assets are INSIDE the APK; raylib reads them through Android's
 //             AAssetManager. The save goes to the app's private internal
 //             storage (no permission needed, deleted on uninstall).
@@ -19,12 +19,12 @@
 #include <optional>
 #include <string>
 
-namespace alba::files {
+namespace lumbra::files {
 
 /// Call once after the window exists (Android needs the activity first).
 void init();
 
-/// Read an asset such as "levels/01_first_light.txt". std::nullopt if missing.
+/// Read an asset such as "levels/01_first_harvest.txt". std::nullopt if missing.
 std::optional<std::string> readAsset(const std::string& relativePath);
 
 /// Full path usable by raylib loaders (LoadFontEx etc.).
@@ -36,4 +36,4 @@ bool writeSave(const std::string& contents);
 /// Human-readable location of the save file (shown in Settings / docs).
 std::string savePathForDisplay();
 
-} // namespace alba::files
+} // namespace lumbra::files

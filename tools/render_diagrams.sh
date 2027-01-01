@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Render docs/diagrams/*.mmd to PNG using headless Chrome + mermaid.min.js
-# (2.6 MB, cached in ~/.cache/alba). Avoids installing mermaid-cli (~150 MB).
+# (2.6 MB, cached in ~/.cache/lumbra). Avoids installing mermaid-cli (~150 MB).
 set -euo pipefail
-CACHE="$HOME/.cache/alba"
+CACHE="$HOME/.cache/lumbra"
 MERMAID="$CACHE/mermaid.min.js"
 mkdir -p "$CACHE"
 [ -f "$MERMAID" ] || curl -sL -o "$MERMAID" https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js

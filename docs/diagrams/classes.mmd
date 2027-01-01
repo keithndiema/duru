@@ -21,21 +21,23 @@ classDiagram
     +tryPaint(Rect) PaintOutcome
     +events() vector~GameEvent~
   }
-  class Kizikiza {
-    -state_ : KizState
+  class Umbra {
+    -state_ : UmbraState
+    -size_ : UmbraSize
     -full_ : Countdown
     +update(dt, View, events)
     +feed() bool
-    +shrink()
+    +shrink() bool
+    +grow() bool
   }
-  class ColonyMember {
+  class Villager {
     +name : string
     +fed : bool
   }
   class Level {
     +tiles : vector~TileType~
     +ink : float
-    +hint : string
+    +need : int
   }
   class LevelParser {
     +parseLevel(text) variant~Level,LevelError~
@@ -62,8 +64,8 @@ classDiagram
   PlayScreen *-- World
   PlayScreen *-- WorldRenderer
   World *-- Player
-  World o-- "0..1" Kizikiza
-  World *-- "many" ColonyMember
+  World o-- "0..1" Umbra
+  World *-- "many" Villager
   World *-- Level
   LevelParser ..> Level : creates
   Autopilot ..> World : drives

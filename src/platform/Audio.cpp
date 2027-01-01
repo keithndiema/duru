@@ -1,10 +1,16 @@
+// =============================================================================
+//  platform/Audio.cpp — plays the sounds that core/Synth.cpp worked out.
+//
+//  Each sound has a few "voices", so that two quick footsteps can overlap instead
+//  of cutting each other off.
+// =============================================================================
 #include "platform/Audio.hpp"
 
 #include "core/MathUtil.hpp"
 
 #include <algorithm>
 
-namespace alba {
+namespace lumbra {
 
 Audio::Audio() = default;
 
@@ -71,4 +77,4 @@ void Audio::update(float dt) {
     }
 }
 
-} // namespace alba
+} // namespace lumbra

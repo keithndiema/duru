@@ -20,7 +20,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace alba {
+namespace lumbra {
 
 using namespace gfx;
 
@@ -247,19 +247,16 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-//  Level complete: the card slides up while Nakato and the friend hug below.
+//  Level complete: the card slides up while Kato and the friend hug below.
 // -----------------------------------------------------------------------------
 enum CompleteButton { kNext = 1, kReplay, kLevelsBtn };
 
-constexpr std::array<const char*, 8> kWarmWords = {
-    "You are not alone. Someone is always glad to see you.",
-    "Every small stroke counts. You made it here.",
-    "The shadow ate your paint, but not your spirit.",
-    "Kindness is food for the heart. Ffene helps too.",
-    "Asking a friend for help is a brave thing to do.",
-    "A friend's hug makes heavy things feel smaller.",
-    "You don't have to light the whole way. Just the next step.",
-    "Dawn always comes. Welcome home.",
+constexpr std::array<const char*, 5> kWarmWords = {
+    "Every small harvest counts.",
+    "A hard day is still a day you got through.",
+    "Sitting beside someone is a kind of help.",
+    "You know it better now. That makes it lighter.",
+    "You told someone. That was brave.",
 };
 
 class LevelCompleteScreen final : public Screen {
@@ -303,11 +300,11 @@ public:
         Ui::kitengeBand({card.x + 24, card.y + 18, card.w - 48, 16}, result_.levelIndex % 5, t_);
         const LevelEntry& e = ctx.levels.at(result_.levelIndex);
         char buf[160];
-        std::snprintf(buf, sizeof buf, "%s hugged Nakato!",
+        std::snprintf(buf, sizeof buf, "%s hugged Kato!",
                       e.level ? e.level->friendName.c_str() : "A friend");
         ctx.ui.text(buf, {640, card.y + 50}, 40, pal::kInk, Align::Center);
         ctx.ui.paragraph(
-            kWarmWords[static_cast<std::size_t>(result_.levelIndex) % kWarmWords.size()],
+            kWarmWords[static_cast<std::size_t>(result_.levelIndex / 2) % kWarmWords.size()],
             {card.x + 50, card.y + 106, card.w - 100, 60}, 22, pal::kSoil, Align::Center);
         // Stars land one by one with an elastic bounce.
         for (int k = 0; k < 3; ++k) {
@@ -364,4 +361,4 @@ std::unique_ptr<Screen> makeLevelCompleteScreen(AppContext& ctx) {
     return std::make_unique<LevelCompleteScreen>(ctx);
 }
 
-} // namespace alba
+} // namespace lumbra

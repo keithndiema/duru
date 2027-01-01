@@ -1,3 +1,8 @@
+// =============================================================================
+//  app/Options.cpp — reads the words after the program's name, such as --level 3.
+//
+//  A good early read after main.cpp (stop 1): one loop, and a chain of ifs.
+// =============================================================================
 #include "app/Options.hpp"
 
 #include "core/StringUtil.hpp"
@@ -7,7 +12,7 @@
 #include <filesystem>
 #endif
 
-namespace alba {
+namespace lumbra {
 
 Options Options::parse(int argc, char** argv) {
     Options o;
@@ -73,4 +78,4 @@ Options Options::parse(int argc, char** argv) {
     return o;
 }
 
-} // namespace alba
+} // namespace lumbra

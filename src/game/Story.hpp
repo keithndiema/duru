@@ -1,12 +1,12 @@
 // =============================================================================
-//  game/Story.hpp — Alba's story arc: chapters and the picture-book
-//  interludes shown between them.
+//  game/Story.hpp — Lumbra's story: five acts of two levels each, and the
+//  picture-book interludes shown between them.
 //
-//  The story is told almost without words: each interlude is 2–3 painted
-//  "panels" (drawn in code by the platform layer) with one short line under
-//  each. Nakato's mood shows in the presentation: early on Kizikiza looks big
-//  and the burrow is grey and cold; as Nakato finds rest and friends, the
-//  shadow is drawn smaller and the colours warm towards dawn.
+//  The story has NO words. Each interlude is a handful of painted panels
+//  (drawn in code by the platform layer), and every beat it shows changes a
+//  rule in the levels that follow: Umbra appears, pressure makes it grow,
+//  listening makes it shrink, its appetite and weight become tools, and in
+//  the end somebody else can finally see it.
 //
 //  Everything here is plain data + lookup functions (no raylib), so the
 //  shape of the story is unit-tested like the rest of the game rules.
@@ -16,35 +16,48 @@
 #include <array>
 #include <optional>
 
-namespace alba::story {
+namespace lumbra::story {
 
 /// What a panel shows. The platform layer knows how to paint each one.
 enum class Scene {
-    WakingHeavy,    ///< Nakato curled up in her nest, morning light grey
-    ShadowArrives,  ///< a big Kizikiza looming at the foot of the nest
-    TakingTheBrush, ///< Nakato picks up her brush and looks down the tunnel
-    EatenWork,      ///< Nakato paints; the shadow eats it
-    SweetRest,      ///< a jackfruit, and a shadow dozing after something sweet
-    PushedAway,     ///< a round, full shadow shoving a painted block out of reach
-    FriendWaves,    ///< Mukisa waving from down the tunnel
-    HugShrinks,     ///< a hug, and the shadow drawn smaller
-    ColonyShares,   ///< the colony's gathering place: tubers passed from paw to paw
-    DeepDark,       ///< the darkest tunnel; only Nakato's paint glows
-    GlowingPath,    ///< a trail of glowing blocks leading upwards
-    DawnTogether,   ///< everyone on the surface at sunrise, a small shadow too
-    StillHere,      ///< Nakato and the little shadow, side by side, looking at the sun
+    // Act 1: ordinary days
+    GatheringFood, ///< Kato gathers food outside the village
+    TwinsPainting, ///< Kato and Nakato paint a wall; the picture becomes real
+    StoreRuined,   ///< rain has broken the food store open
+    BiggerBaskets, ///< everyone sets off with a far bigger basket
+    // Act 2: falling behind
+    SmallestPile, ///< Kato's pile is the smallest of four
+    Scolded,      ///< Mzee Okello points; Kato looks down
+    SmokeRises,   ///< Kato alone at night, and smoke with two embers behind
+    // Act 3: twisted thoughts
+    HeavyThought, ///< Kato imagines being a stone that the friends must carry
+    PullingAway,  ///< the friends by the fire, Kato walking off into the cold
+    CheerUp,      ///< Apio bounces and beams; Umbra swells
+    Listening,    ///< Mukisa just sits there; Umbra shrinks
+    // Act 4: learning its habits
+    WatchingIt,   ///< Kato studies Umbra and draws what it does
+    ItEatsTheWay, ///< Umbra swallows the brambles that block a tunnel
+    StandingOnIt, ///< Kato stands on the sleeping Umbra to reach a ledge
+    // Act 5: telling someone
+    PaintingUmbra, ///< Kato paints Umbra on the wall
+    NakatoSees,    ///< Nakato looks from the picture to Umbra, and sees it
+    GoingTogether, ///< the twins set off side by side
+    // The ending
+    StoreRefilled, ///< everyone carries food to the mended store
+    SmallBesideUs, ///< sunrise; Umbra is small, among friends, and still there
 };
+
+/// The most panels one interlude can have.
+inline constexpr int kMaxPanels = 4;
 
 struct Panel {
     Scene scene;
-    const char* caption;
 };
 
-/// The emotional "weather" of a chapter, used by the renderer.
+/// The emotional "weather" of an act, used by the renderer.
 struct Mood {
-    float shadowScale = 1.0f; ///< how big Kizikiza is drawn (gameplay unchanged)
-    float warmth = 1.0f;      ///< 0 = grey and cold … 1 = full murram warmth
-    float light = 1.0f;       ///< overall brightness of the burrow
+    float warmth = 1.0f; ///< 0 = grey and cold … 1 = full murram warmth
+    float light = 1.0f;  ///< overall brightness of the burrow
 };
 
 struct Chapter {
@@ -52,10 +65,10 @@ struct Chapter {
     int firstLevel; ///< 0-based level index
     int lastLevel;  ///< inclusive
     Mood mood;
-    std::array<std::optional<Panel>, 3> opening; ///< interlude before the first level
+    std::array<std::optional<Panel>, kMaxPanels> opening; ///< interlude before the first level
 };
 
-inline constexpr int kChapterCount = 4;
+inline constexpr int kChapterCount = 5;
 
 /// All chapters, in order.
 const std::array<Chapter, kChapterCount>& chapters();
@@ -81,4 +94,4 @@ inline constexpr int kEpilogue = kChapterCount;
 int panelCount(int interlude);
 Panel panel(int interlude, int index);
 
-} // namespace alba::story
+} // namespace lumbra::story

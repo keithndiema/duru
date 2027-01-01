@@ -1,7 +1,7 @@
 // =============================================================================
 //  platform/Particles.hpp — a fixed-size particle pool.
 //
-//  Paint splashes, landing dust, crumbs when Kizikiza eats, smoke wisps,
+//  Paint splashes, landing dust, crumbs when Umbra eats, smoke wisps,
 //  sleepy "z"s, hug hearts… all come from this one pool.
 //
 //  Performance idea: the pool is a std::array allocated ONCE. Spawning a
@@ -17,7 +17,7 @@
 
 #include <array>
 
-namespace alba {
+namespace lumbra {
 
 class Ui;
 
@@ -67,4 +67,4 @@ private:
     Rng rng_{2025};
 };
 
-} // namespace alba
+} // namespace lumbra

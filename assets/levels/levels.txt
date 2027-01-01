@@ -1,9 +1,11 @@
-# Alba level play order (one file per line, '#' = comment)
-01_first_light.txt
-02_first_stroke.txt
-03_hungry_shadow.txt
-04_sweet_ffene.txt
-05_rolling_ledges.txt
+# Lumbra level play order (one file per line, '#' = comment). Two levels per act.
+01_first_harvest.txt
+02_first_colours.txt
+03_the_smoke.txt
+04_falling_behind.txt
+05_kind_words.txt
 06_heavy_heart.txt
-07_friends_nearby.txt
-08_night_burrow.txt
+07_its_appetite.txt
+08_yours_to_build.txt
+09_its_full_weight.txt
+10_together.txt

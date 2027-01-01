@@ -1,7 +1,7 @@
 // tests/test_level.cpp — level parsing, including clear errors for bad files.
 #include "TestUtil.hpp"
 
-using namespace alba;
+using namespace lumbra;
 
 namespace {
 std::string errorOf(const std::string& text) {
@@ -14,19 +14,19 @@ std::string errorOf(const std::string& text) {
 
 TEST_CASE("A valid level parses header, grid and objects") {
     const Level l = test::level(R"(name: Test Burrow
-hint: Be kind.
+show: move, jump
 friend: Apio
 helpers: Mukisa
 ink: 4.5
 par: 12
 ---
 #        #
-#P K J MF#
+#P U J MF#
 #====    #
 ##########
 )");
     CHECK(l.name == "Test Burrow");
-    CHECK(l.hint == "Be kind.");
+    CHECK(l.show.size() == 2);
     CHECK(l.friendName == "Apio");
     CHECK(l.ink == doctest::Approx(4.5f));
     CHECK(l.parSeconds == doctest::Approx(12.0f));
@@ -36,7 +36,7 @@ par: 12
     CHECK(l.at(1, 1) == TileType::Empty); // 'P' cell itself is empty space
     CHECK(l.playerFoot.x == doctest::Approx(1.5f * 48));
     CHECK(l.playerFoot.y == doctest::Approx(2 * 48));
-    REQUIRE(l.kizSpawn.has_value());
+    REQUIRE(l.umbraSpawn.has_value());
     CHECK(l.fruits.size() == 1);
     REQUIRE(l.helpers.size() == 1);
     CHECK(l.helpers[0].name == "Mukisa");
@@ -75,13 +75,15 @@ TEST_CASE("The level index lists files in order, skipping comments") {
 }
 
 TEST_CASE("Every shipped level parses") {
-    const auto files = parseLevelIndex(test::readFile(std::string(ALBA_LEVEL_DIR) + "/levels.txt"));
-    CHECK(files.size() >= 8);
+    const auto files =
+        parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
+    CHECK(files.size() >= 10);
     for (const auto& f : files) {
         CAPTURE(f);
-        auto r = parseLevel(test::readFile(std::string(ALBA_LEVEL_DIR) + "/" + f));
+        auto r = parseLevel(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/" + f));
         if (auto* e = std::get_if<LevelError>(&r)) FAIL(f << ": " << e->toString());
         const Level& l = std::get<Level>(r);
-        CHECK_FALSE(l.hint.empty()); // every level teaches with a one-line hint
+        CHECK(l.need >= 1);          // every level asks for some food
+        CHECK_FALSE(l.show.empty()); // and hints with pictures
     }
 }

@@ -1,23 +1,23 @@
 flowchart TB
-  subgraph APP["src/app — screens and main loop"]
+  subgraph APP["src/app (screens)"]
     MAIN["main.cpp"] --> APPC["App<br/>fixed 60 Hz timestep"]
-    APPC --> STACK["Screen stack<br/>unique_ptr&lt;Screen&gt;"]
-    STACK --> SCR["Splash · Title · LevelSelect · Play<br/>Pause · Settings · LevelComplete · Credits · About"]
+    APPC --> STACK["Screen stack<br/>(owns each Screen)"]
+    STACK --> SCR["Splash · Title · LevelSelect · Story · Play<br/>Pause · Settings · LevelComplete · Credits · About"]
   end
-  subgraph PLAT["src/platform — raylib adapters"]
+  subgraph PLAT["src/platform (raylib)"]
     REN["WorldRenderer · Art · Particles"]
     INP["Input · Controls (multi-touch)"]
     AUD["Audio (stream + SFX)"]
     MISC["Files · Haptics (JNI) · Ui · RAII handles"]
   end
-  subgraph GAME["src/game — rules (no raylib, unit-tested)"]
+  subgraph GAME["src/game (rules)"]
     WORLD["World::step()"] --> PHYS["Physics (AABB)"]
-    WORLD --> KIZ["Kizikiza FSM"]
+    WORLD --> KIZ["Umbra FSM"]
     WORLD --> LVL["Level + LevelParser"]
     AUTO["Autopilot + Solutions"] --> WORLD
     SAVE["SaveData"]
   end
-  subgraph CORE["src/core — maths and utilities (no raylib)"]
+  subgraph CORE["src/core (maths)"]
     C1["Vec2 · Rect · MathUtil · Easing"]
     C2["Rng · Timer · FixedTimestep · Letterbox"]
     C3["StringUtil · Synth (Karplus–Strong)"]

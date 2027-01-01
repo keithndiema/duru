@@ -2,7 +2,7 @@
 //  platform/Gfx.hpp — conversions between our math types and raylib's, the
 //  colour palette, and a few drawing helpers shared by the renderer and UI.
 //
-//  This is the ONLY place where alba::Vec2 meets raylib's Vector2. Keeping
+//  This is the ONLY place where lumbra::Vec2 meets raylib's Vector2. Keeping
 //  the conversion in one header is what lets src/core and src/game stay
 //  raylib-free.
 // =============================================================================
@@ -18,7 +18,7 @@
 #include <cmath>
 #include <cstdint>
 
-namespace alba::gfx {
+namespace lumbra::gfx {
 
 inline Vector2 rv(Vec2 v) {
     return {v.x, v.y};
@@ -64,27 +64,26 @@ inline void ellipse(Vec2 c, float rx, float ry, Color col, int segments = 28) {
     rlEnd();
 }
 
-// ---- The Alba palette: warm murram earth, dawn light, kitenge brights --------
+// ---- The Lumbra palette: warm murram earth, dawn light, kitenge brights --------
 namespace pal {
 inline constexpr Color kNight = rgb(0x1A1016);     // deepest shadow
-inline constexpr Color kSoilDeep = rgb(0x4A1E14);  // far burrow wall
 inline constexpr Color kSoil = rgb(0x9A4426);      // murram
 inline constexpr Color kSoilLight = rgb(0xC0663A); // sunlit murram crust
 inline constexpr Color kSoilDark = rgb(0x6B2A18);
-inline constexpr Color kRoot = rgb(0x5A3A22);
-inline constexpr Color kLeaf = rgb(0x2F5A2A);
 inline constexpr Color kLeafDark = rgb(0x1C3A1E);
 inline constexpr Color kDawn = rgb(0xFFB35C); // dawn orange
 inline constexpr Color kDawnPink = rgb(0xF27B6B);
 inline constexpr Color kCream = rgb(0xFFF3DC); // UI panels
 inline constexpr Color kInk = rgb(0x3A1A12);   // text, outlines
-inline constexpr Color kNakatoSkin = rgb(0xF4B6A2);
-inline constexpr Color kNakatoShade = rgb(0xD98A78);
-inline constexpr Color kNakatoLine = rgb(0x7A3328);
+inline constexpr Color kKatoSkin = rgb(0xE9C49A);
+inline constexpr Color kKatoShade = rgb(0xB98A5E);
+inline constexpr Color kKatoLine = rgb(0x4A2A1C);
 inline constexpr Color kTooth = rgb(0xFFF6D8);
-inline constexpr Color kShadow = rgb(0x2A1838); // Kizikiza body
-inline constexpr Color kShadowEdge = rgb(0x4A2F5E);
-inline constexpr Color kFfene = rgb(0xFFC21A); // jackfruit
+inline constexpr Color kShadow = rgb(0x1D1A26); // Umbra's smoke
+inline constexpr Color kShadowEdge = rgb(0x4B4658);
+inline constexpr Color kEmber = rgb(0xFF7A2E);   // Umbra's eyes
+inline constexpr Color kMatooke = rgb(0x4F8F3A); // banana-leaf green
+inline constexpr Color kFfene = rgb(0xFFC21A);   // jackfruit
 inline constexpr Color kThorn = rgb(0x3E4A22);
 inline constexpr Color kGood = rgb(0x6CCB5F);
 inline constexpr Color kBad = rgb(0xE8504A);
@@ -99,4 +98,4 @@ inline constexpr Color kKitenge[5][4] = {
 };
 } // namespace pal
 
-} // namespace alba::gfx
+} // namespace lumbra::gfx
