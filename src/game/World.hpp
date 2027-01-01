@@ -92,14 +92,14 @@ struct Helper {
     float hugTime = 0.0f; ///< > 0 while the visit animation plays
 };
 
-/// A tuber lying in the tunnels: food for the colony.
+/// A tuber lying in the tunnels: food for the village.
 struct Food {
     Vec2 pos;
     bool collected = false;
 };
 
-/// A colony member, as the simulation sees them.
-struct ColonyMember {
+/// A villager, as the simulation sees them.
+struct Villager {
     Vec2 foot;
     std::string name;
     bool fed = false;           ///< has Kato shared a tuber with them?
@@ -130,7 +130,7 @@ public:
     [[nodiscard]] const std::vector<Fruit>& fruits() const { return fruits_; }
     [[nodiscard]] const std::vector<Helper>& helpers() const { return helpers_; }
     [[nodiscard]] const std::vector<Food>& food() const { return food_; }
-    [[nodiscard]] const std::vector<ColonyMember>& colony() const { return colony_; }
+    [[nodiscard]] const std::vector<Villager>& villagers() const { return villagers_; }
     /// Has Kato gathered enough food for the exit to count?
     [[nodiscard]] bool hasEnoughFood() const { return player_.foodGathered >= level_.need; }
     [[nodiscard]] int foodTotal() const { return static_cast<int>(food_.size()); }
@@ -157,7 +157,7 @@ private:
     void updateGates(float dt);
     void updateInteractions(float dt);
     void tryFeed();
-    void updateColony(float dt);
+    void updateVillagers(float dt);
     [[nodiscard]] bool blockFits(const Rect& r, int blockId) const;
     void die();
     Vec2 carryFor(const Body& body) const;
@@ -170,7 +170,7 @@ private:
     std::vector<Fruit> fruits_;
     std::vector<Helper> helpers_;
     std::vector<Food> food_;
-    std::vector<ColonyMember> colony_;
+    std::vector<Villager> villagers_;
     std::vector<GameEvent> events_;
     std::vector<Solid> scratchSolids_; ///< reused every step: no per-frame allocation
     /// Scratch space for blockFits(). `mutable` lets a const member function

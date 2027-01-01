@@ -89,14 +89,14 @@ TEST_CASE("Every tuber in every level can be gathered (the solutions collect the
     }
 }
 
-TEST_CASE("Every colony member who is offered food receives it in the solutions") {
-    // Kato meets the colony carrying food, so sharing is never a dead end.
+TEST_CASE("Every villager who is offered food receives it in the solutions") {
+    // Kato meets the village carrying food, so sharing is never a dead end.
     const auto files =
         parseLevelIndex(test::readFile(std::string(LUMBRA_LEVEL_DIR) + "/levels.txt"));
     for (const auto& file : files) {
         const Level lvl = test::levelFile(file);
         const World w = playOut(lvl, *solutionFor(file), 60 * 60);
-        for (const auto& m : w.colony()) {
+        for (const auto& m : w.villagers()) {
             INFO(file << ": " << m.name);
             CHECK(m.fed);
         }

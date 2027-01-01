@@ -5,6 +5,7 @@
 #include "game/Tuning.hpp"
 
 #include <string>
+#include <vector>
 
 using namespace lumbra;
 using namespace lumbra::tuning;
@@ -184,4 +185,26 @@ TEST_CASE("Level file: the new keys give clear errors") {
           std::string::npos);
     CHECK(message("", "#P  B  F #").find("barrier") != std::string::npos);
     CHECK(std::holds_alternative<Level>(parse("need: 1\numbra: Large\n", "#PUT B F #")));
+}
+
+// KEITH: these two describe your behaviour. Delete "* doctest::skip()" and make
+// them pass by writing Umbra::landedOn in src/game/Umbra.cpp.
+TEST_CASE("Startle: a hard landing wakes the sleeping Umbra" * doctest::skip()) {
+    Umbra u({100, 100});
+    REQUIRE(u.feed());
+    u.landedOn(kHardLandingSpeed + 1.0f);
+    std::vector<GameEvent> events;
+    u.update(kStep, {}, events);
+    CHECK_FALSE(u.asleep());
+}
+
+TEST_CASE("Startle: a soft landing lets it sleep" * doctest::skip()) {
+    Umbra u({100, 100});
+    REQUIRE(u.feed());
+    u.landedOn(200.0f);
+    std::vector<GameEvent> events;
+    Umbra::View view;
+    view.levelBottom = 10000.0f;
+    u.update(kStep, view, events);
+    CHECK(u.asleep());
 }

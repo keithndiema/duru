@@ -150,7 +150,7 @@ TEST_CASE("Umbra always hunts the nearest block first") {
     CHECK(it->rect == nearR);
 }
 
-TEST_CASE("A block being eaten from under Kato drops her") {
+TEST_CASE("A block being eaten from under Kato means a fall") {
     World w(test::level(test::kFlatLevel));
     stepN(w, 10);
     // A wide, one-tile-high step on the floor to the right of Kato.
@@ -284,7 +284,7 @@ ink: 6
     CHECK(w.blocks().size() == 1); // safe while Umbra is small
 }
 
-TEST_CASE("Pressure plate: Kato holds the gate open; it closes when she leaves") {
+TEST_CASE("Pressure plate: Kato holds the gate open; it closes when Kato leaves") {
     World w(test::level(R"(name: Gate
 ---
 

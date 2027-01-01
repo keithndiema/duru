@@ -51,8 +51,7 @@ You do **not** need Android Studio or the ~1 GB SDK/NDK. GitHub Actions
 ## Web
 
 `.github/workflows/web.yml` builds with Emscripten and publishes to GitHub
-Pages: `https://keithndiema.github.io/lumbra/` (once Pages is enabled; see
-below).
+Pages: `https://keithndiema.github.io/lumbra/` (see below).
 
 ## Install on your phone
 

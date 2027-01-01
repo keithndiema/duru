@@ -48,7 +48,7 @@ struct Rect {
 
     /// Strict overlap: rectangles that only *touch* edges do NOT overlap.
     /// This matters: Kato standing exactly on top of a tile must not count
-    /// as "inside" it, or she would be pushed out every frame.
+    /// as "inside" it, or Kato would be pushed out every frame.
     [[nodiscard]] constexpr bool overlaps(const Rect& o) const {
         return x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h;
     }

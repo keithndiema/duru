@@ -17,7 +17,7 @@
 
 namespace lumbra::script {
 
-/// The solution for a level file name such as "03_hungry_shadow.txt",
+/// The solution for a level file name such as "03_the_smoke.txt",
 /// or std::nullopt if there is none.
 std::optional<Script> solutionFor(const std::string& levelFile);
 

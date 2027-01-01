@@ -123,7 +123,7 @@ void drawLogo(const AppContext& ctx, Vec2 c, float scale, float time) {
     ctx.ui.text("Lumbra", {c.x, c.y + bob}, size, pal::kCream, Align::Center);
     Ui::kitengeBand({c.x - 170 * scale, c.y + size * 0.98f + bob, 340 * scale, 16 * scale}, 0,
                     time);
-    ctx.ui.text("keep your omwoyo up", {c.x, c.y + size * 1.12f + bob}, 30 * scale, pal::kCream,
+    ctx.ui.text("paint your way through", {c.x, c.y + size * 1.12f + bob}, 30 * scale, pal::kCream,
                 Align::Center, true);
 }
 

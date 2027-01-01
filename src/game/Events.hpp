@@ -34,8 +34,8 @@ enum class EventType {
     Full,          ///< Umbra finished a block and is full (drags instead of eating)
     Shove,         ///< Umbra drags a block a little further (strength = block id)
     FoodCollected, ///< strength = food now carried
-    Shared,        ///< Kato gave a tuber to a colony member (strength = ink received)
-    Greet,         ///< a colony member says hello (strength 1 = already fed)
+    Shared,        ///< Kato gave a tuber to a villager (strength = ink received)
+    Greet,         ///< a villager says hello (strength 1 = already fed)
 };
 
 struct GameEvent {

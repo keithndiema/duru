@@ -24,7 +24,7 @@ namespace lumbra::files {
 /// Call once after the window exists (Android needs the activity first).
 void init();
 
-/// Read an asset such as "levels/01_first_light.txt". std::nullopt if missing.
+/// Read an asset such as "levels/01_first_harvest.txt". std::nullopt if missing.
 std::optional<std::string> readAsset(const std::string& relativePath);
 
 /// Full path usable by raylib loaders (LoadFontEx etc.).

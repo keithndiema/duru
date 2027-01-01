@@ -19,7 +19,7 @@ using lumbra::test::stepN;
 
 namespace {
 
-// A wide, flat room. Kato starts on the left, Umbra floats above her.
+// A wide, flat room. Kato starts on the left, Umbra floats above.
 const char* kRoom = R"(name: Room
 ink: 30
 ---
@@ -153,7 +153,7 @@ TEST_CASE("Dragging stops when the block bumps into a wall") {
     CHECK(b->rect.right() > 11 * T - kUmbraDragSpeed * kStep - 0.01f); // …but not inside it
 }
 
-TEST_CASE("Paint on Kato's RIGHT is pulled right; paint on her LEFT is pulled left") {
+TEST_CASE("Paint on Kato's RIGHT is pulled right; paint on the LEFT is pulled left") {
     // Start Kato in the middle so there is room on both sides.
     const char* mid = R"(name: Mid
 ink: 30
@@ -169,15 +169,15 @@ ink: 30
     World w(test::level(mid));
     makeFull(w);
     const float katoX = w.player().body.box.center().x;
-    w.step(paintAt({katoX - 4 * T, 5 * T, 2 * T, T})); // to her left
+    w.step(paintAt({katoX - 4 * T, 5 * T, 2 * T, T})); // to the left
     REQUIRE(stepUntil(w, [](const World& x) { return x.umbra()->state() == UmbraState::Drag; }));
     CHECK(w.umbra()->dragDir() == -1);
 }
 
-TEST_CASE("A block being dragged carries Kato along if she stands on it") {
+TEST_CASE("A block being dragged carries Kato along on top") {
     World w(test::level(kRoom));
     makeFull(w);
-    // A low slab just ahead of her, then she hops onto it.
+    // A low slab just ahead, then Kato hops onto it.
     w.step(paintAt({3 * T, 5 * T + 24, 3 * T, 24}));
     const int id = w.blocks().back().id;
     Autopilot pilot({JumpTo{4.5f * T, 12, {}}});
@@ -195,15 +195,15 @@ TEST_CASE("A block being dragged carries Kato along if she stands on it") {
 }
 
 TEST_CASE("A block is never dragged into Kato") {
-    // She chases the block while it is dragged away, and keeps bumping into
-    // it. The block must stop rather than end up overlapping her.
+    // Kato chases the block while it is dragged away, and keeps bumping into
+    // it. The block must stop rather than end up overlapping Kato.
     World w(test::level(kRoom));
     makeFull(w);
     w.step(paintAt({4 * T, 5 * T, 2 * T, T}));
     REQUIRE(stepUntil(w, [](const World& x) { return x.umbra()->state() == UmbraState::Drag; }));
     for (int i = 0; i < 60 * 4; ++i) {
         InputFrame in;
-        in.moveX = 1.0f; // she runs after the block, into its path
+        in.moveX = 1.0f; // Kato runs after the block, into its path
         w.step(in);
         for (const auto& b : w.blocks())
             CHECK_FALSE(b.solidRect().overlaps(w.player().body.box.expanded(-1.0f)));
@@ -223,7 +223,7 @@ ink: 30
 ################################
 )";
     World w(test::level(withHelper));
-    // A few steps right and she is hugging the helper.
+    // A few steps right and Kato is hugging the helper.
     InputFrame right;
     right.moveX = 1.0f;
     stepN(w, 12, right);

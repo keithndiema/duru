@@ -128,12 +128,12 @@ void WorldRenderer::prerenderTiles(const World& world, float pxScale) {
     cam.zoom = tileScale_;
     BeginMode2D(cam);
 
-    // Pass -1: the colony's homes, painted on the back wall behind everyone
+    // Pass -1: the village's homes, painted on the back wall behind everyone
     // Kato can meet. Soil drawn afterwards neatly covers any overhang.
     {
         int style = 0;
-        const auto home = [&](Vec2 foot) { Art::drawColonyHome(foot, style++); };
-        for (const auto& m : l.colony)
+        const auto home = [&](Vec2 foot) { Art::drawVillageHome(foot, style++); };
+        for (const auto& m : l.villagers)
             home(m.foot);
         for (const auto& helper : l.helpers)
             home(helper.foot);
@@ -313,7 +313,7 @@ void WorldRenderer::onEvents(const World& world) {
             break;
         }
         case EventType::Chomp: {
-            upset_ = 0.6f; // Kato's face falls while her work is eaten
+            upset_ = 0.6f; // Kato's face falls while the work is eaten
             particles_.crumbs(e.pos, pal::kKitenge[0][0], pal::kKitenge[1][1], 4);
             for (const auto& b : world.blocks())
                 if (b.beingEaten) {
@@ -377,7 +377,7 @@ void WorldRenderer::onEvents(const World& world) {
             glad_ = 2.0f;
             break;
         case EventType::Greet:
-            break; // the speech bubble is drawn from the colony member's state
+            break; // the speech bubble is drawn from the villager's state
         default:
             break;
         }
@@ -420,7 +420,7 @@ void WorldRenderer::update(const World& world, float dt) {
     }
     blink_ = std::max(0.0f, blink_ - dt * 7.0f);
 
-    // Camera: follow Kato with look-ahead in the direction she is moving.
+    // Camera: follow Kato with look-ahead in the direction of travel.
     const Level& l = world.level();
     const float halfW = kVirtualWidth * 0.5f / kWorldZoom;
     const float halfH = kVirtualHeight * 0.5f / kWorldZoom;
@@ -648,7 +648,7 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
     const bool won = world.status() == WorldStatus::Won;
     const float hugT = won ? clampv(world.statusTime() / 0.4f, 0.0f, 1.0f) : 0.0f;
 
-    // Friends (goal + helpers) and the colony face Kato and wave when she is near.
+    // Friends (goal + helpers) and the village face Kato and wave when Kato is near.
     const auto drawPal = [&](Vec2 foot, Friend who, float hugAmount, float cheer) {
         CritterPose pose;
         pose.facing = kfoot.x < foot.x ? -1.0f : 1.0f;
@@ -674,8 +674,8 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
         Art::drawBubble({h.foot.x, h.foot.y - 74}, listens ? Bubble::Listens : Bubble::Presses,
                         show, time_ + h.foot.x);
     }
-    // The colony: each one "says" what they would like, in a picture bubble.
-    for (const auto& m : world.colony()) {
+    // The village: each one "says" what they would like, in a picture bubble.
+    for (const auto& m : world.villagers()) {
         const float near = drawPal(m.foot, friendFromName(m.name.c_str()), 0.0f, m.cheer);
         Bubble what = Bubble::Hello;
         if (m.fed)
@@ -694,7 +694,7 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
                         clampv(1.5f - near, 0.0f, 1.0f), time_);
     }
 
-    // Food for the colony
+    // Food for the village
     for (const auto& f : world.food())
         if (!f.collected) Art::drawTuber(f.pos, time_ + f.pos.x * 0.013f);
 
@@ -741,8 +741,8 @@ void WorldRenderer::drawCharacters(const World& world, float alpha) const {
     }
     pose.squashX = sx;
     pose.squashY = sy;
-    // Her face: what is happening to her right now matters most, then the
-    // chapter's mood (heavy chapters leave her looking a little low).
+    // Kato's face: what is happening right now matters most, then the
+    // chapter's mood (heavy chapters leave Kato looking a little low).
     if (won || glad_ > 0.0f)
         pose.expression = Expression::Happy;
     else if (world.status() == WorldStatus::Dead)
@@ -827,7 +827,7 @@ void WorldRenderer::drawLightMap(const World& world, float alpha, const Letterbo
         if (!f.collected) light(f.pos, 70.0f, fade(pal::kFfene, 0.8f));
     for (const auto& f : world.food())
         if (!f.collected) light(f.pos, 60.0f, fade(rgb(0xE07A96), 0.7f));
-    for (const auto& m : world.colony()) // every home's fire is a light in the dark
+    for (const auto& m : world.villagers()) // every home's fire is a light in the dark
         light(m.foot + Vec2{0, -30}, 130.0f, rgb(0xF0A060));
     light(l.friendFoot + Vec2{0, -30}, 150.0f, rgb(0xFFB070)); // the friend's warm welcome
     if (const auto& kz = world.umbra()) light(kz->center(), 50.0f, rgb(0x403060));

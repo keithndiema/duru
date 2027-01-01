@@ -47,7 +47,7 @@ struct CritterPose {
 enum class Friend { Nakato, Mukisa, Apio, Wanjala, Okello, Jjajja, Opio, Akello };
 Friend friendFromName(const char* name);
 
-/// What a speech bubble shows. The colony talks in pictures, not words.
+/// What a speech bubble shows. The village talks in pictures, not words.
 enum class Bubble {
     Hello,     ///< a waving paw
     WantsFood, ///< a tuber: "are you carrying food?"
@@ -89,16 +89,16 @@ public:
     static void drawTether(Vec2 from, Vec2 to, float time, float alpha);
     static void drawFfene(Vec2 center, float time, float scale = 1.0f);
     static void drawBananaLeaf(Vec2 base, float length, float angle, Color c);
-    /// A sweet-potato tuber: food for the colony.
+    /// A sweet-potato tuber: food for the village.
     static void drawTuber(Vec2 center, float time, float scale = 1.0f);
     /// A pictorial speech bubble whose tail points down at `tail`.
     static void drawBubble(Vec2 tail, Bubble what, float alpha, float time);
-    /// A colony home behind a character: a painted earth facade with an
+    /// A villagers home behind a character: a painted earth facade with an
     /// arched doorway, mat, calabashes and a little store of tubers.
     /// The wall painting borrows from West African earth architecture
     /// (geometric bands like the painted houses of Tiébélé, wooden "toron"
     /// beams like Sahelian mud-brick buildings). `style` varies the colours.
-    static void drawColonyHome(Vec2 foot, int style);
+    static void drawVillageHome(Vec2 foot, int style);
 
 private:
     std::array<rl::Texture, 15> kitenge_{}; // 3 patterns x 5 palettes

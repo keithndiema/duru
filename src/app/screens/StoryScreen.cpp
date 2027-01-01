@@ -1,5 +1,5 @@
 // =============================================================================
-//  app/screens/StoryScreen.cpp — the picture-book interludes between chapters.
+//  app/screens/StoryScreen.cpp — the picture-book interludes between acts.
 //
 //  Each panel is painted in code inside a framed "page", with a slow zoom
 //  (the "Ken Burns" effect). There are no words: the pictures must carry it.

@@ -536,12 +536,12 @@ void Art::drawFriend(Vec2 foot, Friend who, const CritterPose& pose, float time)
         body.squashX *= 1.15f;
         body.squashY *= 1.15f;
         break;
-    case Friend::Jjajja: // the colony's grandmother: paler, a little stooped
+    case Friend::Jjajja: // the village's grandmother: paler, a little stooped
         skin = rgb(0xE9CBC0);
         shade = rgb(0xC49E92);
         body.lean += -0.12f * pose.facing;
         break;
-    case Friend::Opio: // a digger, always carrying the colony's food
+    case Friend::Opio: // a digger, always carrying the village's food
         skin = rgb(0xEFAE98);
         shade = rgb(0xCC8670);
         break;
@@ -871,7 +871,7 @@ void Art::drawBubble(Vec2 tail, Bubble what, float alpha, float time) {
     }
 }
 
-void Art::drawColonyHome(Vec2 foot, int style) {
+void Art::drawVillageHome(Vec2 foot, int style) {
     // Earth-plaster facade colours: pale clay, with red ochre, charcoal and
     // white for the painted bands.
     static const Color kClay[3] = {rgb(0xB9835A), rgb(0xA8704A), rgb(0xC4915F)};

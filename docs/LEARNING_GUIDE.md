@@ -10,6 +10,35 @@ the tests still pass, you didn't break the game.
 
 ---
 
+## Your two parts
+
+Two things are left for you to write yourself. Everything around them is ready.
+
+### 1. An Umbra behaviour: Startle
+
+When Kato lands **hard** on the sleeping Umbra, it should wake at once. A soft
+landing should let it sleep.
+
+1. Read `Umbra::feed` and `Umbra::updateSleep` in `src/game/Umbra.cpp`. What ends the sleep?
+2. Open `tests/test_umbra_size.cpp`, go to the end, and delete `* doctest::skip()` from the two Startle tests. Run the tests and watch one fail.
+3. Write `Umbra::landedOn`. `World::updatePlayer` already calls it with the landing speed, and `kHardLandingSpeed` in `Tuning.hpp` is a good limit.
+4. Run all the tests. Do the levels that use Umbra as a step (7 and 10) still pass? If not, decide whether the limit or the level should change.
+
+### 2. A full level: level 8
+
+`assets/levels/08_yours_to_build.txt` is a flat placeholder in act 4, "Learning
+Its Habits". Design a level about one habit of Umbra's.
+
+1. Write your idea in one sentence first: "Umbra always ..., so Kato can ...".
+2. Draw the grid. The symbols are listed in Phase 2 below.
+3. Play it: `./build/lumbra --level 8`.
+4. Write its solution in `src/game/Solutions.cpp`, where it says `KEITH`.
+5. Add a negative test to `tests/test_playthrough.cpp`: the obvious attempt without your idea must fail.
+
+Then ask for a review. A review is more useful than a finished answer.
+
+---
+
 ## Phase 1: The skeleton: CMake, window, main loop, RAII
 
 **Read:** `CMakeLists.txt`, `src/app/main.cpp`, `src/app/App.cpp`
@@ -66,11 +95,14 @@ the tests still pass, you didn't break the game.
 
 ```text
 name: My Level          <- required
-hint: One line that teaches the idea.
+show: brush, block, jump <- the picture hint
 friend: Nakato            <- Nakato, Mukisa, Apio or Wanjala
 helpers: Mukisa         <- names for M tiles, left to right
-colony: Jjajja, Opio    <- names for C tiles, left to right (Jjajja, Opio, Akello)
-share: 1                <- optional: ink each colony member gives for one tuber
+villagers: Jjajja, Opio <- names for C tiles, left to right (Jjajja, Opio, Akello)
+pressers: Okello        <- names for W tiles, left to right
+need: 2                 <- food to gather before the exit counts
+umbra: medium           <- small, medium or large at the start
+share: 1                <- optional: ink each villager gives for one tuber
 ink: 3                  <- paint budget in tile-areas (0 = no painting)
 par: 15                 <- seconds for the time star
 dark: 20                <- optional: columns >= 20 are dark
@@ -80,15 +112,16 @@ dark: 20                <- optional: columns >= 20 are dark
 ##########
 ```
 
-`#` soil · `^` thorns · `P` Kato · `U` Umbra · `F` goal friend · `M` helper
-· `J` ffene · `T` tuber (food) · `C` colony member · `=` moving platform · `O` plate
+`#` soil · `^` thorns · `P` Kato · `U` Umbra · `F` exit, where a friend waits
+· `M` a friend who listens · `W` someone who presses · `H` heavy plate · `B` barrier
+· `J` ffene · `T` tuber (food) · `C` villager · `=` moving platform · `O` plate
 · `G` gate (a row of one-tile gates in the floor becomes a trapdoor) · space or `.` empty.
 Keep levels **15 rows** tall, with the floor on row 12, so the bottom three
 rows stay clear for the touch buttons.
 
 **Exercises**
 
-1. **Add a level.** Copy `assets/levels/01_first_light.txt` to
+1. **Add a level.** Copy `assets/levels/01_first_harvest.txt` to
    `09_my_level.txt`, change it, and add it to `levels.txt`. The test
    "Every shipped level is solved…" will now **fail**: add a solution
    script for it in `src/game/Solutions.cpp` until it passes. (Use
@@ -171,7 +204,7 @@ rows stay clear for the touch buttons.
    button layout in `Controls::configure`. Save it in `SaveData`
    (serialize, parse, and a round-trip test).
 2. Add a new screen, **"Gallery"**, that shows all the characters (Kato,
-   Nakato, Mukisa, Apio, Wanjala, Jjajja, Opio, Akello and Umbra) with
+   Nakato, Mukisa, Apio, Wanjala, Okello and Umbra) with
    their names. Add `ScreenId::Gallery`, a factory function, and a button on
    the title screen.
 3. Run `./build/lumbra --mobile-preview` and hold the ▶ button with the mouse.
@@ -203,17 +236,17 @@ rows stay clear for the touch buttons.
    (`pattern == 3`), and make blocks use `id % 4`.
 2. Give Umbra a gentle **purple glow** when it is small: in
    `WorldRenderer::drawCharacters`, draw an additive circle when
-   `kz->shrunk()`.
+   `kz->isSmall()`.
 3. Compose your own 2-bar melody in `makeMusicLoop` (`kPhrases`) using
    scale degrees 0–7. The `Synth` tests will tell you if it no longer loops
    cleanly.
 
 ---
 
-## Phase 6: Later mechanics (levels 5–8)
+## Phase 6: Later mechanics (the later levels)
 
 **Read:** `World::updatePlatforms`, `World::updateGates`, helpers in
-`World::updateInteractions`, `WorldRenderer::drawLightMap`, levels 5–8.
+`World::updateInteractions`, `WorldRenderer::drawLightMap`, the later levels.
 
 **Exercises**
 
@@ -225,29 +258,29 @@ rows stay clear for the touch buttons.
 3. Make the dark level's light around Kato **shrink while Umbra is
    awake**, and grow while it sleeps. That is a nice metaphor; try it.
 
-### Food and the colony
+### Food and the villagers
 
-**Read:** `World::updateColony`, the tuber loop in `World::updateInteractions`,
-`tests/test_colony.cpp`, `Art::drawBubble`, `Art::drawColonyHome`.
+**Read:** `World::updateVillagers`, the tuber loop in `World::updateInteractions`,
+`tests/test_villagers.cpp`, `Art::drawBubble`, `Art::drawVillageHome`.
 
-* Tubers (`T`) are picked up by walking into them. A colony member (`C`)
+* Tubers (`T`) are picked up by walking into them. A villager (`C`)
   takes **one** tuber and gives back `share:` ink. `Level::hasPaint()` is a
   tiny function with a big effect: a level can start with no ink and still be
   paintable.
-* The colony "talks" only in pictures (`enum class Bubble`), so the game
+* The village "talks" only in pictures (`enum class Bubble`), so the game
   needs no translation.
-* The playthrough tests prove every tuber can be reached and every colony
-  member gets fed (`tests/test_playthrough.cpp`).
+* The playthrough tests prove every tuber can be reached and every
+  villager gets fed (`tests/test_playthrough.cpp`).
 
 **Exercises**
 
-1. Give each colony member their **own** share amount: change `share:` to
-   allow `share: 1, 0.5` (one number per member, like `colony:`). Update the
-   parser, `ColonySpec`, and add a parser test.
+1. Give each villager their **own** share amount: change `share:` to
+   allow `share: 1, 0.5` (one number per member, like `villagers:`). Update the
+   parser, `VillagerSpec`, and add a parser test.
 2. Add a **fourth star** for gathering all the food. Where do you change
    `computeStars`, the level-complete screen and the save format? Which
    save test protects old save files?
-3. Make a colony member who gives a **ffene** instead of ink. What should
+3. Make a villager who gives a **ffene** instead of ink. What should
    their speech bubble show?
 
 ---

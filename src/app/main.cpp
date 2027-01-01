@@ -1,5 +1,5 @@
 // =============================================================================
-//  Lumbra — a C++ puzzle-platformer about keeping your omwoyo (spirit) up.
+//  Lumbra — a C++ puzzle-platformer about painting your way through heavy days.
 //  Entry point. On Android, raylib's NativeActivity glue calls this main().
 // =============================================================================
 #include "app/App.hpp"

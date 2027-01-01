@@ -5,7 +5,7 @@
 //  File format (see docs/LEVEL_FORMAT.md):
 //
 //      name: First Light            <- header: "key: value" lines
-//      hint: Hop the gap to Nakato.
+//      show: move, jump             <- the hint, as pictures
 //      friend: Nakato
 //      ink: 0
 //      par: 15
@@ -20,11 +20,10 @@
 //      O  pressure plate          G  gate (opens while a plate is pressed)
 //      M  a friend who listens (Umbra shrinks)   W  someone who presses (it grows)
 //      H  heavy plate (only a large, sleeping Umbra)  B  barrier (only Umbra eats it)
-//      T  tuber (food to gather)  C  colony member (accepts food, may share paint)
+//      T  tuber (food to gather)  C  villager (accepts food, may share paint)
 //
-//  Optional header keys:  helpers: Mukisa     colony: Jjajja, Opio
-//                         share: 1    (ink a colony member gives for one tuber)
-//                         show: brush, block, jump   (the hint, as pictures)
+//  Optional header keys:  helpers: Mukisa     villagers: Jjajja, Opio
+//                         share: 1    (ink a villager gives for one tuber)
 //                         need: 3     (food to gather before the exit counts)
 //                         umbra: small | medium | large   (its size at the start)
 //                         pressers: Okello   (names for W tiles, left to right)
@@ -62,9 +61,9 @@ struct HelperSpec {
     Visit visit = Visit::Listens;
 };
 
-/// A member of the mole-rat colony. They are not the goal: they are people
+/// A member of the village. They are not the goal: they are people
 /// Kato meets on the way, who are glad of food and may share paint back.
-struct ColonySpec {
+struct VillagerSpec {
     Vec2 foot;
     std::string name;
 };
@@ -72,14 +71,13 @@ struct ColonySpec {
 struct Level {
     // --- header -----------------------------------------------------------
     std::string name;
-    std::string hint;
     std::string friendName = "Nakato";
     float ink = 0.0f;              ///< budget in tile-areas
     std::vector<std::string> show; ///< the picture hint: a row of small symbols
     int need = 0;                  ///< food to gather before the exit counts
     float parSeconds = 30.0f;      ///< finish faster than this for the time star
     int darkFromCol = -1;          ///< columns >= this are in darkness (-1 = none)
-    float shareInk = 0.0f;         ///< ink each colony member gives in return for a tuber
+    float shareInk = 0.0f;         ///< ink each villager gives in return for a tuber
 
     // --- grid ---------------------------------------------------------------
     int cols = 0;
@@ -95,13 +93,13 @@ struct Level {
     std::vector<Vec2> fruits; ///< centres
     std::vector<PlatformSpec> platforms;
     std::vector<HelperSpec> helpers;
-    std::vector<Vec2> food; ///< tuber centres (food for the colony)
-    std::vector<ColonySpec> colony;
+    std::vector<Vec2> food; ///< tuber centres (food for the village)
+    std::vector<VillagerSpec> villagers;
 
     /// Can Kato ever paint here? Either the level gives ink up front, or a
-    /// colony member will share some in return for food.
+    /// villager will share some in return for food.
     [[nodiscard]] bool hasPaint() const {
-        return ink > 0.0f || (shareInk > 0.0f && !colony.empty());
+        return ink > 0.0f || (shareInk > 0.0f && !villagers.empty());
     }
 
     [[nodiscard]] TileType at(int col, int row) const {

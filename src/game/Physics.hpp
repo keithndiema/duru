@@ -16,7 +16,7 @@
 //
 //  We remember WHAT we landed on (a tile, a painted block, a platform or
 //  the sleeping Umbra), so a moving platform can carry Kato, and a block
-//  being eaten can drop her.
+//  being eaten can drop Kato.
 // =============================================================================
 #pragma once
 

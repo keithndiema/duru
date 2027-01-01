@@ -72,7 +72,7 @@ struct PaintBlock {
 
     /// The part that is still solid. Umbra eats a block from one END, so
     /// a bridge vanishes progressively towards Kato: you can see the danger
-    /// coming, and when the bitten edge reaches her feet, she falls.
+    /// coming, and when the bitten edge reaches Kato's feet, Kato falls.
     [[nodiscard]] Rect solidRect() const {
         const float bitten = rect.w * eaten;
         return eatFromLeft ? Rect{rect.x + bitten, rect.y, rect.w - bitten, rect.h}
@@ -112,6 +112,10 @@ public:
     /// already at the limit, or asleep: a sleeping shadow hears nothing).
     bool shrink();
     bool grow();
+    /// Something landed on the sleeping Umbra at `impactSpeed` px/s. Does that
+    /// wake it? KEITH: this behaviour is yours to write; see exercise "Startle"
+    /// in docs/LEARNING_GUIDE.md. Until then nothing ever wakes it early.
+    void landedOn(float impactSpeed);
     /// Move the sleeping body (used to push it out of walls when it falls asleep).
     void placeBody(Vec2 center);
 

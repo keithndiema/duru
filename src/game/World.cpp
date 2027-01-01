@@ -58,8 +58,8 @@ World::World(Level level) : level_(std::move(level)) {
         helpers_.push_back({h.foot, h.name, h.visit, 0.0f, 0.0f});
     for (const auto& f : level_.food)
         food_.push_back({f, false});
-    for (const auto& c : level_.colony)
-        colony_.push_back({c.foot, c.name});
+    for (const auto& c : level_.villagers)
+        villagers_.push_back({c.foot, c.name});
 
     // Reserve once so step() never allocates (good for a smooth 60 FPS).
     events_.reserve(64);
@@ -369,6 +369,7 @@ void World::updatePlayer(const InputFrame& in, float dt) {
     if (res.landed) {
         events_.push_back({EventType::Land, body.box.bottomCenter(), res.impactSpeed});
         player_.airTime = 0.0f;
+        if (umbra_ && body.groundKind == SolidKind::Umbra) umbra_->landedOn(res.impactSpeed);
     }
     if (!body.onGround) player_.airTime += dt;
 
@@ -469,9 +470,9 @@ void World::updateGates(float dt) {
     gateOpen_ = approach(gateOpen_, target, kGateSpeed * dt);
 }
 
-void World::updateColony(float dt) {
+void World::updateVillagers(float dt) {
     const Rect box = player_.body.box;
-    for (auto& m : colony_) {
+    for (auto& m : villagers_) {
         m.greetCooldown = std::max(0.0f, m.greetCooldown - dt);
         m.cheer = std::max(0.0f, m.cheer - dt);
         const Rect mr = Rect::fromBottomCenter(m.foot, 44.0f, 44.0f);
@@ -487,7 +488,7 @@ void World::updateColony(float dt) {
         } else if (m.greetCooldown <= 0.0f) {
             events_.push_back({EventType::Greet, m.foot, m.fed ? 1.0f : 0.0f});
         }
-        m.greetCooldown = kColonyGreetGap; // stays "just greeted" while Kato is near
+        m.greetCooldown = kVillagerGreetGap; // stays "just greeted" while Kato is near
     }
 }
 
@@ -507,7 +508,7 @@ void World::updateInteractions(float dt) {
         }
     }
 
-    // Tubers: food for the colony. Kato carries them until she meets someone.
+    // Tubers: food for the village. Kato carries them until Kato meets someone.
     for (auto& f : food_) {
         if (f.collected) continue;
         const float dx = std::max({box.left() - f.pos.x, 0.0f, f.pos.x - box.right()});
@@ -519,7 +520,7 @@ void World::updateInteractions(float dt) {
             events_.push_back({EventType::FoodCollected, f.pos, static_cast<float>(player_.food)});
         }
     }
-    updateColony(dt);
+    updateVillagers(dt);
 
     // Visits: someone who listens shrinks Umbra, someone who presses makes it grow.
     // Each visit counts once: Kato has to walk away before the next one counts.

@@ -49,7 +49,7 @@ inline constexpr float kPaintGrid = 12.0f; ///< blocks snap to a quarter-tile gr
 inline constexpr float kPaintMinSide = 24.0f;
 inline constexpr float kPaintMinArea = 0.5f * kTile * kTile;
 inline constexpr int kMaxBlocks = 6;
-/// Kato's brush (ekkalaamu) reaches this far: nearest point of the block to her centre.
+/// Kato's brush (ekkalaamu) reaches this far: nearest point of the block to Kato's centre.
 inline constexpr float kPaintReach = 5.0f * kTile;
 /// Ink is measured in "tiles of area": a 48x48 block costs exactly 1.0 ink.
 inline constexpr float kInkPerPixelArea = 1.0f / (kTile * kTile);
@@ -60,7 +60,7 @@ inline constexpr float kUmbraEatTime = 1.6f;
 inline constexpr float kUmbraSleepTime = 14.0f;
 inline constexpr float kUmbraFeedRange = 180.0f;
 inline constexpr float kUmbraFollowDX = 54.0f;  ///< floats behind Kato…
-inline constexpr float kUmbraFollowDY = -74.0f; ///< …and above her
+inline constexpr float kUmbraFollowDY = -74.0f; ///< …and above Kato
 inline constexpr float kUmbraFollowRate = 4.5f;
 inline constexpr float kUmbraHuntSpeed = 420.0f;
 // Size changes everything about it. Index with UmbraSize: small, medium, large.
@@ -92,8 +92,8 @@ inline constexpr float kPlatformH = 20.0f;
 inline constexpr float kFruitRadius = 20.0f;
 inline constexpr float kFallDeathMargin = 3.0f * kTile;
 inline constexpr float kHelperCooldown = 3.0f;
-inline constexpr float kFoodRadius = 18.0f;    ///< pick-up distance for a tuber
-inline constexpr float kColonyGreetGap = 4.0f; ///< seconds between "hello"s from one member
-inline constexpr float kGateSpeed = 3.0f;      ///< open/close fraction per second
+inline constexpr float kFoodRadius = 18.0f;      ///< pick-up distance for a tuber
+inline constexpr float kVillagerGreetGap = 4.0f; ///< seconds between "hello"s from one member
+inline constexpr float kGateSpeed = 3.0f;        ///< open/close fraction per second
 
 } // namespace lumbra::tuning

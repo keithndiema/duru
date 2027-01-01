@@ -382,7 +382,7 @@ private:
             std::snprintf(buf, sizeof buf, "%d/%d", world_->player().foodGathered,
                           world_->foodTotal());
             ui.text(buf, {68, y + 9}, 22, pal::kCream);
-            if (world_->player().food > 0) { // what she is carrying, as little dots
+            if (world_->player().food > 0) { // what Kato is carrying, as little dots
                 for (int i = 0; i < world_->player().food && i < 5; ++i)
                     DrawCircleV({130.0f + static_cast<float>(i) * 11.0f, y + 20}, 4.0f,
                                 rgb(0xD06A86));

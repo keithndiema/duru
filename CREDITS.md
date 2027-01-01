@@ -1,6 +1,6 @@
 # Credits
 
-**Lumbra** — a C++ puzzle-platformer about keeping your *omwoyo* (spirit) up.
+**Lumbra** — a C++ puzzle-platformer about painting your way through heavy days.
 
 | Role | Who |
 |---|---|
@@ -24,10 +24,10 @@ Everything else is original and made for Lumbra:
   No image files were downloaded.
 - **Sound and music:** synthesised in code (`src/core/Synth.cpp`). The music
   uses Karplus–Strong plucked strings in a pentatonic scale, loosely inspired
-  by the adungu (Ugandan bow harp). The colony's sounds use a balafon-like
+  by the adungu (Ugandan bow harp). The village's sounds use a balafon-like
   voice (West African wooden xylophone with buzzing gourds). No audio files
   were downloaded.
-- **Colony homes:** drawn in code (`Art::drawColonyHome`). Their geometric
+- **Village homes:** drawn in code (`Art::drawVillageHome`). Their geometric
   wall bands are inspired by the painted earth houses of Tiébélé (Kassena
   people, Burkina Faso), and the wooden beams by Sahelian mud-brick
   buildings. They are loose, respectful inspirations, not copies of any
@@ -38,22 +38,21 @@ No CC0 or other downloaded art or audio assets are used.
 
 ## Inspiration
 
-*Duru* by Twisted Ramble Games inspired the idea of a companion shadow that
-stands for a heavy feeling. Lumbra is an independent project. It is not
-affiliated with or endorsed by Twisted Ramble Games, and it is not a
-recreation of Duru: it uses none of Duru's names, characters, art, levels,
-story or code.
+The story arc is inspired by *Duru* by Twisted Ramble Games. Lumbra is an
+independent project. It is not affiliated with or endorsed by Twisted Ramble
+Games, and it uses none of Duru's names, character designs, art, scenes,
+levels or code.
 
 ## Characters
 
-All original, with Ugandan names:
-
 | Character | Who they are |
 |---|---|
-| Kato | the hero, a young naked mole rat with a brush (Luganda: second-born twin girl) |
-| Nakato | her twin brother (second-born twin boy) |
-| Mukisa, Apio, Wanjala | her friends |
-| Jjajja | the colony's grandmother (*jjajja* means grandparent) |
-| Opio | a digger who carries the colony's food |
-| Akello | the youngest, with a talking drum |
-| Umbra | the shadow (*umbra* means darkness) |
+| Kato | the hero: a young pangolin, a food gatherer and a keen painter |
+| Nakato | Kato's twin |
+| Mukisa | a hare who listens |
+| Apio | a cheerful hedgehog, who means well |
+| Wanjala | a quiet bushbaby |
+| Mzee Okello | the teacher, an old tortoise |
+| Umbra | a drifting cloak of smoke with two ember eyes |
+
+Jjajja, Opio and Akello are extra villagers, ready for new levels.

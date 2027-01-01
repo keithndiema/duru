@@ -65,6 +65,10 @@ bool Umbra::grow() {
     return true;
 }
 
+void Umbra::landedOn(float /*impactSpeed*/) {
+    // KEITH: write me. Start by un-commenting the parameter name above.
+}
+
 PaintBlock* Umbra::findBlock(std::vector<PaintBlock>& blocks, int id) const {
     // std::find_if + a lambda: "the first element for which this is true".
     auto it = std::find_if(blocks.begin(), blocks.end(),
@@ -137,7 +141,7 @@ void Umbra::update(float dt, const View& view, std::vector<GameEvent>& events) {
 
 void Umbra::updateFollow(float dt, const View& view) {
     // Float behind and above Kato, with a gentle bob, and swing to the other
-    // side when she turns around.
+    // side when Kato turns around.
     const Vec2 target{view.katoCenter.x - static_cast<float>(view.katoFacing) * kUmbraFollowDX,
                       view.katoCenter.y + kUmbraFollowDY + std::sin(bobPhase_ * 2.2f) * 6.0f};
     pos_.x = damp(pos_.x, target.x, kUmbraFollowRate, dt);

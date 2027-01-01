@@ -9,7 +9,7 @@
 //    warm plucked tone whose pitch is sampleRate / delayLength. It is the
 //    heart of our adungu-like (Ugandan bow-harp) music.
 //  * A balafon voice (West African wooden xylophone): sines for the bar,
-//    buzzing noise for the gourd resonator. Used for the colony's sounds.
+//    buzzing noise for the gourd resonator. Used for the village's sounds.
 //  * Sweeps, noise bursts and envelopes for the sound effects.
 //
 //  Output is mono float samples in [-1, 1]; the platform layer converts them
@@ -46,8 +46,8 @@ enum class Effect {
     Back,
     Star,
     Tuber, ///< picked up food (balafon)
-    Share, ///< gave food to the colony (balafon run)
-    Greet, ///< a colony member says hello
+    Share, ///< gave food to the village (balafon run)
+    Greet, ///< a villager says hello
     Full,  ///< Umbra is full
     Shove, ///< Umbra drags a block
     Count, ///< number of effects (not a real effect)

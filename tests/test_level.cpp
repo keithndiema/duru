@@ -14,7 +14,7 @@ std::string errorOf(const std::string& text) {
 
 TEST_CASE("A valid level parses header, grid and objects") {
     const Level l = test::level(R"(name: Test Burrow
-hint: Be kind.
+show: move, jump
 friend: Apio
 helpers: Mukisa
 ink: 4.5
@@ -26,7 +26,7 @@ par: 12
 ##########
 )");
     CHECK(l.name == "Test Burrow");
-    CHECK(l.hint == "Be kind.");
+    CHECK(l.show.size() == 2);
     CHECK(l.friendName == "Apio");
     CHECK(l.ink == doctest::Approx(4.5f));
     CHECK(l.parSeconds == doctest::Approx(12.0f));

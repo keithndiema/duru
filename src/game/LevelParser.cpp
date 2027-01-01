@@ -61,7 +61,7 @@ LevelParseResult parseLevel(std::string_view text) {
     const auto lines = str::splitLines(text);
     Level level;
     std::vector<std::string> helperNames;
-    std::vector<std::string> colonyNames;
+    std::vector<std::string> villagerNames;
     std::vector<std::string> presserNames;
 
     // ---- 1. Header --------------------------------------------------------
@@ -86,8 +86,6 @@ LevelParseResult parseLevel(std::string_view text) {
 
         if (key == "name") {
             level.name = std::string(value);
-        } else if (key == "hint") {
-            level.hint = std::string(value);
         } else if (key == "friend") {
             level.friendName = std::string(value);
         } else if (key == "helpers") {
@@ -114,8 +112,8 @@ LevelParseResult parseLevel(std::string_view text) {
                 level.umbraSize = 2;
             else
                 return makeError(lineNo, 0, "umbra must be small, medium or large");
-        } else if (key == "colony") {
-            colonyNames = splitNames(value);
+        } else if (key == "villagers") {
+            villagerNames = splitNames(value);
         } else if (key == "share") {
             const auto v = str::parseFloat(value);
             if (!v || *v < 0.0f) return makeError(lineNo, 0, "share must be a number >= 0");
@@ -239,7 +237,7 @@ LevelParseResult parseLevel(std::string_view text) {
                 level.food.push_back({cx, bottom - T * 0.35f});
                 break;
             case 'C':
-                level.colony.push_back({{cx, bottom}, ""});
+                level.villagers.push_back({{cx, bottom}, ""});
                 break;
             case '=': {
                 // A run of '=' is ONE platform. Only start a platform on the
@@ -308,14 +306,15 @@ LevelParseResult parseLevel(std::string_view text) {
     if (!level.barriers.empty() && !level.umbraSpawn)
         return makeError(0, 0, "the grid has a 'B' (barrier) but no 'U' to eat it");
 
-    // ---- 6. Colony member names (left-to-right order, like helpers) -------------
-    std::sort(level.colony.begin(), level.colony.end(),
-              [](const ColonySpec& a, const ColonySpec& b) { return a.foot.x < b.foot.x; });
-    static const char* const kDefaultColony[] = {"Jjajja", "Opio", "Akello"};
-    for (std::size_t m = 0; m < level.colony.size(); ++m)
-        level.colony[m].name = m < colonyNames.size() ? colonyNames[m] : kDefaultColony[m % 3];
-    if (level.shareInk > 0.0f && level.colony.empty())
-        return makeError(0, 0, "'share' is set but the grid has no 'C' (colony member)");
+    // ---- 6. villager names (left-to-right order, like helpers) -------------
+    std::sort(level.villagers.begin(), level.villagers.end(),
+              [](const VillagerSpec& a, const VillagerSpec& b) { return a.foot.x < b.foot.x; });
+    static const char* const kDefaultVillagers[] = {"Jjajja", "Opio", "Akello"};
+    for (std::size_t m = 0; m < level.villagers.size(); ++m)
+        level.villagers[m].name =
+            m < villagerNames.size() ? villagerNames[m] : kDefaultVillagers[m % 3];
+    if (level.shareInk > 0.0f && level.villagers.empty())
+        return makeError(0, 0, "'share' is set but the grid has no 'C' (villager)");
 
     if (level.darkFromCol >= cols) return makeError(0, 0, "dark column is beyond the grid width");
 

@@ -5,7 +5,7 @@
 //    1. far burrow wall      (parallax 0.25: moves slower = further away)
 //    2. hanging-root layer   (parallax 0.55)
 //    3. the level's tiles    (pre-rendered ONCE into a texture at load),
-//       with the colony's painted homes and the plants growing on the soil
+//       with the village's painted homes and the plants growing on the soil
 //    4. objects and characters, particles
 //    5. dangling roots in front, light map (dark levels), vignette
 //
@@ -119,7 +119,7 @@ private:
     float moteTimer_ = 0.0f;
     float deathFlash_ = 0.0f;
     float drain_ = 0.0f; ///< 0 = full colour, 1 = ash grey (follows Umbra's size)
-    float upset_ = 0.0f; ///< > 0 while Kato watches her work being eaten or pushed
+    float upset_ = 0.0f; ///< > 0 while Kato watches the work being eaten or pushed
     float glad_ = 0.0f;  ///< > 0 after something kind happens
     bool paintMode_ = false;
     story::Mood mood_{};

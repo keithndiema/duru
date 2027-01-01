@@ -1,11 +1,11 @@
 stateDiagram-v2
   [*] --> Follow
-  Follow --> Hunt : a painted block is ≥ 0.7 s old<br/>(and Umbra is not small)
+  Follow --> Hunt : a block is old enough, or a barrier is near<br/>(and Umbra is not small)
   Hunt --> Eat : reached the block, and HUNGRY
   Hunt --> Drag : reached the block, and FULL
-  Hunt --> Follow : block gone / shrunk by a friend
-  Eat --> Follow : block fully eaten (1.6 s), now FULL for 7 s<br/>Kato falls if she stood on it
-  Eat --> Follow : shrunk by a friend
+  Hunt --> Follow : block gone / Umbra became small
+  Eat --> Follow : block fully eaten (1.6 s), now FULL for 7 s<br/>Kato falls if standing on it
+  Eat --> Follow : Umbra became small
   Drag --> Follow : block bumps into something,<br/>or was dragged 8 tiles
   Follow --> Sleep : Kato FEEDs a ffene (in range)
   Hunt --> Sleep : FEED
@@ -14,7 +14,7 @@ stateDiagram-v2
   Sleep --> Follow : 14 s timer ends
   note right of Drag
     pulls the block AWAY from Kato,
-    carrying her if she stands on it;
+    and Kato with it, if on top;
     a dragged block is left alone until
     Umbra is hungry again
   end note
