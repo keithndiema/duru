@@ -52,8 +52,9 @@ EM_BOOL onTouch(int type, const EmscriptenTouchEvent* e, void*) {
         const auto& t = e->touches[i];
         if (lifting && t.isChanged) continue; // this is the finger that left
         // Browsers number fingers as they like. Keep clear of -1 (a free slot) and the mouse ids.
-        gWeb.touches[gWeb.count++] = {static_cast<int>(t.identifier & 0xFFFFFF) + 2000,
-                                      {static_cast<float>(t.targetX) * sx, static_cast<float>(t.targetY) * sy}};
+        gWeb.touches[gWeb.count++] = {
+            static_cast<int>(t.identifier & 0xFFFFFF) + 2000,
+            {static_cast<float>(t.targetX) * sx, static_cast<float>(t.targetY) * sy}};
     }
     return EM_TRUE;
 }
